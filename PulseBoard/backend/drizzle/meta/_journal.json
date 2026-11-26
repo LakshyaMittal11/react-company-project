@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795670965974,
+      "tag": "0000_polite_franklin_richards",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795691371043,
+      "tag": "0001_glossy_deathstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795694712619,
+      "tag": "0002_smiling_hobgoblin",
+      "breakpoints": true
+    }
+  ]
+}
