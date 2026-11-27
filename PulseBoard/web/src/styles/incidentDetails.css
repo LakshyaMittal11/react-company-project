@@ -1,0 +1,262 @@
+.detail-panel {
+  padding: 26px;
+}
+
+.detail-panel h2 {
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.detail-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-description {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.8;
+  margin-top: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detail-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 22px;
+  margin-top: 24px;
+}
+
+.detail-meta-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.detail-meta-grid > div > span:first-child {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.detail-meta-grid strong {
+  color: #334155;
+  font-size: 14px;
+}
+
+/* Incident Lifecycle */
+
+.lifecycle-container {
+  display: flex;
+  margin-top: 30px;
+  padding: 10px 0;
+}
+
+.lifecycle-step {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #94a3b8;
+}
+
+.lifecycle-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: calc(50% + 22px);
+  width: calc(100% - 44px);
+  height: 3px;
+  background: #e2e8f0;
+}
+
+.lifecycle-circle {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 2px solid #e2e8f0;
+  font-weight: 600;
+}
+
+.lifecycle-step span {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.lifecycle-step.completed {
+  color: #15803d;
+}
+
+.lifecycle-step.completed .lifecycle-circle {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+.lifecycle-step.completed::after {
+  background: #22c55e;
+}
+
+.lifecycle-step.current {
+  color: #2563eb;
+}
+
+.lifecycle-step.current .lifecycle-circle {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+/* Update Form */
+
+.detail-update-form {
+  margin-top: 24px;
+}
+
+.incident-success {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 14px;
+}
+
+.incident-success svg {
+  flex-shrink: 0;
+}
+
+/* Next Assignment */
+
+.next-assignment {
+  margin-top: 22px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.next-assignment h3 {
+  font-size: 16px;
+  color: #1d4ed8;
+  margin-bottom: 10px;
+}
+
+.next-assignment p {
+  color: #475569;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+/* Timeline */
+
+.incident-timeline {
+  margin-top: 26px;
+}
+
+.timeline-item {
+  display: flex;
+  position: relative;
+  gap: 18px;
+  padding-bottom: 25px;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 35px;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.timeline-dot {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 50%;
+}
+
+.timeline-content {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.timeline-header > span:last-child {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.timeline-content p {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 750px) {
+  .detail-meta-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .detail-panel {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 450px) {
+  .detail-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lifecycle-step span {
+    font-size: 10px;
+  }
+
+  .timeline-item {
+    gap: 10px;
+  }
+}

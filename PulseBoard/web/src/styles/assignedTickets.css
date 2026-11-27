@@ -1,0 +1,142 @@
+.assigned-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.assigned-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.assigned-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.assigned-summary-icon.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.assigned-summary-icon.green {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.assigned-summary-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.assigned-summary-card h2 {
+  color: #0f172a;
+  font-size: 30px;
+}
+
+/* Assigned Ticket Cards */
+
+.assigned-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 350px), 1fr)
+  );
+  gap: 22px;
+}
+
+.assigned-ticket-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 650px;
+}
+
+.assigned-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.assigned-ticket-id {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.assigned-ticket-card h2 {
+  font-size: 20px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.assigned-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assigned-ticket-status {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.assigned-ticket-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 18px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.assigned-ticket-meta p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.assigned-ticket-meta svg {
+  color: #64748b;
+}
+
+.assigned-open {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .assigned-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .assigned-ticket-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assigned-ticket-card {
+    padding: 20px;
+  }
+}

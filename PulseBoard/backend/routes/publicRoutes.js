@@ -2,6 +2,7 @@ const express = require("express");
 
 const {
   getPublicStatus,
+  getGlobalPublicStatus,
 } = require("../controllers/publicController");
 
 const validateId = require(
@@ -10,7 +11,13 @@ const validateId = require(
 
 const router = express.Router();
 
-// Public read-only route
+// 1. Global Public Status - All Users
+router.get(
+  "/status",
+  getGlobalPublicStatus
+);
+
+// 2. Individual Public Status - Single User
 router.get(
   "/status/:id",
   validateId,
