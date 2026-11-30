@@ -117,36 +117,9 @@ function Login() {
           </p>
 
 
-          {/* Decorative Activity Graph */}
+          
 
-          <div className="login-graph">
-
-            <svg
-              viewBox="0 0 400 120"
-              fill="none"
-              aria-hidden="true"
-            >
-
-              <path
-                d="M0 30 H400 M0 60 H400 M0 90 H400"
-                stroke="#ffffff"
-                strokeOpacity="0.08"
-              />
-
-              <path
-                d="M0 65 H65 L80 48 L95 65 H145
-                   L165 20 L185 100 L205 45 L225 65
-                   H285 L305 38 L325 65 H400"
-                stroke="#81b59a"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-
-            </svg>
-
-          </div>
-
+          
         </div>
 
 

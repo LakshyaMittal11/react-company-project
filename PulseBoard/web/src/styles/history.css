@@ -746,3 +746,900 @@
   }
 
 }
+
+/* =========================================
+   HISTORY PAGE - DARK AURORA GLASSMORPHISM
+========================================= */
+
+.history-page {
+  color: #f1f5f9;
+
+  gap: 26px;
+
+  color-scheme: dark;
+}
+
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.history-page-label {
+  color: #a5b4fc;
+
+  font-size: 11px;
+
+  letter-spacing: 1.8px;
+}
+
+.history-page-header h1 {
+  color: #f1f5f9;
+
+  font-size: 32px;
+
+  font-weight: 700;
+
+  letter-spacing: -0.8px;
+}
+
+.history-page-header p {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   REFRESH BUTTON
+========================================= */
+
+.history-refresh {
+  padding: 11px 17px;
+
+  background: rgba(255, 255, 255, 0.045);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  color: #cbd5e1;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 10px;
+
+  transition: all 0.25s ease;
+}
+
+.history-refresh:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.15);
+
+  border-color: rgba(139, 92, 246, 0.35);
+
+  color: #c4b5fd;
+
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.12);
+}
+
+
+/* =========================================
+   SUMMARY SECTION
+========================================= */
+
+.history-summary-section {
+  background: transparent;
+
+  border: none;
+
+  border-radius: 0;
+
+  overflow: visible;
+}
+
+.history-summary-heading {
+  padding: 0 2px 18px;
+
+  background: transparent;
+
+  border: none;
+}
+
+.history-summary-heading h2 {
+  color: #e2e8f0;
+
+  font-size: 17px;
+}
+
+.history-summary-heading span {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   FLOATING SUMMARY CARDS
+========================================= */
+
+.history-summary {
+  gap: 20px;
+}
+
+.history-summary-card {
+  position: relative;
+
+  min-height: 155px;
+
+  padding: 26px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.075),
+    rgba(255, 255, 255, 0.025)
+  );
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  overflow: hidden;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.history-summary-card:first-child {
+  border: 1px solid rgba(74, 222, 128, 0.18);
+}
+
+.history-summary-card:nth-child(2) {
+  border: 1px solid rgba(139, 92, 246, 0.22);
+}
+
+.history-summary-card:hover {
+  transform: translateY(-4px);
+
+  border-color: rgba(167, 139, 250, 0.40);
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================
+   DECORATIVE CARD GLOW
+========================================= */
+
+.history-summary-card::after {
+  content: "";
+
+  position: absolute;
+
+  right: -40px;
+  bottom: -65px;
+
+  width: 170px;
+  height: 170px;
+
+  border-radius: 50%;
+
+  filter: blur(50px);
+
+  pointer-events: none;
+}
+
+.history-summary-card:first-child::after {
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.history-summary-card:nth-child(2)::after {
+  background: rgba(139, 92, 246, 0.20);
+}
+
+.history-summary-card > * {
+  position: relative;
+
+  z-index: 1;
+}
+
+
+/* =========================================
+   SUMMARY ICONS
+========================================= */
+
+.history-icon {
+  width: 52px;
+  height: 52px;
+
+  border-radius: 14px;
+}
+
+.history-icon.green {
+  background: rgba(34, 197, 94, 0.12);
+
+  color: #4ade80;
+
+  border: 1px solid rgba(34, 197, 94, 0.25);
+
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.08);
+}
+
+.history-icon.blue {
+  background: rgba(139, 92, 246, 0.14);
+
+  color: #c4b5fd;
+
+  border: 1px solid rgba(139, 92, 246, 0.25);
+
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.10);
+}
+
+
+/* =========================================
+   SUMMARY STATISTICS
+========================================= */
+
+.history-summary-card p {
+  color: #a5b4c9;
+
+  font-size: 13px;
+}
+
+.history-summary-card h2 {
+  color: #f1f5f9;
+
+  font-size: 40px;
+
+  font-weight: 700;
+
+  letter-spacing: -1px;
+}
+
+.history-summary-card:first-child h2 {
+  color: #4ade80;
+}
+
+.history-summary-card:nth-child(2) h2 {
+  color: #c4b5fd;
+}
+
+.history-summary-card small {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   MAIN HISTORY GLASS PANEL
+========================================= */
+
+.history-panel {
+  position: relative;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065),
+    rgba(255, 255, 255, 0.025)
+  );
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 20px;
+
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.history-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 15%;
+  right: 15%;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #a78bfa,
+    #22d3ee,
+    transparent
+  );
+
+  opacity: 0.65;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   HISTORY PANEL HEADER
+========================================= */
+
+.history-panel-header {
+  padding: 22px;
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.08);
+}
+
+.history-panel-title > svg {
+  color: #a78bfa;
+
+  filter: drop-shadow(
+    0 0 5px rgba(139, 92, 246, 0.35)
+  );
+}
+
+.history-panel-title h2 {
+  color: #f1f5f9;
+
+  font-size: 17px;
+}
+
+.history-panel-title p {
+  color: #94a3b8;
+}
+
+.history-ticket-count {
+  padding: 7px 12px;
+
+  background: rgba(139, 92, 246, 0.10);
+
+  border: 1px solid rgba(139, 92, 246, 0.20);
+
+  border-radius: 20px;
+
+  color: #c4b5fd;
+}
+
+
+/* =========================================
+   SEARCH AND FILTER TOOLBAR
+========================================= */
+
+.history-toolbar {
+  background: rgba(255, 255, 255, 0.015);
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+/* =========================================
+   DARK GLASS SEARCH
+========================================= */
+
+.history-search {
+  padding: 12px 14px;
+
+  background: rgba(8, 13, 25, 0.38);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 10px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.history-search svg {
+  color: #94a3b8;
+}
+
+.history-search input {
+  background: transparent;
+
+  color: #f1f5f9;
+
+  caret-color: #a78bfa;
+}
+
+.history-search input::placeholder {
+  color: #94a3b8;
+}
+
+.history-search:focus-within {
+  border-color: #8b5cf6;
+
+  box-shadow:
+    0 0 0 3px rgba(139, 92, 246, 0.10),
+    0 0 15px rgba(139, 92, 246, 0.08);
+}
+
+.history-search:focus-within svg {
+  color: #a78bfa;
+}
+
+
+/* =========================================
+   SEVERITY FILTER
+========================================= */
+
+.history-filter-group label {
+  color: #a5b4c9;
+}
+
+.history-filter {
+  padding: 12px 14px;
+
+  background: rgba(8, 13, 25, 0.38);
+
+  color: #e2e8f0;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 10px;
+
+  color-scheme: dark;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.history-filter option {
+  background: #172036;
+
+  color: #e2e8f0;
+}
+
+.history-filter:focus {
+  border-color: #8b5cf6;
+
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.10);
+}
+
+
+/* =========================================
+   DARK GLASS HISTORY TABLE
+========================================= */
+
+.history-table {
+  background: transparent;
+}
+
+.history-table th {
+  padding: 15px 16px;
+
+  background: rgba(8, 13, 25, 0.35);
+
+  color: #a5b4c9;
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.09);
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.3px;
+}
+
+.history-table td {
+  padding: 19px 16px;
+
+  color: #cbd5e1;
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.07);
+}
+
+.history-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.history-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.history-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.075);
+}
+
+.history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* =========================================
+   TICKET ID AND TITLE
+========================================= */
+
+.history-ticket-id {
+  color: #c4b5fd;
+
+  font-weight: 600;
+}
+
+.history-ticket-title strong {
+  color: #f1f5f9;
+}
+
+.history-ticket-title small {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   ASSIGNED ENGINEER
+========================================= */
+
+.history-assigned-you {
+  color: #67e8f9;
+
+  font-weight: 600;
+}
+
+
+/* =========================================
+   DATE AND RESOLUTION DURATION
+========================================= */
+
+.history-date {
+  color: #a5b4c9;
+}
+
+.history-duration {
+  color: #cbd5e1;
+}
+
+.history-duration svg {
+  color: #a78bfa;
+}
+
+
+/* =========================================
+   VIEW TICKET BUTTON
+========================================= */
+
+.history-view {
+  padding: 8px 13px;
+
+  background: rgba(139, 92, 246, 0.08);
+
+  color: #c4b5fd;
+
+  border: 1px solid rgba(139, 92, 246, 0.22);
+
+  border-radius: 8px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.history-view:hover {
+  background: linear-gradient(
+    110deg,
+    #7c3aed,
+    #6366f1
+  );
+
+  color: #ffffff;
+
+  border-color: rgba(167, 139, 250, 0.4);
+
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.25);
+}
+
+
+/* =========================================
+   TABLE FOOTER
+========================================= */
+
+.history-panel-footer {
+  background: rgba(255, 255, 255, 0.015);
+
+  border-top:
+    1px solid rgba(255, 255, 255, 0.08);
+}
+
+.history-panel-footer span {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.history-empty {
+  min-height: 300px;
+}
+
+.history-empty-icon {
+  width: 65px;
+  height: 65px;
+
+  background: rgba(139, 92, 246, 0.10);
+
+  color: #a78bfa;
+
+  border: 1px solid rgba(139, 92, 246, 0.20);
+
+  border-radius: 18px;
+
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.10);
+}
+
+.history-empty h3 {
+  color: #f1f5f9;
+
+  font-size: 18px;
+}
+
+.history-empty p {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   PRIMARY BUTTON
+========================================= */
+
+.history-primary {
+  padding: 12px 18px;
+
+  background: linear-gradient(
+    110deg,
+    #7c3aed,
+    #6366f1
+  );
+
+  color: #ffffff;
+
+  border: 1px solid rgba(167, 139, 250, 0.35);
+
+  border-radius: 10px;
+
+  box-shadow: 0 5px 18px rgba(124, 58, 237, 0.25);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.history-primary:hover {
+  background: linear-gradient(
+    110deg,
+    #7c3aed,
+    #5558db
+  );
+
+  color: #ffffff;
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+}
+
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.history-loading {
+  color: #94a3b8;
+}
+
+.history-loading .loader-spinner {
+  color: #a78bfa;
+}
+
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.history-error {
+  background: rgba(244, 63, 94, 0.08);
+
+  color: #fda4af;
+
+  border: 1px solid rgba(244, 63, 94, 0.20);
+
+  border-left: 3px solid #fb7185;
+
+  border-radius: 12px;
+}
+
+.history-error button {
+  background: rgba(244, 63, 94, 0.08);
+
+  color: #fda4af;
+
+  border: 1px solid rgba(244, 63, 94, 0.25);
+
+  border-radius: 8px;
+}
+
+.history-error button:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.18);
+}
+
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.history-page button:focus-visible,
+.history-page a:focus-visible {
+  outline: 2px solid #22d3ee;
+
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   CUSTOM TABLE SCROLLBAR
+========================================= */
+
+.history-table-wrapper {
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    rgba(139, 92, 246, 0.40)
+    rgba(255, 255, 255, 0.025);
+}
+
+.history-table-wrapper::-webkit-scrollbar {
+  height: 7px;
+}
+
+.history-table-wrapper::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.history-table-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+
+  border-radius: 10px;
+}
+
+.history-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.55);
+}
+
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .history-summary {
+    gap: 15px;
+  }
+
+  .history-summary-card {
+    padding: 20px;
+  }
+
+  .history-summary-card h2 {
+    font-size: 34px;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+
+  .history-page {
+    gap: 20px;
+  }
+
+  .history-page-header h1 {
+    font-size: 26px;
+  }
+
+  .history-summary {
+    gap: 12px;
+  }
+
+  .history-summary-card {
+    min-height: 130px;
+
+    padding: 20px;
+
+    border-radius: 14px;
+  }
+
+  .history-summary-card:first-child {
+    border: 1px solid rgba(74, 222, 128, 0.18);
+  }
+
+  .history-summary-card h2 {
+    font-size: 32px;
+  }
+
+  .history-icon {
+    width: 45px;
+    height: 45px;
+
+    border-radius: 12px;
+  }
+
+  .history-panel {
+    border-radius: 15px;
+  }
+
+  .history-panel-header {
+    padding: 16px;
+
+    flex-wrap: wrap;
+  }
+
+  .history-panel-title h2 {
+    font-size: 15px;
+  }
+
+  .history-toolbar {
+    padding: 15px;
+  }
+
+  .history-ticket-count {
+    font-size: 11px;
+  }
+
+  .history-empty {
+    min-height: 250px;
+  }
+
+  .history-error {
+    flex-wrap: wrap;
+  }
+
+}
+
+
+/* =========================================
+   BLUR FALLBACK
+========================================= */
+
+@supports not (
+  (backdrop-filter: blur(24px)) or
+  (-webkit-backdrop-filter: blur(24px))
+) {
+
+  .history-summary-card,
+  .history-panel {
+    background: #172036;
+  }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .history-page *,
+  .history-page *::before,
+  .history-page *::after {
+    transition: none;
+  }
+
+  .history-summary-card:hover,
+  .history-primary:hover {
+    transform: none;
+  }
+
+}

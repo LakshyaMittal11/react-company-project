@@ -1,395 +1,157 @@
-/* Dashboard Layout */
-
-.dashboard-layout {
-  display: flex;
-  min-height: 100vh;
-  background: #f8fafc;
-}
-
-.dashboard-main {
-  flex: 1;
-  min-width: 0;
-  margin-left: 250px;
-}
-
-.dashboard-content {
-  padding: 28px;
-}
-
-
-/* Sidebar */
-
-.sidebar {
-  width: 250px;
-  height: 100vh;
-  position: fixed;
-  top: 0;
-  left: 0;
-  background: #0f172a;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  padding: 22px 16px;
-  overflow-y: auto;
-  z-index: 100;
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  font-size: 23px;
-  font-weight: 700;
-  margin-bottom: 35px;
-}
-
-.sidebar-brand svg {
-  color: #60a5fa;
-}
-
-.sidebar-label {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: #94a3b8;
-  padding: 0 12px;
-  margin-bottom: 15px;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 12px;
-  border-radius: 8px;
-  color: #cbd5e1;
-  font-size: 14px;
-  font-weight: 500;
-  transition: 0.2s;
-}
-
-.sidebar-link:hover {
-  background: #1e293b;
-  color: #ffffff;
-}
-
-.sidebar-link.active {
-  background: #2563eb;
-  color: #ffffff;
-}
-
-.sidebar-bottom {
-  margin-top: auto;
-  padding-top: 20px;
-  border-top: 1px solid #334155;
-}
-
-.logout-button {
-  width: 100%;
-  border: none;
-  background: transparent;
-  text-align: left;
-}
-
-.logout-button:hover {
-  background: #7f1d1d;
-}
-
-.sidebar-close {
-  display: none;
-}
-
-
-/* Navbar */
-
-.dashboard-navbar {
-  min-height: 72px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 28px;
-  gap: 15px;
-}
-
-.navbar-left,
-.navbar-right {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.navbar-left h3 {
-  font-size: 19px;
-  font-weight: 600;
-}
-
-.navbar-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #475569;
-}
-
-.profile-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.profile-info strong {
-  color: #0f172a;
-  font-size: 14px;
-}
-
-.profile-info small {
-  color: #64748b;
-  font-size: 12px;
-}
-
-.menu-button {
-  display: none;
-}
-
-.refresh-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f8fafc;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 9px;
-}
-
-.refresh-button:hover {
-  background: #e2e8f0;
-}
-
-.navbar-error {
-  color: #b91c1c;
-  font-size: 12px;
-}
-
-
-/* Status Badges */
-
-.status-badge,
-.availability-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: capitalize;
-  white-space: nowrap;
-  background: #e2e8f0;
-  color: #475569;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-.available,
-.status-operational,
-.status-resolved,
-.status-completed,
-.status-minor {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.busy,
-.status-degraded,
-.status-identified,
-.status-pending,
-.status-major {
-  background: #fef3c7;
-  color: #b45309;
-}
-
-.status-outage,
-.status-investigating,
-.status-critical {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.status-monitoring,
-.status-assigned {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
-
-/* Mobile Overlay */
-
-.sidebar-overlay {
-  display: none;
-}
-
-
-/* Responsive Dashboard */
-
-@media (max-width: 900px) {
-
-  .sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-  }
-
-  .sidebar.sidebar-open {
-    transform: translateX(0);
-  }
-
-  .dashboard-main {
-    margin-left: 0;
-  }
-
-  .menu-button,
-  .sidebar-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: transparent;
-    color: inherit;
-  }
-
-  .sidebar-close {
-    margin-left: auto;
-  }
-
-  .sidebar-overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.5);
-    z-index: 90;
-  }
-
-  .dashboard-content {
-    padding: 20px;
-  }
-
-  .dashboard-navbar {
-    padding: 15px 20px;
-  }
-
-}
-
-@media (max-width: 600px) {
-
-  .profile-info {
-    display: none;
-  }
-
-  .navbar-right {
-    gap: 10px;
-  }
-
-  .navbar-left {
-    gap: 10px;
-  }
-
-  .dashboard-content {
-    padding: 15px;
-  }
-
-  .navbar-left h3 {
-    font-size: 16px;
-  }
-
-}
-
 /* =========================================
-   DASHBOARD LAYOUT REDESIGN
+   PULSEBOARD DARK AURORA DASHBOARD
 ========================================= */
 
 .dashboard-layout {
+  --sidebar-width: 245px;
+  --layout-gap: 16px;
+
   display: flex;
   min-height: 100vh;
-  background: #f4f5f7;
-  color: #25313c;
+
   font-family: Arial, Helvetica, sans-serif;
+
+  color: #f1f5f9;
+
+  background:
+    radial-gradient(
+      ellipse at 85% 5%,
+      rgba(124, 58, 237, 0.25),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 10% 90%,
+      rgba(6, 182, 212, 0.17),
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #080d19,
+      #111827,
+      #0b1120
+    );
+
+  background-attachment: fixed;
 }
 
 .dashboard-layout * {
   box-sizing: border-box;
 }
 
+
+/* =========================================
+   MAIN DASHBOARD LAYOUT
+========================================= */
+
 .dashboard-layout .dashboard-main {
   flex: 1;
+
   min-width: 0;
-  width: auto;
-  margin-left: 245px;
-  background: #f4f5f7;
+
+  margin-left: calc(
+    var(--sidebar-width) + var(--layout-gap)
+  );
+
+  padding: 16px;
+
+  background: transparent;
 }
 
 .dashboard-layout .dashboard-content {
-  padding: 28px;
   min-width: 0;
+
+  padding: 26px 8px;
 }
 
 
 /* =========================================
-   SIDEBAR
+   FLOATING GLASS SIDEBAR
 ========================================= */
 
 .dashboard-layout .sidebar {
   position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 245px;
-  height: 100vh;
-  height: 100dvh;
+
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+
+  width: var(--sidebar-width);
+
+  height: auto;
+
   display: flex;
   flex-direction: column;
+
   padding: 0;
-  background: #202b36;
-  color: #ffffff;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
+
+  background: linear-gradient(
+    160deg,
+    rgba(139, 92, 246, 0.12),
+    rgba(255, 255, 255, 0.035),
+    rgba(34, 211, 238, 0.045)
+  );
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 22px;
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  color: #f1f5f9;
+
   overflow-y: auto;
+  overflow-x: hidden;
+
   z-index: 1000;
 }
 
 
-/* Sidebar Brand */
+/* =========================================
+   SIDEBAR BRAND
+========================================= */
 
 .dashboard-layout .sidebar-brand {
   display: flex;
+
   align-items: center;
+
   gap: 12px;
-  padding: 25px 20px;
+
+  padding: 26px 18px;
+
   margin: 0;
-  border-bottom: 1px solid #394550;
+
+  border-bottom:
+    1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sidebar-brand-icon {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+
   display: flex;
+
   align-items: center;
   justify-content: center;
-  border: 1px solid #596570;
-  border-radius: 5px;
+
+  background: linear-gradient(
+    135deg,
+    #7c3aed,
+    #6366f1
+  );
+
+  border: 1px solid rgba(167, 139, 250, 0.4);
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 4px 20px rgba(124, 58, 237, 0.35);
+
   flex-shrink: 0;
 }
 
@@ -399,431 +161,819 @@
 
 .sidebar-brand-text {
   display: flex;
+
   flex-direction: column;
+
   gap: 5px;
 }
 
 .sidebar-brand-text span {
-  font-size: 20px;
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: -0.4px;
+  color: #f1f5f9;
+
+  font-size: 21px;
+  font-weight: 700;
+
+  letter-spacing: -0.7px;
 }
 
 .sidebar-brand-text small {
+  color: #94a3b8;
+
   font-size: 11px;
   font-weight: 400;
-  color: #aab6c2;
 }
 
 
-/* Sidebar Menu Section */
+/* =========================================
+   SIDEBAR MENU SECTION
+========================================= */
 
 .sidebar-menu-section {
-  padding: 22px 12px 0;
+  padding: 25px 12px 0;
 }
 
 .dashboard-layout .sidebar-label {
-  margin: 0 10px 13px;
+  margin: 0 12px 15px;
+
   padding: 0;
-  color: #8997a5;
+
+  color: #94a3b8;
+
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 1.4px;
+
+  letter-spacing: 1.8px;
 }
 
 .dashboard-layout .sidebar-nav {
   display: flex;
+
   flex-direction: column;
-  gap: 4px;
+
+  gap: 6px;
+
   padding: 0;
   margin: 0;
+
   flex: none;
 }
 
 
-/* Sidebar Navigation Links */
+/* =========================================
+   SIDEBAR NAVIGATION LINKS
+========================================= */
 
 .dashboard-layout .sidebar-link {
   position: relative;
+
   display: flex;
+
   align-items: center;
+
   gap: 12px;
-  min-height: 43px;
+
+  min-height: 46px;
+
   padding: 12px 14px;
+
   margin: 0;
-  color: #c5ced7;
+
   background: transparent;
-  border: none;
-  border-radius: 4px;
+
+  border: 1px solid transparent;
+
+  border-radius: 11px;
+
+  color: #b6c2d5;
+
   font-family: inherit;
+
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
+
   text-decoration: none;
+
   cursor: pointer;
-  transition: background 0.15s;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .dashboard-layout .sidebar-link svg {
-  color: #aab6c2;
+  color: #94a3b8;
+
   flex-shrink: 0;
+
+  transition: color 0.2s ease;
 }
 
 .dashboard-layout .sidebar-link:hover {
-  background: #2d3b48;
+  background: rgba(255, 255, 255, 0.055);
+
+  border-color: rgba(255, 255, 255, 0.07);
+
   color: #ffffff;
-  transform: none;
+
+  transform: translateX(2px);
 }
 
+.dashboard-layout .sidebar-link:hover svg {
+  color: #c4b5fd;
+}
+
+
+/* =========================================
+   ACTIVE NAVIGATION GLOW
+========================================= */
+
 .dashboard-layout .sidebar-link.active {
-  background: #34495e;
-  color: #ffffff;
+  background: linear-gradient(
+    100deg,
+    rgba(139, 92, 246, 0.24),
+    rgba(99, 102, 241, 0.08)
+  );
+
+  border-color: rgba(139, 92, 246, 0.30);
+
+  color: #ede9fe;
+
   font-weight: 600;
-  box-shadow: none;
+
+  box-shadow:
+    0 4px 15px rgba(124, 58, 237, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .dashboard-layout .sidebar-link.active svg {
-  color: #ffffff;
+  color: #c4b5fd;
+
+  filter: drop-shadow(
+    0 0 5px rgba(139, 92, 246, 0.5)
+  );
 }
 
 .dashboard-layout .sidebar-link.active::before {
   content: "";
+
   position: absolute;
+
   left: 0;
-  top: 9px;
-  bottom: 9px;
+  top: 11px;
+  bottom: 11px;
+
   width: 3px;
-  background: #aabed1;
-  border-radius: 0 2px 2px 0;
+
+  background: #a78bfa;
+
+  border-radius: 0 4px 4px 0;
+
+  box-shadow:
+    0 0 12px rgba(139, 92, 246, 0.8);
 }
 
 
-/* Sidebar Bottom */
+/* =========================================
+   SIDEBAR BOTTOM SECTION
+========================================= */
 
 .dashboard-layout .sidebar-bottom {
   margin-top: auto;
-  padding: 20px 12px 15px;
+
+  padding: 24px 12px 15px;
+
   border-top: none;
 }
 
 .sidebar-account {
   display: flex;
+
   align-items: center;
+
   gap: 11px;
-  padding: 18px 8px;
-  border-top: 1px solid #394550;
+
+  padding: 14px 10px;
+
+  margin-bottom: 10px;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  border-radius: 12px;
 }
+
+
+/* =========================================
+   SIDEBAR PROFILE AVATAR
+========================================= */
 
 .sidebar-avatar {
   display: flex;
+
   align-items: center;
   justify-content: center;
-  width: 35px;
-  height: 35px;
-  background: #34495e;
-  color: #ffffff;
-  border: 1px solid #596570;
-  border-radius: 5px;
+
+  width: 38px;
+  height: 38px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.35),
+    rgba(99, 102, 241, 0.18)
+  );
+
+  color: #ede9fe;
+
+  border: 1px solid rgba(139, 92, 246, 0.3);
+
+  border-radius: 11px;
+
   font-size: 15px;
   font-weight: 600;
+
   flex-shrink: 0;
 }
 
 .sidebar-account-info {
   min-width: 0;
+
   display: flex;
+
   flex-direction: column;
+
   gap: 5px;
 }
 
 .sidebar-account-info strong {
+  color: #f1f5f9;
+
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sidebar-account-info small {
+  color: #94a3b8;
+
   font-size: 11px;
-  color: #aab6c2;
-}
-
-
-/* Logout Button */
-
-.dashboard-layout .logout-button {
-  width: 100%;
-  text-align: left;
-  color: #c5ced7;
-}
-
-.dashboard-layout .logout-button:hover {
-  color: #ffffff;
-  background: #49383e;
-}
-
-.dashboard-layout .logout-button:hover svg {
-  color: #e5baba;
-}
-
-
-/* Sidebar Close Button */
-
-.dashboard-layout .sidebar-close {
-  display: none;
-  margin-left: auto;
-  padding: 5px;
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  cursor: pointer;
 }
 
 
 /* =========================================
-   NAVBAR
+   LOGOUT BUTTON
+========================================= */
+
+.dashboard-layout .logout-button {
+  width: 100%;
+
+  text-align: left;
+
+  background: transparent;
+
+  color: #b6c2d5;
+
+  border: 1px solid transparent;
+}
+
+.dashboard-layout .logout-button:hover {
+  background: rgba(244, 63, 94, 0.10);
+
+  border-color: rgba(244, 63, 94, 0.20);
+
+  color: #fda4af;
+}
+
+.dashboard-layout .logout-button:hover svg {
+  color: #fb7185;
+}
+
+
+/* =========================================
+   SIDEBAR CLOSE BUTTON
+========================================= */
+
+.dashboard-layout .sidebar-close {
+  display: none;
+
+  margin-left: auto;
+
+  padding: 6px;
+
+  background: transparent;
+
+  border: none;
+
+  border-radius: 8px;
+
+  color: #94a3b8;
+
+  cursor: pointer;
+}
+
+.dashboard-layout .sidebar-close:hover {
+  background: rgba(255, 255, 255, 0.07);
+
+  color: #ffffff;
+}
+
+
+/* =========================================
+   FLOATING GLASS NAVBAR
 ========================================= */
 
 .dashboard-layout .dashboard-navbar {
   position: sticky;
-  top: 0;
+
+  top: 16px;
+
   z-index: 100;
-  min-height: 74px;
+
+  min-height: 76px;
+
   height: auto;
+
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   flex-wrap: wrap;
+
   gap: 16px;
-  padding: 14px 28px;
-  background: #ffffff;
-  border-bottom: 1px solid #dce0e5;
-  box-shadow: none;
+
+  padding: 16px 24px;
+
+  background: linear-gradient(
+    120deg,
+    rgba(24, 32, 52, 0.90),
+    rgba(34, 35, 65, 0.76)
+  );
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 
-/* Navbar Left */
+/* =========================================
+   NAVBAR LEFT
+========================================= */
 
 .dashboard-layout .navbar-left {
   display: flex;
+
   align-items: center;
+
   gap: 14px;
+
   min-width: 0;
 }
 
 .navbar-heading {
   display: flex;
+
   flex-direction: column;
-  gap: 5px;
+
+  gap: 6px;
 }
 
 .navbar-heading small {
-  font-size: 11px;
-  color: #89939e;
+  color: #a5b4fc;
+
+  font-size: 10px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.8px;
 }
 
-.dashboard-layout .navbar-heading h3 {
+.dashboard-layout .navbar-heading h3,
+.dashboard-layout .navbar-left h3 {
   margin: 0;
-  color: #25313c;
-  font-size: 17px;
+
+  color: #f1f5f9;
+
+  font-size: 19px;
+
   font-weight: 600;
+
+  letter-spacing: -0.3px;
 }
 
 
-/* Navbar Right */
+/* =========================================
+   NAVBAR RIGHT
+========================================= */
 
 .dashboard-layout .navbar-right {
   display: flex;
+
   align-items: center;
+
   flex-wrap: wrap;
-  gap: 15px;
+
+  gap: 16px;
+
   min-width: 0;
 }
 
 
-/* Engineer Availability */
+/* =========================================
+   ENGINEER AVAILABILITY
+========================================= */
 
 .navbar-availability {
   display: flex;
+
   align-items: center;
+
   gap: 9px;
 }
 
 .availability-label {
+  color: #94a3b8;
+
   font-size: 12px;
-  color: #68737e;
 }
 
-.dashboard-layout .availability-badge {
+
+/* =========================================
+   GLOBAL STATUS BADGES
+========================================= */
+
+.status-badge,
+.availability-badge {
   display: inline-flex;
+
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  border: 1px solid transparent;
+
+  gap: 7px;
+
+  padding: 7px 11px;
+
+  background: rgba(148, 163, 184, 0.10);
+
+  border: 1px solid rgba(148, 163, 184, 0.18);
+
+  border-radius: 8px;
+
+  color: #cbd5e1;
+
   font-size: 11px;
   font-weight: 600;
+
   text-transform: capitalize;
+
+  white-space: nowrap;
+}
+
+
+/* Green Status */
+
+.available,
+.status-operational,
+.status-resolved,
+.status-completed,
+.status-minor {
+  background: rgba(34, 197, 94, 0.10);
+
+  border-color: rgba(34, 197, 94, 0.20);
+
+  color: #4ade80;
+}
+
+
+/* Amber Status */
+
+.busy,
+.status-degraded,
+.status-identified,
+.status-pending,
+.status-major {
+  background: rgba(245, 158, 11, 0.10);
+
+  border-color: rgba(245, 158, 11, 0.20);
+
+  color: #fbbf24;
+}
+
+
+/* Red Status */
+
+.status-outage,
+.status-investigating,
+.status-critical {
+  background: rgba(244, 63, 94, 0.10);
+
+  border-color: rgba(244, 63, 94, 0.20);
+
+  color: #fb7185;
+}
+
+
+/* Blue Status */
+
+.status-monitoring,
+.status-assigned {
+  background: rgba(59, 130, 246, 0.10);
+
+  border-color: rgba(59, 130, 246, 0.20);
+
+  color: #93c5fd;
+}
+
+
+/* =========================================
+   AVAILABILITY BADGES
+========================================= */
+
+.dashboard-layout .availability-badge {
+  padding: 7px 11px;
+
+  border-radius: 20px;
 }
 
 .dashboard-layout .availability-badge.available {
-  background: #f1f8f3;
-  color: #27834d;
-  border-color: #c8dfcf;
+  background: rgba(34, 197, 94, 0.10);
+
+  border-color: rgba(34, 197, 94, 0.25);
+
+  color: #4ade80;
 }
 
 .dashboard-layout .availability-badge.busy {
-  background: #fff5e9;
-  color: #b47a20;
-  border-color: #ecd6b2;
+  background: rgba(245, 158, 11, 0.10);
+
+  border-color: rgba(245, 158, 11, 0.25);
+
+  color: #fbbf24;
 }
 
 .dashboard-layout .availability-badge.unknown {
-  background: #f4f5f7;
-  color: #68737e;
-  border-color: #dce0e5;
+  background: rgba(148, 163, 184, 0.08);
+
+  border-color: rgba(148, 163, 184, 0.18);
+
+  color: #94a3b8;
 }
 
+
+/* =========================================
+   GLOWING STATUS DOT
+========================================= */
+
+.status-dot,
 .dashboard-layout .status-dot {
   display: inline-block;
+
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+
   background: currentColor;
+
+  border-radius: 50%;
+
   flex-shrink: 0;
-  box-shadow: none;
-  animation: none;
+
+  box-shadow: 0 0 8px currentColor;
+}
+
+.dashboard-layout .available .status-dot,
+.dashboard-layout .status-operational .status-dot {
+  animation: status-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
 }
 
 
-/* Refresh Button */
+/* =========================================
+   GLASS REFRESH BUTTON
+========================================= */
 
 .dashboard-layout .refresh-button {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
+
   display: inline-flex;
+
   align-items: center;
   justify-content: center;
+
   padding: 0;
-  background: #ffffff;
-  color: #68737e;
-  border: 1px solid #dce0e5;
-  border-radius: 4px;
+
+  background: rgba(255, 255, 255, 0.045);
+
+  border: 1px solid rgba(255, 255, 255, 0.10);
+
+  border-radius: 11px;
+
+  color: #cbd5e1;
+
   cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.dashboard-layout .refresh-button:hover {
-  background: #f4f5f7;
-  color: #25313c;
+.dashboard-layout .refresh-button:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.13);
+
+  border-color: rgba(139, 92, 246, 0.35);
+
+  color: #c4b5fd;
+
+  box-shadow:
+    0 0 15px rgba(139, 92, 246, 0.10);
 }
 
 .dashboard-layout .refresh-button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
+
   cursor: not-allowed;
 }
 
 
-/* Navbar Divider */
+/* =========================================
+   NAVBAR DIVIDER
+========================================= */
 
 .navbar-divider {
   width: 1px;
   height: 32px;
-  background: #dce0e5;
+
+  background: rgba(255, 255, 255, 0.10);
 }
 
 
-/* Engineer Profile */
+/* =========================================
+   NAVBAR PROFILE
+========================================= */
 
 .dashboard-layout .navbar-profile {
   display: flex;
+
   align-items: center;
-  gap: 10px;
+
+  gap: 11px;
+
   min-width: 0;
+
   padding: 0;
+
   background: transparent;
+
   border: none;
+
+  color: #cbd5e1;
 }
 
 .navbar-avatar {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+
   display: flex;
+
   align-items: center;
   justify-content: center;
-  background: #e8edf2;
-  color: #34495e;
-  border: 1px solid #dce0e5;
-  border-radius: 5px;
-  font-size: 15px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.30),
+    rgba(34, 211, 238, 0.10)
+  );
+
+  border: 1px solid rgba(139, 92, 246, 0.30);
+
+  border-radius: 12px;
+
+  color: #ede9fe;
+
+  font-size: 16px;
   font-weight: 600;
+
   flex-shrink: 0;
 }
 
 .dashboard-layout .profile-info {
   display: flex;
+
   flex-direction: column;
+
   gap: 5px;
+
   min-width: 0;
+
   max-width: 180px;
 }
 
 .dashboard-layout .profile-info strong {
+  color: #f1f5f9;
+
   font-size: 13px;
   font-weight: 600;
-  color: #25313c;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .dashboard-layout .profile-info small {
+  color: #94a3b8;
+
   font-size: 11px;
-  color: #68737e;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 
-/* Navbar Error */
+/* =========================================
+   NAVBAR ERROR
+========================================= */
 
 .dashboard-layout .navbar-error {
-  color: #bf4444;
+  color: #fda4af;
+
   font-size: 11px;
 }
 
 
-/* Mobile Menu Button */
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
 
 .dashboard-layout .menu-button {
   display: none;
+
   align-items: center;
   justify-content: center;
-  width: 35px;
-  height: 35px;
+
+  width: 38px;
+  height: 38px;
+
   padding: 0;
-  background: #ffffff;
-  color: #34495e;
-  border: 1px solid #dce0e5;
-  border-radius: 4px;
+
+  background: rgba(255, 255, 255, 0.045);
+
+  border: 1px solid rgba(255, 255, 255, 0.10);
+
+  border-radius: 10px;
+
+  color: #cbd5e1;
+
   cursor: pointer;
 }
 
+.dashboard-layout .menu-button:hover {
+  background: rgba(139, 92, 246, 0.15);
 
-/* Keyboard Focus */
+  color: #c4b5fd;
+}
+
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
 
 .dashboard-layout .sidebar-link:focus-visible,
 .dashboard-layout .sidebar-close:focus-visible,
 .dashboard-layout .refresh-button:focus-visible,
 .dashboard-layout .menu-button:focus-visible {
-  outline: 2px solid #81a3c2;
+  outline: 2px solid #22d3ee;
+
   outline-offset: 3px;
 }
 
 
-/* Refresh Animation */
+/* =========================================
+   REFRESH ANIMATION
+========================================= */
 
 .dashboard-layout .refresh-button .loader-spinner {
   animation: navbar-refresh-spin 0.8s linear infinite;
@@ -840,7 +990,28 @@
 }
 
 
-/* Sidebar Overlay */
+/* =========================================
+   SIDEBAR SCROLLBAR
+========================================= */
+
+.dashboard-layout .sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dashboard-layout .sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-layout .sidebar::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.25);
+
+  border-radius: 10px;
+}
+
+
+/* =========================================
+   MOBILE OVERLAY
+========================================= */
 
 .dashboard-layout .sidebar-overlay {
   display: none;
@@ -853,12 +1024,16 @@
 
 @media (max-width: 1100px) {
 
+  .dashboard-layout {
+    --sidebar-width: 230px;
+  }
+
   .dashboard-layout .dashboard-navbar {
-    padding: 14px 20px;
+    padding: 14px 18px;
   }
 
   .dashboard-layout .dashboard-content {
-    padding: 22px;
+    padding: 22px 4px;
   }
 
   .availability-label {
@@ -882,27 +1057,47 @@
 
 @media (max-width: 900px) {
 
+  .dashboard-layout {
+    background-attachment: scroll;
+  }
+
   .dashboard-layout .sidebar {
-    width: 245px;
-    transform: translateX(-100%);
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
+
+    width: min(260px, calc(100vw - 24px));
+
+    background: rgba(17, 24, 39, 0.96);
+
+    transform: translateX(calc(-100% - 12px));
+
     visibility: hidden;
-    transition: transform 0.2s, visibility 0.2s;
+
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s ease;
   }
 
   .dashboard-layout .sidebar.sidebar-open {
     transform: translateX(0);
+
     visibility: visible;
   }
 
   .dashboard-layout .sidebar-close {
     display: flex;
+
     align-items: center;
     justify-content: center;
   }
 
   .dashboard-layout .dashboard-main {
     margin-left: 0;
+
     width: 100%;
+
+    padding: 12px;
   }
 
   .dashboard-layout .menu-button {
@@ -911,39 +1106,63 @@
 
   .dashboard-layout .sidebar-overlay {
     display: block;
+
     position: fixed;
+
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+
+    background: rgba(0, 0, 0, 0.60);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
     z-index: 999;
   }
 
+  .dashboard-layout .dashboard-navbar {
+    top: 12px;
+
+    border-radius: 14px;
+  }
+
   .dashboard-layout .dashboard-content {
-    padding: 20px;
+    padding: 22px 4px;
   }
 
 }
 
 
-/* Small Mobile Screens */
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
 
 @media (max-width: 600px) {
 
+  .dashboard-layout .dashboard-main {
+    padding: 10px;
+  }
+
   .dashboard-layout .dashboard-navbar {
-    padding: 12px 15px;
-    gap: 12px;
+    top: 10px;
+
     min-height: 65px;
+
+    padding: 12px;
+
+    gap: 10px;
   }
 
   .dashboard-layout .navbar-left {
-    gap: 9px;
+    gap: 8px;
   }
 
   .navbar-heading small {
     display: none;
   }
 
-  .dashboard-layout .navbar-heading h3 {
-    font-size: 14px;
+  .dashboard-layout .navbar-heading h3,
+  .dashboard-layout .navbar-left h3 {
+    font-size: 15px;
   }
 
   .dashboard-layout .navbar-right {
@@ -959,23 +1178,72 @@
   }
 
   .navbar-avatar {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
+
+    border-radius: 9px;
+
     font-size: 13px;
   }
 
-  .dashboard-layout .refresh-button {
-    width: 30px;
-    height: 30px;
+  .dashboard-layout .refresh-button,
+  .dashboard-layout .menu-button {
+    width: 32px;
+    height: 32px;
   }
 
   .dashboard-layout .availability-badge {
     font-size: 10px;
+
     padding: 5px 7px;
   }
 
   .dashboard-layout .dashboard-content {
-    padding: 15px;
+    padding: 18px 2px;
+  }
+
+}
+
+
+/* =========================================
+   BLUR FALLBACK
+========================================= */
+
+@supports not (
+  (backdrop-filter: blur(24px)) or
+  (-webkit-backdrop-filter: blur(24px))
+) {
+
+  .dashboard-layout .sidebar {
+    background: #172036;
+  }
+
+  .dashboard-layout .dashboard-navbar {
+    background: #172036;
+  }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dashboard-layout .sidebar,
+  .dashboard-layout .sidebar-link,
+  .dashboard-layout .refresh-button {
+    transition: none;
+  }
+
+  .dashboard-layout .sidebar-link:hover {
+    transform: none;
+  }
+
+  .dashboard-layout .status-dot,
+  .dashboard-layout .refresh-button .loader-spinner {
+    animation: none;
   }
 
 }
