@@ -1,3 +1,4 @@
+
 const {
   eq,
   and,
@@ -22,12 +23,14 @@ const {
 
 const {
   lockAssignmentQueue,
-  assignTicket,
   assignNextPendingTicket,
 } = require("../services/assignmentService");
 
 
-// Check incident read access
+// ==========================================
+// CHECK INCIDENT READ ACCESS
+// ==========================================
+
 const incidentAccess = (userId) => {
 
   return or(
@@ -39,12 +42,15 @@ const incidentAccess = (userId) => {
 };
 
 
-// Check incident update permission
+// ==========================================
+// CHECK INCIDENT UPDATE PERMISSION
+// ==========================================
+
 const incidentUpdateAccess = (userId) => {
 
   return or(
 
-    // Web Ticket:
+    // Existing Web Ticket:
     // Creator / Service Owner can update
     and(
       eq(incidents.createdBy, incidents.userId),
@@ -60,170 +66,10 @@ const incidentUpdateAccess = (userId) => {
 };
 
 
-// 1. Create Incident with Global Automatic Assignment
-const createIncident = async (req, res) => {
+// ==========================================
+// 1. GET ALL ACCESSIBLE INCIDENTS
+// ==========================================
 
-  try {
-
-    const {
-      serviceId,
-      title,
-      description,
-      severity,
-    } = req.body;
-
-    const userId = req.user.id;
-
-
-    const result = await db.transaction(async (tx) => {
-
-      // Prevent simultaneous assignment conflicts
-      await lockAssignmentQueue(tx);
-
-
-      // Find user's own service
-      const [service] = await tx
-        .select()
-        .from(services)
-        .where(
-          and(
-            eq(services.id, serviceId),
-            eq(services.userId, userId),
-            eq(services.archived, false)
-          )
-        )
-        .for("update");
-
-
-      if (!service) {
-
-        return null;
-
-      }
-
-
-      // Create new Web Incident
-      const [incident] = await tx
-        .insert(incidents)
-        .values({
-
-          userId: userId,
-
-          serviceId,
-
-          title,
-
-          description,
-
-          severity,
-
-          status: "investigating",
-
-          createdBy: userId,
-
-          assignmentStatus: "pending",
-
-        })
-        .returning();
-
-
-      // Save first timeline update
-      await tx
-        .insert(incidentUpdates)
-        .values({
-
-          incidentId: incident.id,
-
-          status: "investigating",
-
-          message: description,
-
-        });
-
-
-      // Automatically assign ticket
-      // Only available Engineers are eligible
-      const assignment = await assignTicket(
-        tx,
-        incident.id
-      );
-
-
-      // Automatically update service status
-      const updatedService =
-        await recalculateServiceStatus(
-          tx,
-          serviceId
-        );
-
-
-      return {
-
-        incident: assignment
-          ? assignment.ticket
-          : incident,
-
-        assignedUser: assignment
-          ? assignment.assignedUser
-          : null,
-
-        service: updatedService,
-
-      };
-
-    });
-
-
-    if (!result) {
-
-      return res.status(404).json({
-
-        error: {
-          code: "SERVICE_NOT_FOUND",
-          message: "Service not found",
-          details: [],
-        },
-
-      });
-
-    }
-
-
-    return res.status(201).json({
-
-      message: result.assignedUser
-        ? "Ticket created and assigned successfully"
-        : "Ticket created and added to pending queue",
-
-      incident: result.incident,
-
-      assignedUser: result.assignedUser,
-
-      service: result.service,
-
-    });
-
-
-  } catch (error) {
-
-    console.error(error.message);
-
-    return res.status(500).json({
-
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "Failed to create incident",
-        details: [],
-      },
-
-    });
-
-  }
-
-};
-
-
-// 2. Get All Accessible Incidents
 const getIncidents = async (req, res) => {
 
   try {
@@ -265,7 +111,10 @@ const getIncidents = async (req, res) => {
 };
 
 
-// 3. Get Active Incidents
+// ==========================================
+// 2. GET ACTIVE INCIDENTS
+// ==========================================
+
 const getActiveIncidents = async (req, res) => {
 
   try {
@@ -310,7 +159,10 @@ const getActiveIncidents = async (req, res) => {
 };
 
 
-// 4. Get Resolved Incidents (History)
+// ==========================================
+// 3. GET RESOLVED INCIDENTS (HISTORY)
+// ==========================================
+
 const getResolvedIncidents = async (req, res) => {
 
   try {
@@ -355,7 +207,10 @@ const getResolvedIncidents = async (req, res) => {
 };
 
 
-// 5. Get Single Incident With Timeline
+// ==========================================
+// 4. GET SINGLE INCIDENT WITH TIMELINE
+// ==========================================
+
 const getIncidentById = async (req, res) => {
 
   try {
@@ -430,9 +285,11 @@ const getIncidentById = async (req, res) => {
 };
 
 
-// 6. Update Incident Status and Timeline
-// Automatic Engineer Availability Recovery
-// Global Pending Ticket Assignment
+// ==========================================
+// 5. UPDATE INCIDENT STATUS AND TIMELINE
+// AUTOMATIC ENGINEER AVAILABILITY RECOVERY
+// GLOBAL PENDING TICKET ASSIGNMENT
+// ==========================================
 
 const updateIncidentStatus = async (req, res) => {
 
@@ -870,7 +727,10 @@ const updateIncidentStatus = async (req, res) => {
 };
 
 
-// 7. Get My Assigned Incidents
+// ==========================================
+// 6. GET MY ASSIGNED INCIDENTS
+// ==========================================
+
 const getAssignedIncidents = async (req, res) => {
 
   try {
@@ -916,9 +776,11 @@ const getAssignedIncidents = async (req, res) => {
 };
 
 
-module.exports = {
+// ==========================================
+// EXPORT CONTROLLERS
+// ==========================================
 
-  createIncident,
+module.exports = {
 
   getIncidents,
 

@@ -3,7 +3,6 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  createIncident,
   getIncidents,
   getActiveIncidents,
   getResolvedIncidents,
@@ -14,7 +13,6 @@ const {
 
 
 const {
-  createIncidentSchema,
   updateIncidentSchema,
 } = require("../validations/incidentValidation");
 
@@ -42,14 +40,6 @@ router.use(authMiddleware);
 
 // Only Web Engineers
 router.use(allowRoles("admin"));
-
-
-// Create Incident
-router.post(
-  "/",
-  validate(createIncidentSchema),
-  createIncident
-);
 
 
 // Get All Incidents
