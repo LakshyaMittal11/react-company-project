@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
+  StyleSheet,
 } from "react-native";
 
 
@@ -28,7 +29,7 @@ export default function Button({
 
   indicatorColor = "#ffffff",
 
-  activeOpacity,
+  activeOpacity = 0.75,
 
   spinnerOnly = false,
 
@@ -38,6 +39,8 @@ export default function Button({
 
 }) {
 
+  const isDisabled = disabled || loading;
+
   return (
 
     <TouchableOpacity
@@ -46,11 +49,21 @@ export default function Button({
 
       {...rest}
 
-      style={style}
+      accessibilityState={{
+        ...rest.accessibilityState,
+        disabled: isDisabled,
+        busy: loading,
+      }}
+
+      style={[
+        style == null ? styles.button : style,
+
+        isDisabled && styles.disabledButton,
+      ]}
 
       onPress={onPress}
 
-      disabled={disabled || loading}
+      disabled={isDisabled}
 
       activeOpacity={activeOpacity}
 
@@ -67,14 +80,24 @@ export default function Button({
 
         ) : (
 
-          <View style={loadingStyle}>
+          <View
+            style={[
+              styles.loadingContent,
+              loadingStyle,
+            ]}
+          >
 
             <ActivityIndicator
               size="small"
               color={indicatorColor}
             />
 
-            <Text style={textStyle}>
+            <Text
+              style={[
+                styles.buttonText,
+                textStyle,
+              ]}
+            >
 
               {loadingText || title}
 
@@ -90,7 +113,12 @@ export default function Button({
 
       ) : (
 
-        <Text style={textStyle}>
+        <Text
+          style={[
+            styles.buttonText,
+            textStyle,
+          ]}
+        >
 
           {title}
 
@@ -103,3 +131,86 @@ export default function Button({
   );
 
 }
+
+
+// ==========================================
+// DARK AURORA BUTTON STYLES
+// ==========================================
+
+const styles = StyleSheet.create({
+
+  // Default Primary Button
+
+  button: {
+    minHeight: 52,
+
+    backgroundColor: "#7c3aed",
+
+    borderWidth: 1,
+
+    borderColor: "rgba(196,181,253,0.30)",
+
+    borderRadius: 14,
+
+    paddingHorizontal: 20,
+
+    paddingVertical: 14,
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    flexDirection: "row",
+
+    gap: 10,
+
+    shadowColor: "#8b5cf6",
+
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+
+    shadowOpacity: 0.25,
+
+    shadowRadius: 12,
+
+    elevation: 4,
+  },
+
+
+  // Default Button Text
+
+  buttonText: {
+    color: "#ffffff",
+
+    fontSize: 14,
+
+    fontWeight: "700",
+
+    letterSpacing: 0.2,
+
+    textAlign: "center",
+  },
+
+
+  // Loading Content
+
+  loadingContent: {
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    gap: 10,
+  },
+
+
+  // Disabled Button
+
+  disabledButton: {
+    opacity: 0.5,
+  },
+
+});

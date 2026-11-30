@@ -6,6 +6,10 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { LinearGradient } from "expo-linear-gradient";
+
+import { Ionicons } from "@expo/vector-icons";
+
 import TicketBadge from "./TicketBadge";
 import Button from "./Button";
 
@@ -15,73 +19,83 @@ import Button from "./Button";
 // ==========================================
 
 const statusColors = {
+
   investigating: {
-    color: "#a87520",
-    background: "#fbf6eb",
+    color: "#fbbf24",
+    background: "rgba(251,191,36,0.12)",
   },
 
   identified: {
-    color: "#42617e",
-    background: "#edf2f7",
+    color: "#60a5fa",
+    background: "rgba(96,165,250,0.12)",
   },
 
   monitoring: {
-    color: "#765b91",
-    background: "#f3eff7",
+    color: "#c4b5fd",
+    background: "rgba(167,139,250,0.12)",
   },
 
   resolved: {
-    color: "#27834d",
-    background: "#eef7f0",
+    color: "#4ade80",
+    background: "rgba(74,222,128,0.12)",
   },
+
 };
 
 
-// Severity Colors
+// ==========================================
+// SEVERITY COLORS
+// ==========================================
 
 const severityColors = {
+
   minor: {
-    color: "#27834d",
-    background: "#eef7f0",
+    color: "#4ade80",
+    background: "rgba(74,222,128,0.12)",
   },
 
   major: {
-    color: "#a87520",
-    background: "#fbf6eb",
+    color: "#fbbf24",
+    background: "rgba(251,191,36,0.12)",
   },
 
   critical: {
-    color: "#bf4444",
-    background: "#fdf0f0",
+    color: "#fb7185",
+    background: "rgba(251,113,133,0.12)",
   },
+
 };
 
 
-// Assignment Colors
+// ==========================================
+// ASSIGNMENT COLORS
+// ==========================================
 
 const assignmentColors = {
+
   pending: {
-    color: "#a87520",
-    background: "#fbf6eb",
+    color: "#fbbf24",
+    background: "rgba(251,191,36,0.12)",
   },
 
   assigned: {
-    color: "#42617e",
-    background: "#edf2f7",
+    color: "#60a5fa",
+    background: "rgba(96,165,250,0.12)",
   },
 
   completed: {
-    color: "#27834d",
-    background: "#eef7f0",
+    color: "#4ade80",
+    background: "rgba(74,222,128,0.12)",
   },
+
 };
 
 
 // Default Colors
 
 const defaultColors = {
-  color: "#68737e",
-  background: "#eef2f5",
+  color: "#94a3b8",
+  background: "rgba(148,163,184,0.12)",
 };
 
 
@@ -128,227 +142,464 @@ export default function TicketCard({
 
   return (
 
-    <View style={styles.ticketCard}>
+    <View style={styles.cardWrapper}>
 
-      {/* Ticket Header */}
+      <View style={styles.ticketCard}>
 
-      <View style={styles.cardHeader}>
+        {/* Glass Gradient Background */}
 
-        <View style={styles.ticketReference}>
+        <LinearGradient
 
-          <View
-            style={[
-              styles.ticketIndicator,
-              {
-                backgroundColor: ticketTheme.color,
-              },
-            ]}
-          />
+          pointerEvents="none"
 
-          <Text style={styles.ticketId}>
+          colors={[
+            "rgba(139,92,246,0.09)",
+            "rgba(255,255,255,0.015)",
+            "rgba(34,211,238,0.035)",
+          ]}
 
-            TICKET #{ticket.id}
+          start={{ x: 0, y: 0 }}
 
-          </Text>
+          end={{ x: 1, y: 1 }}
 
-        </View>
+          style={StyleSheet.absoluteFillObject}
 
-
-        <TicketBadge
-          value={ticket.severity}
-          colors={severityColors}
-          style={styles.badgeAlignment}
         />
 
-      </View>
+
+        {/* Decorative Top Highlight */}
+
+        <LinearGradient
+
+          pointerEvents="none"
+
+          colors={[
+            "transparent",
+            ticketTheme.color,
+            "transparent",
+          ]}
+
+          start={{ x: 0, y: 0 }}
+
+          end={{ x: 1, y: 0 }}
+
+          style={styles.topHighlight}
+
+        />
 
 
-      {/* Ticket Body */}
+        {/* =====================================
+            TICKET HEADER
+        ===================================== */}
 
-      <View style={styles.cardBody}>
+        <View style={styles.cardHeader}>
 
-        {/* Ticket Title */}
+          <View style={styles.ticketReference}>
 
-        <Text style={styles.ticketTitle}>
+            <View
+              style={[
+                styles.ticketIcon,
 
-          {ticket.title}
+                {
+                  backgroundColor:
+                    `${ticketTheme.color}12`,
 
-        </Text>
+                  borderColor:
+                    `${ticketTheme.color}30`,
+                },
+              ]}
+            >
 
+              <Ionicons
+                name="ticket-outline"
+                size={22}
+                color={ticketTheme.color}
+              />
 
-        {/* Ticket Description */}
-
-        <Text
-          style={styles.description}
-          numberOfLines={2}
-        >
-
-          {ticket.description}
-
-        </Text>
-
-
-        {/* Service */}
-
-        <View style={styles.serviceRow}>
-
-          <Text style={styles.serviceLabel}>
-
-            Service ID
-
-          </Text>
-
-          <Text style={styles.serviceValue}>
-
-            #{ticket.serviceId}
-
-          </Text>
-
-        </View>
+            </View>
 
 
-        <View style={styles.divider} />
+            <View style={styles.referenceContent}>
+
+              <Text style={styles.referenceLabel}>
+
+                SUPPORT REQUEST
+
+              </Text>
+
+              <Text style={styles.ticketId}>
+
+                TICKET #{ticket.id}
+
+              </Text>
+
+            </View>
+
+          </View>
 
 
-        {/* Current Status */}
-
-        <View style={styles.detailRow}>
-
-          <Text style={styles.detailLabel}>
-
-            Current Status
-
-          </Text>
+          {/* Severity Badge */}
 
           <TicketBadge
-            value={ticket.status}
-            colors={statusColors}
+
+            value={ticket.severity}
+
+            colors={severityColors}
+
             style={styles.badgeAlignment}
+
           />
 
         </View>
 
 
-        {/* Assignment Status */}
+        {/* =====================================
+            TICKET BODY
+        ===================================== */}
 
-        <View style={styles.detailRow}>
+        <View style={styles.cardBody}>
 
-          <Text style={styles.detailLabel}>
+          {/* Ticket Title */}
 
-            Assignment
+          <Text style={styles.ticketTitle}>
+
+            {ticket.title}
 
           </Text>
 
-          <TicketBadge
-            value={ticket.assignmentStatus}
-            colors={assignmentColors}
-            style={styles.badgeAlignment}
-          />
 
-        </View>
+          {/* Ticket Description */}
+
+          <Text
+
+            style={styles.description}
+
+            numberOfLines={2}
+
+          >
+
+            {ticket.description}
+
+          </Text>
 
 
-        {/* Pending Assignment */}
+          {/* =====================================
+              SERVICE INFORMATION
+          ===================================== */}
 
-        {ticket.assignmentStatus === "pending" ? (
+          <View style={styles.serviceRow}>
 
-          <View style={styles.pendingBox}>
+            <View style={styles.serviceInfo}>
 
-            <Text style={styles.pendingTitle}>
+              <View style={styles.serviceIcon}>
 
-              Awaiting Assignment
+                <Ionicons
+                  name="server-outline"
+                  size={19}
+                  color="#c4b5fd"
+                />
 
-            </Text>
+              </View>
 
-            <Text style={styles.pendingText}>
+              <Text style={styles.serviceLabel}>
 
-              Waiting for an available engineer.
+                Service ID
+
+              </Text>
+
+            </View>
+
+
+            <View style={styles.serviceValueBox}>
+
+              <Text style={styles.serviceValue}>
+
+                #{ticket.serviceId}
+
+              </Text>
+
+            </View>
+
+          </View>
+
+
+          <View style={styles.divider} />
+
+
+          {/* =====================================
+              CURRENT STATUS
+          ===================================== */}
+
+          <View style={styles.detailRow}>
+
+            <View style={styles.detailLabelRow}>
+
+              <Ionicons
+                name="pulse-outline"
+                size={20}
+                color="#a78bfa"
+              />
+
+              <Text style={styles.detailLabel}>
+
+                Current Status
+
+              </Text>
+
+            </View>
+
+
+            <TicketBadge
+
+              value={ticket.status}
+
+              colors={statusColors}
+
+              style={styles.badgeAlignment}
+
+            />
+
+          </View>
+
+
+          {/* =====================================
+              ASSIGNMENT STATUS
+          ===================================== */}
+
+          <View style={styles.detailRow}>
+
+            <View style={styles.detailLabelRow}>
+
+              <Ionicons
+                name="person-circle-outline"
+                size={20}
+                color="#a78bfa"
+              />
+
+              <Text style={styles.detailLabel}>
+
+                Assignment
+
+              </Text>
+
+            </View>
+
+
+            <TicketBadge
+
+              value={ticket.assignmentStatus}
+
+              colors={assignmentColors}
+
+              style={styles.badgeAlignment}
+
+            />
+
+          </View>
+
+
+          {/* =====================================
+              PENDING ASSIGNMENT INFORMATION
+          ===================================== */}
+
+          {ticket.assignmentStatus === "pending" ? (
+
+            <View style={styles.pendingBox}>
+
+              <View style={styles.pendingIcon}>
+
+                <Ionicons
+                  name="hourglass-outline"
+                  size={21}
+                  color="#fbbf24"
+                />
+
+              </View>
+
+
+              <View style={styles.pendingContent}>
+
+                <Text style={styles.pendingTitle}>
+
+                  Awaiting Assignment
+
+                </Text>
+
+                <Text style={styles.pendingText}>
+
+                  Waiting for an available engineer.
+
+                </Text>
+
+              </View>
+
+            </View>
+
+          ) : null}
+
+
+          <View style={styles.divider} />
+
+
+          {/* =====================================
+              TICKET ACTIVITY
+          ===================================== */}
+
+          <View style={styles.activityHeading}>
+
+            <Ionicons
+              name="time-outline"
+              size={16}
+              color="#94a3b8"
+            />
+
+            <Text style={styles.activityLabel}>
+
+              TICKET ACTIVITY
 
             </Text>
 
           </View>
 
-        ) : null}
 
-
-        <View style={styles.divider} />
-
-
-        {/* Created Date */}
-
-        <View style={styles.dateRow}>
-
-          <Text style={styles.dateLabel}>
-
-            Created
-
-          </Text>
-
-          <Text style={styles.dateText}>
-
-            {formatDate(ticket.createdAt)}
-
-          </Text>
-
-        </View>
-
-
-        {/* Resolved Date */}
-
-        {ticket.resolvedAt ? (
+          {/* Created Date */}
 
           <View style={styles.dateRow}>
 
-            <Text style={styles.dateLabel}>
+            <View style={styles.dateLabelRow}>
 
-              Resolved
+              <Ionicons
+                name="calendar-outline"
+                size={16}
+                color="#94a3b8"
+              />
 
-            </Text>
+              <Text style={styles.dateLabel}>
 
-            <Text style={styles.resolvedDate}>
+                Created
 
-              {formatDate(ticket.resolvedAt)}
+              </Text>
+
+            </View>
+
+
+            <Text style={styles.dateText}>
+
+              {formatDate(ticket.createdAt)}
 
             </Text>
 
           </View>
 
-        ) : null}
+
+          {/* Resolved Date */}
+
+          {ticket.resolvedAt ? (
+
+            <View style={styles.dateRow}>
+
+              <View style={styles.dateLabelRow}>
+
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={16}
+                  color="#4ade80"
+                />
+
+                <Text style={styles.dateLabel}>
+
+                  Resolved
+
+                </Text>
+
+              </View>
+
+
+              <Text style={styles.resolvedDate}>
+
+                {formatDate(ticket.resolvedAt)}
+
+              </Text>
+
+            </View>
+
+          ) : null}
+
+        </View>
+
+
+        {/* =====================================
+            VIEW DETAILS BUTTON
+        ===================================== */}
+
+        <View style={styles.cardFooter}>
+
+          <LinearGradient
+
+            colors={[
+              "#7c3aed",
+              "#6366f1",
+              "#4f46e5",
+            ]}
+
+            start={{ x: 0, y: 0 }}
+
+            end={{ x: 1, y: 1 }}
+
+            style={styles.buttonGradient}
+
+          >
+
+            <Button
+
+              style={styles.detailsButton}
+
+              activeOpacity={0.8}
+
+              onPress={onPress}
+
+              accessibilityRole="button"
+
+              accessibilityLabel={
+                `View details for ticket ${ticket.id}`
+              }
+
+            >
+
+              <View style={styles.buttonContent}>
+
+                <Ionicons
+                  name="document-text-outline"
+                  size={20}
+                  color="#ffffff"
+                />
+
+                <Text style={styles.detailsButtonText}>
+
+                  View Ticket Details
+
+                </Text>
+
+              </View>
+
+
+              <View style={styles.arrowContainer}>
+
+                <Ionicons
+                  name="arrow-forward-outline"
+                  size={19}
+                  color="#ffffff"
+                />
+
+              </View>
+
+            </Button>
+
+          </LinearGradient>
+
+        </View>
 
       </View>
-
-
-      {/* Reusable View Details Button */}
-
-      <Button
-
-        style={styles.detailsButton}
-
-        activeOpacity={0.8}
-
-        onPress={onPress}
-
-        accessibilityRole="button"
-
-        accessibilityLabel={
-          `View details for ticket ${ticket.id}`
-        }
-
-      >
-
-        <Text style={styles.detailsButtonText}>
-
-          View Ticket Details
-
-        </Text>
-
-        <Text style={styles.arrow}>
-
-          ›
-
-        </Text>
-
-      </Button>
 
     </View>
 
@@ -358,188 +609,668 @@ export default function TicketCard({
 
 
 // ==========================================
-// STYLES
+// DARK AURORA TICKET CARD STYLES
 // ==========================================
 
 const styles = StyleSheet.create({
 
-  ticketCard: {
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
-    marginBottom: 14,
-    overflow: "hidden",
+  // ========================================
+  // CARD WRAPPER
+  // ========================================
+
+  cardWrapper: {
+
+    marginBottom: 20,
+
+    borderRadius: 22,
+
+    shadowColor: "#000000",
+
+    shadowOffset: {
+      width: 0,
+      height: 6,
+    },
+
+    shadowOpacity: 0.25,
+
+    shadowRadius: 15,
+
+    elevation: 4,
+
   },
+
+
+  // ========================================
+  // MAIN GLASS CARD
+  // ========================================
+
+  ticketCard: {
+
+    position: "relative",
+
+    backgroundColor:
+      "rgba(24,29,50,0.85)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(167,139,250,0.20)",
+
+    borderRadius: 22,
+
+    overflow: "hidden",
+
+  },
+
+
+  topHighlight: {
+
+    position: "absolute",
+
+    top: 0,
+
+    left: 20,
+
+    right: 20,
+
+    height: 1.5,
+
+    opacity: 0.7,
+
+  },
+
+
+  // ========================================
+  // CARD HEADER
+  // ========================================
 
   cardHeader: {
-    backgroundColor: "#fafbfc",
+
+    backgroundColor:
+      "rgba(255,255,255,0.025)",
+
     flexDirection: "row",
+
     justifyContent: "space-between",
+
     alignItems: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+
+    paddingHorizontal: 17,
+
+    paddingVertical: 16,
+
     borderBottomWidth: 1,
-    borderBottomColor: "#dce0e5",
+
+    borderBottomColor:
+      "rgba(255,255,255,0.08)",
+
     gap: 10,
+
   },
+
 
   ticketReference: {
+
     flex: 1,
+
+    minWidth: 0,
+
     flexDirection: "row",
+
     alignItems: "center",
-    gap: 7,
+
+    gap: 11,
+
   },
 
-  ticketIndicator: {
-    width: 4,
-    height: 19,
-    borderRadius: 1,
+
+  ticketIcon: {
+
+    width: 43,
+
+    height: 43,
+
+    borderRadius: 13,
+
+    borderWidth: 1,
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
   },
+
+
+  referenceContent: {
+
+    flex: 1,
+
+    minWidth: 0,
+
+  },
+
+
+  referenceLabel: {
+
+    color: "#94a3b8",
+
+    fontSize: 8,
+
+    fontWeight: "700",
+
+    letterSpacing: 0.8,
+
+    marginBottom: 5,
+
+  },
+
 
   ticketId: {
-    color: "#68737e",
-    fontSize: 11,
-    fontWeight: "600",
+
+    color: "#c4b5fd",
+
+    fontSize: 12,
+
+    fontWeight: "700",
+
     letterSpacing: 0.5,
+
   },
+
+
+  // ========================================
+  // CARD BODY
+  // ========================================
 
   cardBody: {
-    padding: 15,
+
+    paddingHorizontal: 17,
+
+    paddingTop: 19,
+
+    paddingBottom: 12,
+
   },
+
 
   ticketTitle: {
-    color: "#25313c",
-    fontSize: 17,
-    fontWeight: "600",
-    lineHeight: 24,
-    marginBottom: 7,
+
+    color: "#f8fafc",
+
+    fontSize: 21,
+
+    fontWeight: "800",
+
+    letterSpacing: -0.4,
+
+    lineHeight: 29,
+
+    marginBottom: 9,
+
   },
+
 
   description: {
-    color: "#68737e",
-    fontSize: 12,
-    lineHeight: 20,
-    marginBottom: 13,
+
+    color: "#94a3b8",
+
+    fontSize: 13,
+
+    lineHeight: 22,
+
+    marginBottom: 19,
+
   },
+
+
+  // ========================================
+  // SERVICE INFORMATION
+  // ========================================
 
   serviceRow: {
+
     flexDirection: "row",
+
     alignItems: "center",
+
     justifyContent: "space-between",
+
+    backgroundColor:
+      "rgba(8,15,30,0.35)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(255,255,255,0.07)",
+
+    borderRadius: 12,
+
+    padding: 10,
+
     gap: 10,
+
   },
+
+
+  serviceInfo: {
+
+    flex: 1,
+
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 9,
+
+  },
+
+
+  serviceIcon: {
+
+    width: 35,
+
+    height: 35,
+
+    borderRadius: 10,
+
+    backgroundColor:
+      "rgba(139,92,246,0.12)",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+  },
+
 
   serviceLabel: {
-    color: "#68737e",
+
+    flexShrink: 1,
+
+    color: "#94a3b8",
+
     fontSize: 12,
+
+    fontWeight: "500",
+
   },
+
+
+  serviceValueBox: {
+
+    backgroundColor:
+      "rgba(139,92,246,0.10)",
+
+    borderRadius: 7,
+
+    paddingHorizontal: 11,
+
+    paddingVertical: 7,
+
+  },
+
 
   serviceValue: {
-    color: "#344150",
+
+    color: "#c4b5fd",
+
     fontSize: 12,
-    fontWeight: "600",
+
+    fontWeight: "700",
+
   },
+
+
+  // ========================================
+  // DIVIDER
+  // ========================================
 
   divider: {
+
     height: 1,
-    backgroundColor: "#e5e8eb",
-    marginVertical: 13,
+
+    backgroundColor:
+      "rgba(255,255,255,0.08)",
+
+    marginVertical: 17,
+
   },
+
+
+  // ========================================
+  // STATUS INFORMATION
+  // ========================================
 
   detailRow: {
+
     flexDirection: "row",
+
     justifyContent: "space-between",
+
     alignItems: "center",
+
     gap: 10,
-    marginBottom: 10,
+
+    marginBottom: 12,
+
   },
+
+
+  detailLabelRow: {
+
+    flex: 1,
+
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 9,
+
+  },
+
 
   detailLabel: {
-    color: "#68737e",
+
+    flexShrink: 1,
+
+    color: "#cbd5e1",
+
     fontSize: 12,
+
     fontWeight: "500",
+
   },
+
 
   badgeAlignment: {
+
     alignSelf: "auto",
+
   },
+
+
+  // ========================================
+  // PENDING ASSIGNMENT BOX
+  // ========================================
 
   pendingBox: {
-    backgroundColor: "#fbf6eb",
+
+    flexDirection: "row",
+
+    alignItems: "flex-start",
+
+    backgroundColor:
+      "rgba(251,191,36,0.06)",
+
     borderWidth: 1,
-    borderColor: "#eadfc7",
+
+    borderColor:
+      "rgba(251,191,36,0.20)",
+
     borderLeftWidth: 3,
-    borderLeftColor: "#c28a26",
-    borderRadius: 3,
-    padding: 11,
-    marginTop: 5,
+
+    borderLeftColor: "#fbbf24",
+
+    borderRadius: 12,
+
+    padding: 12,
+
+    marginTop: 6,
+
+    gap: 10,
+
   },
+
+
+  pendingIcon: {
+
+    width: 38,
+
+    height: 38,
+
+    borderRadius: 11,
+
+    backgroundColor:
+      "rgba(251,191,36,0.12)",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+  },
+
+
+  pendingContent: {
+
+    flex: 1,
+
+    minWidth: 0,
+
+  },
+
 
   pendingTitle: {
-    color: "#94661d",
-    fontSize: 11,
-    fontWeight: "600",
+
+    color: "#fbbf24",
+
+    fontSize: 12,
+
+    fontWeight: "700",
+
     marginBottom: 5,
+
   },
+
 
   pendingText: {
-    color: "#94661d",
+
+    color: "#cbd5e1",
+
     fontSize: 11,
-    lineHeight: 18,
+
+    lineHeight: 19,
+
   },
+
+
+  // ========================================
+  // TICKET ACTIVITY
+  // ========================================
+
+  activityHeading: {
+
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 7,
+
+    marginBottom: 14,
+
+  },
+
+
+  activityLabel: {
+
+    color: "#94a3b8",
+
+    fontSize: 9,
+
+    fontWeight: "700",
+
+    letterSpacing: 1.1,
+
+  },
+
+
+  // ========================================
+  // DATE INFORMATION
+  // ========================================
 
   dateRow: {
+
     flexDirection: "row",
+
     justifyContent: "space-between",
+
     alignItems: "flex-start",
+
     gap: 10,
-    marginBottom: 7,
+
+    marginBottom: 10,
+
   },
+
+
+  dateLabelRow: {
+
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 7,
+
+  },
+
 
   dateLabel: {
-    color: "#68737e",
+
+    color: "#94a3b8",
+
     fontSize: 11,
+
   },
+
 
   dateText: {
+
     flex: 1,
+
     textAlign: "right",
-    color: "#344150",
+
+    color: "#cbd5e1",
+
     fontSize: 11,
-    lineHeight: 17,
+
+    fontWeight: "500",
+
+    lineHeight: 19,
+
   },
+
 
   resolvedDate: {
+
     flex: 1,
+
     textAlign: "right",
-    color: "#27834d",
+
+    color: "#4ade80",
+
     fontSize: 11,
-    fontWeight: "500",
-    lineHeight: 17,
+
+    fontWeight: "600",
+
+    lineHeight: 19,
+
   },
+
+
+  // ========================================
+  // CARD FOOTER
+  // ========================================
+
+  cardFooter: {
+
+    paddingHorizontal: 17,
+
+    paddingBottom: 17,
+
+    paddingTop: 4,
+
+  },
+
+
+  // ========================================
+  // GRADIENT BUTTON
+  // ========================================
+
+  buttonGradient: {
+
+    borderRadius: 13,
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(196,181,253,0.25)",
+
+    overflow: "hidden",
+
+  },
+
 
   detailsButton: {
-    backgroundColor: "#f8f9fa",
+
     flexDirection: "row",
+
     justifyContent: "space-between",
+
     alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "#dce0e5",
-    paddingHorizontal: 15,
-    paddingVertical: 11,
-    minHeight: 46,
+
+    paddingHorizontal: 14,
+
+    paddingVertical: 10,
+
+    minHeight: 53,
+
+    gap: 10,
+
   },
+
+
+  buttonContent: {
+
+    flex: 1,
+
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 10,
+
+  },
+
 
   detailsButtonText: {
-    color: "#34495e",
+
+    flexShrink: 1,
+
+    color: "#ffffff",
+
     fontSize: 13,
-    fontWeight: "600",
+
+    fontWeight: "700",
+
+    letterSpacing: 0.2,
+
   },
 
-  arrow: {
-    color: "#34495e",
-    fontSize: 25,
+
+  arrowContainer: {
+
+    width: 31,
+
+    height: 31,
+
+    borderRadius: 9,
+
+    backgroundColor:
+      "rgba(255,255,255,0.13)",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
   },
 
 });

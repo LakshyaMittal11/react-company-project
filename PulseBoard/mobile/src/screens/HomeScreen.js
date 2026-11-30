@@ -10,18 +10,18 @@ import {
   ScrollView,
   RefreshControl,
   Alert,
+  StatusBar,
+  Platform,
 } from "react-native";
 
-import {
-  SafeAreaView,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
 
-import {
-  useFocusEffect,
-} from "@react-navigation/native";
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
+import { Ionicons } from "@expo/vector-icons";
 
 import { useAuth } from "../context/AuthContext";
-
 import api from "../api/axios";
 
 // Reusable Components
@@ -32,11 +32,149 @@ import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
 
 
+// ==========================================
+// CIRCULAR RESOLUTION PROGRESS
+// ==========================================
+
+function ResolutionRing({ percentage }) {
+
+  const segments = 60;
+  const completedSegments = Math.round(
+    (percentage / 100) * segments
+  );
+
+  return (
+
+    <View
+      style={styles.ringContainer}
+      accessible
+      accessibilityLabel={`Resolution progress ${percentage} percent`}
+    >
+
+      {Array.from({ length: segments }, (_, index) => {
+
+        const angle =
+          (index / segments) * 2 * Math.PI;
+
+        const x = 65 + 55 * Math.sin(angle);
+        const y = 65 - 55 * Math.cos(angle);
+
+        return (
+
+          <View
+            key={index}
+            style={[
+              styles.ringSegment,
+              {
+                left: x - 2,
+                top: y - 6,
+
+                transform: [
+                  {
+                    rotate: `${(index / segments) * 360}deg`,
+                  },
+                ],
+
+                backgroundColor:
+                  index < completedSegments
+                    ? "#4ade80"
+                    : "rgba(255,255,255,0.09)",
+              },
+            ]}
+          />
+
+        );
+
+      })}
+
+      <View style={styles.ringCenter}>
+
+        <Text style={styles.ringPercentage}>
+          {percentage}%
+        </Text>
+
+        <Text style={styles.ringLabel}>
+          RESOLVED
+        </Text>
+
+      </View>
+
+    </View>
+
+  );
+
+}
+
+
+// ==========================================
+// STATISTICS CARD
+// ==========================================
+
+function StatCard({ title, value, icon, color, tint }) {
+
+  return (
+
+    <View
+      style={[
+        styles.statCard,
+        { borderColor: `${color}30` },
+      ]}
+    >
+
+      <LinearGradient
+        colors={[tint, "rgba(255,255,255,0.025)"]}
+        style={StyleSheet.absoluteFillObject}
+      />
+
+      <View
+        style={[
+          styles.statIcon,
+          { backgroundColor: tint },
+        ]}
+      >
+
+        <Ionicons
+          name={icon}
+          size={21}
+          color={color}
+        />
+
+      </View>
+
+      <Text
+        style={[
+          styles.statValue,
+          { color },
+        ]}
+        adjustsFontSizeToFit
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
+
+      <Text style={styles.statLabel}>
+        {title}
+      </Text>
+
+    </View>
+
+  );
+
+}
+
+
+// ==========================================
+// HOME SCREEN
+// ==========================================
+
 export default function HomeScreen({ navigation }) {
 
   const { user, logout } = useAuth();
 
-  // Ticket States
+
+  // ==========================================
+  // TICKET STATES
+  // ==========================================
 
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,7 +184,9 @@ export default function HomeScreen({ navigation }) {
   const [hasLoaded, setHasLoaded] = useState(false);
 
 
-  // 1. Fetch User Tickets
+  // ==========================================
+  // FETCH USER TICKETS
+  // ==========================================
 
   const fetchTickets = useCallback(async (signal) => {
 
@@ -62,7 +202,6 @@ export default function HomeScreen({ navigation }) {
       if (!signal?.aborted) {
 
         setTickets(response.data.incidents || []);
-
         setHasLoaded(true);
 
       }
@@ -83,7 +222,6 @@ export default function HomeScreen({ navigation }) {
       if (!signal?.aborted) {
 
         setLoading(false);
-
         setRefreshing(false);
 
       }
@@ -93,7 +231,9 @@ export default function HomeScreen({ navigation }) {
   }, []);
 
 
-  // 2. Fetch When Home Screen Opens
+  // ==========================================
+  // FETCH WHEN HOME SCREEN OPENS
+  // ==========================================
 
   useFocusEffect(
 
@@ -114,7 +254,9 @@ export default function HomeScreen({ navigation }) {
   );
 
 
-  // 3. Pull To Refresh
+  // ==========================================
+  // PULL TO REFRESH
+  // ==========================================
 
   async function handleRefresh() {
 
@@ -125,24 +267,19 @@ export default function HomeScreen({ navigation }) {
   }
 
 
-  // 4. Calculate Ticket Counts
+  // ==========================================
+  // CALCULATE TICKET COUNTS
+  // ==========================================
 
   const totalTickets = tickets.length;
 
   const activeTickets = tickets.filter(
-
     (ticket) => ticket.status !== "resolved"
-
   ).length;
 
   const resolvedTickets = tickets.filter(
-
     (ticket) => ticket.status === "resolved"
-
   ).length;
-
-
-  // Resolution Percentage
 
   const resolutionPercentage =
     totalTickets > 0
@@ -152,7 +289,31 @@ export default function HomeScreen({ navigation }) {
       : 0;
 
 
-  // 5. Logout Function
+  // ==========================================
+  // CUSTOMER INFORMATION
+  // ==========================================
+
+  const customerName = user?.name?.trim() || "User";
+
+  const firstName = customerName.split(" ")[0];
+
+  const avatarLetter = customerName
+    .charAt(0)
+    .toUpperCase();
+
+  const currentHour = new Date().getHours();
+
+  const greeting =
+    currentHour < 12
+      ? "Good morning"
+      : currentHour < 17
+        ? "Good afternoon"
+        : "Good evening";
+
+
+  // ==========================================
+  // LOGOUT FUNCTION
+  // ==========================================
 
   async function handleLogout() {
 
@@ -172,9 +333,7 @@ export default function HomeScreen({ navigation }) {
         },
 
         {
-
           text: "Logout",
-
           style: "destructive",
 
           onPress: async () => {
@@ -188,11 +347,8 @@ export default function HomeScreen({ navigation }) {
             } catch (err) {
 
               Alert.alert(
-
                 "Logout Failed",
-
                 err.message || "Please try again."
-
               );
 
             } finally {
@@ -212,599 +368,1072 @@ export default function HomeScreen({ navigation }) {
   }
 
 
-  // 6. Home Screen UI
+  // ==========================================
+  // HOME SCREEN UI
+  // ==========================================
 
   return (
 
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.root}>
 
-      {/* App Header */}
-
-      <View style={styles.header}>
-
-        <View style={styles.brand}>
-
-          <View style={styles.logo}>
-
-            <Text style={styles.logoText}>
-              PB
-            </Text>
-
-          </View>
-
-          <View style={styles.brandInfo}>
-
-            <Text style={styles.brandName}>
-              PulseBoard
-            </Text>
-
-            <Text style={styles.brandSubtitle}>
-              CUSTOMER SUPPORT
-            </Text>
-
-          </View>
-
-        </View>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#080b19"
+      />
 
 
-        {/* Reusable Header Logout Button */}
+      {/* =====================================
+          AURORA BACKGROUND
+      ===================================== */}
 
-        <Button
-          title="Logout"
-          onPress={handleLogout}
-          disabled={loggingOut}
-          loading={loggingOut}
-          spinnerOnly
-          indicatorColor="#ffffff"
-          style={styles.headerLogout}
-          textStyle={styles.headerLogoutText}
-          accessibilityRole="button"
+      <LinearGradient
+        colors={[
+          "#080b19",
+          "#11152a",
+          "#0b1525",
+        ]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFillObject}
+      />
+
+      <View
+        pointerEvents="none"
+        style={styles.purpleAurora}
+      >
+
+        <LinearGradient
+          colors={[
+            "rgba(139,92,246,0.32)",
+            "rgba(109,40,217,0.10)",
+            "transparent",
+          ]}
+          style={styles.auroraGradient}
+        />
+
+      </View>
+
+      <View
+        pointerEvents="none"
+        style={styles.cyanAurora}
+      >
+
+        <LinearGradient
+          colors={[
+            "transparent",
+            "rgba(6,182,212,0.10)",
+            "rgba(6,182,212,0.23)",
+          ]}
+          style={styles.auroraGradient}
         />
 
       </View>
 
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            colors={["#34495e"]}
-            tintColor="#34495e"
-          />
-
-        }
-      >
-
-        {/* Page Heading */}
-
-        <View style={styles.pageHeading}>
-
-          <Text style={styles.sectionLabel}>
-            CUSTOMER PORTAL
-          </Text>
-
-          <Text style={styles.pageTitle}>
-            Dashboard
-          </Text>
-
-          <Text style={styles.pageDescription}>
-            Manage your service requests and support tickets.
-          </Text>
-
-        </View>
-
-
-        {/* Customer Profile */}
-
-        <View style={styles.profileCard}>
-
-          <View style={styles.profileRow}>
-
-            <View style={styles.avatar}>
-
-              <Text style={styles.avatarText}>
-
-                {(user?.name?.trim() || "U")
-                  .charAt(0)
-                  .toUpperCase()}
-
-              </Text>
-
-            </View>
-
-            <View style={styles.profileInfo}>
-
-              <Text style={styles.welcomeLabel}>
-                Welcome back,
-              </Text>
-
-              <Text style={styles.userName}>
-                {user?.name || "User"}
-              </Text>
-
-              <Text style={styles.userEmail}>
-                {user?.email}
-              </Text>
-
-            </View>
-
-          </View>
-
-
-          <View style={styles.profileDivider} />
-
-
-          <View style={styles.accountRow}>
-
-            <Text style={styles.accountLabel}>
-              Account Type
-            </Text>
-
-            <View style={styles.roleBadge}>
-
-              <Text style={styles.roleText}>
-                Customer Account
-              </Text>
-
-            </View>
-
-          </View>
-
-        </View>
-
-
-        {/* Ticket Overview Heading */}
-
-        <View style={styles.sectionHeader}>
-
-          <Text style={styles.sectionTitle}>
-            Ticket Overview
-          </Text>
-
-
-          {/* Reusable Refresh Button */}
-
-          <Button
-            title={
-              refreshing
-                ? "Refreshing..."
-                : "↻ Refresh"
-            }
-            onPress={handleRefresh}
-            disabled={loading || refreshing}
-            style={[
-              styles.refreshButton,
-              (loading || refreshing) &&
-                styles.disabledButton,
-            ]}
-            textStyle={styles.refreshText}
-          />
-
-        </View>
-
-
-        {/* Reusable Error Message */}
-
-        <ErrorMessage
-          message={error}
-          title="Unable to load tickets"
-          onRetry={handleRefresh}
-          retryText="Try Again"
-          disabled={refreshing}
-          style={styles.errorBox}
-          titleStyle={styles.errorHeading}
-          textStyle={styles.errorText}
-          retryStyle={styles.retryText}
-        />
-
-
-        {/* Ticket Statistics */}
-
-        {loading ? (
-
-          <Loader
-            message="Loading tickets..."
-            color="#34495e"
-            size="large"
-            containerStyle={styles.loadingBox}
-            textStyle={styles.loadingText}
-          />
-
-        ) : hasLoaded ? (
-
-          <>
-
-            <View style={styles.statisticsPanel}>
-
-              <View style={styles.panelHeader}>
-
-                <Text style={styles.panelTitle}>
-                  Ticket Summary
-                </Text>
-
-                <Text style={styles.panelSubtitle}>
-                  All submitted requests
-                </Text>
-
-              </View>
-
-
-              {/* Total Tickets */}
-
-              <View style={styles.totalRow}>
-
-                <View style={styles.statInfo}>
-
-                  <Text style={styles.statLabel}>
-                    Total Tickets
-                  </Text>
-
-                  <Text style={styles.statDescription}>
-                    All your submitted tickets
-                  </Text>
-
-                </View>
-
-                <Text style={styles.totalCount}>
-                  {totalTickets}
-                </Text>
-
-              </View>
-
-
-              {/* Active Tickets */}
-
-              <View style={styles.statRow}>
-
-                <View
-                  style={[
-                    styles.statusDot,
-                    styles.activeDot,
-                  ]}
+      <SafeAreaView style={styles.safeArea}>
+
+
+        {/* ===================================
+            FLOATING GLASS HEADER
+        =================================== */}
+
+        <View style={styles.headerWrapper}>
+
+          <BlurView
+            intensity={Platform.OS === "ios" ? 30 : 0}
+            tint="dark"
+            style={styles.header}
+          >
+
+            <View style={styles.brand}>
+
+              <LinearGradient
+                colors={[
+                  "#a78bfa",
+                  "#7c3aed",
+                  "#4f46e5",
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.logo}
+              >
+
+                <Ionicons
+                  name="pulse"
+                  size={27}
+                  color="#ffffff"
                 />
 
-                <View style={styles.statInfo}>
+              </LinearGradient>
 
-                  <Text style={styles.statLabel}>
-                    Active Tickets
-                  </Text>
+              <View style={styles.brandInfo}>
 
-                  <Text style={styles.statDescription}>
-                    Currently in progress
-                  </Text>
+                <Text style={styles.brandName}>
+                  PulseBoard
+                </Text>
 
-                </View>
-
-                <Text style={styles.activeCount}>
-                  {activeTickets}
+                <Text style={styles.brandSubtitle}>
+                  CUSTOMER SUPPORT
                 </Text>
 
               </View>
 
+            </View>
 
-              {/* Resolved Tickets */}
 
-              <View style={styles.statRow}>
+            <Button
+              onPress={handleLogout}
+              disabled={loggingOut}
+              loading={loggingOut}
+              spinnerOnly
+              indicatorColor="#fda4af"
+              style={styles.headerLogout}
+              accessibilityLabel="Logout"
+              activeOpacity={0.7}
+            >
 
-                <View
-                  style={[
-                    styles.statusDot,
-                    styles.resolvedDot,
-                  ]}
-                />
+              <Ionicons
+                name="log-out-outline"
+                size={23}
+                color="#fda4af"
+              />
 
-                <View style={styles.statInfo}>
+            </Button>
 
-                  <Text style={styles.statLabel}>
-                    Resolved Tickets
-                  </Text>
+          </BlurView>
 
-                  <Text style={styles.statDescription}>
-                    Successfully closed
-                  </Text>
+        </View>
 
-                </View>
 
-                <Text style={styles.resolvedCount}>
-                  {resolvedTickets}
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+
+          refreshControl={
+
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={["#8b5cf6"]}
+              tintColor="#c4b5fd"
+              progressBackgroundColor="#172036"
+            />
+
+          }
+        >
+
+          <View style={styles.content}>
+
+
+            {/* =================================
+                PAGE HEADING
+            ================================= */}
+
+            <View style={styles.pageHeading}>
+
+              <View style={styles.portalBadge}>
+
+                <View style={styles.portalDot} />
+
+                <Text style={styles.sectionLabel}>
+                  CUSTOMER PORTAL
                 </Text>
 
               </View>
 
+              <Text style={styles.pageTitle}>
+                Dashboard
+              </Text>
 
-              {/* Resolution Progress */}
+              <Text style={styles.pageDescription}>
+                Manage your service requests and
+                support tickets.
+              </Text>
 
-              {totalTickets > 0 ? (
+            </View>
 
-                <View style={styles.progressSection}>
 
-                  <View style={styles.progressHeader}>
+            {/* =================================
+                CUSTOMER PROFILE CARD
+            ================================= */}
 
-                    <Text style={styles.progressLabel}>
-                      Resolution Progress
+            <View style={styles.profileCard}>
+
+              <LinearGradient
+                colors={[
+                  "rgba(139,92,246,0.22)",
+                  "rgba(79,70,229,0.09)",
+                  "rgba(34,211,238,0.07)",
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
+
+              <View
+                pointerEvents="none"
+                style={styles.profileRingOne}
+              />
+
+              <View
+                pointerEvents="none"
+                style={styles.profileRingTwo}
+              />
+
+              <View style={styles.profileTop}>
+
+                <View style={styles.profileGreeting}>
+
+                  <Text style={styles.welcomeLabel}>
+                    {greeting},
+                  </Text>
+
+                  <Text style={styles.welcomeName}>
+                    {firstName}!
+                  </Text>
+
+                  <Text style={styles.welcomeDescription}>
+                    Welcome to your support workspace.
+                  </Text>
+
+                </View>
+
+                <View style={styles.avatarOuter}>
+
+                  <LinearGradient
+                    colors={[
+                      "#a78bfa",
+                      "#7c3aed",
+                      "#4f46e5",
+                    ]}
+                    style={styles.avatar}
+                  >
+
+                    <Text style={styles.avatarText}>
+                      {avatarLetter}
                     </Text>
 
-                    <Text style={styles.progressValue}>
-                      {resolutionPercentage}%
+                  </LinearGradient>
+
+                </View>
+
+              </View>
+
+
+              <View style={styles.profileDivider} />
+
+
+              <View style={styles.profileRow}>
+
+                <View style={styles.profileIcon}>
+
+                  <Ionicons
+                    name="person-outline"
+                    size={21}
+                    color="#c4b5fd"
+                  />
+
+                </View>
+
+                <View style={styles.profileInfo}>
+
+                  <Text style={styles.userName}>
+                    {customerName}
+                  </Text>
+
+                  <Text
+                    style={styles.userEmail}
+                    numberOfLines={2}
+                  >
+                    {user?.email}
+                  </Text>
+
+                </View>
+
+              </View>
+
+
+              <View style={styles.accountRow}>
+
+                <Text style={styles.accountLabel}>
+                  Account Type
+                </Text>
+
+                <View style={styles.roleBadge}>
+
+                  <Ionicons
+                    name="person-circle-outline"
+                    size={15}
+                    color="#c4b5fd"
+                  />
+
+                  <Text style={styles.roleText}>
+                    Customer Account
+                  </Text>
+
+                </View>
+
+              </View>
+
+            </View>
+
+
+            {/* =================================
+                TICKET OVERVIEW HEADER
+            ================================= */}
+
+            <View style={styles.sectionHeader}>
+
+              <View style={styles.sectionHeadingText}>
+
+                <Text style={styles.sectionTitle}>
+                  Ticket Overview
+                </Text>
+
+                <Text style={styles.sectionDescription}>
+                  Your support activity
+                </Text>
+
+              </View>
+
+
+              <Button
+                onPress={handleRefresh}
+                disabled={loading || refreshing}
+                loading={refreshing}
+                spinnerOnly
+                indicatorColor="#c4b5fd"
+                style={[
+                  styles.refreshButton,
+
+                  (loading || refreshing) &&
+                    styles.disabledButton,
+                ]}
+                accessibilityLabel="Refresh tickets"
+              >
+
+                <Ionicons
+                  name="refresh-outline"
+                  size={18}
+                  color="#c4b5fd"
+                />
+
+                <Text style={styles.refreshText}>
+                  Refresh
+                </Text>
+
+              </Button>
+
+            </View>
+
+
+            {/* =================================
+                ERROR MESSAGE
+            ================================= */}
+
+            <ErrorMessage
+              message={error}
+              title="Unable to load tickets"
+              onRetry={handleRefresh}
+              retryText="Try Again"
+              disabled={refreshing}
+              style={styles.errorBox}
+              titleStyle={styles.errorHeading}
+              textStyle={styles.errorText}
+              retryStyle={styles.retryText}
+            />
+
+
+            {/* =================================
+                TICKET STATISTICS
+            ================================= */}
+
+            {loading ? (
+
+              <Loader
+                message="Loading tickets..."
+                color="#a78bfa"
+                size="large"
+                containerStyle={styles.loadingBox}
+                textStyle={styles.loadingText}
+              />
+
+            ) : hasLoaded ? (
+
+              <>
+
+                <View style={styles.statisticsGrid}>
+
+                  <StatCard
+                    title="Total Tickets"
+                    value={totalTickets}
+                    icon="ticket-outline"
+                    color="#c4b5fd"
+                    tint="rgba(139,92,246,0.12)"
+                  />
+
+                  <StatCard
+                    title="Active Tickets"
+                    value={activeTickets}
+                    icon="time-outline"
+                    color="#fbbf24"
+                    tint="rgba(245,158,11,0.10)"
+                  />
+
+                  <StatCard
+                    title="Resolved"
+                    value={resolvedTickets}
+                    icon="checkmark-circle-outline"
+                    color="#4ade80"
+                    tint="rgba(34,197,94,0.10)"
+                  />
+
+                </View>
+
+
+                {/* =============================
+                    RESOLUTION PROGRESS CARD
+                ============================= */}
+
+                {totalTickets > 0 && (
+
+                  <View style={styles.resolutionCard}>
+
+                    <LinearGradient
+                      colors={[
+                        "rgba(34,197,94,0.07)",
+                        "rgba(255,255,255,0.025)",
+                      ]}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+
+                    <View style={styles.resolutionHeader}>
+
+                      <View style={styles.resolutionIcon}>
+
+                        <Ionicons
+                          name="analytics-outline"
+                          size={21}
+                          color="#4ade80"
+                        />
+
+                      </View>
+
+                      <View style={styles.resolutionHeaderText}>
+
+                        <Text style={styles.resolutionTitle}>
+                          Resolution Progress
+                        </Text>
+
+                        <Text style={styles.resolutionSubtitle}>
+                          Track your ticket completion
+                        </Text>
+
+                      </View>
+
+                    </View>
+
+
+                    <View style={styles.resolutionBody}>
+
+                      <ResolutionRing
+                        percentage={resolutionPercentage}
+                      />
+
+                      <View style={styles.resolutionDetails}>
+
+                        <Text style={styles.resolutionCount}>
+                          {resolvedTickets} of {totalTickets}
+                        </Text>
+
+                        <Text style={styles.resolutionCaption}>
+                          Tickets resolved
+                        </Text>
+
+                        <View style={styles.resolutionLegend}>
+
+                          <View
+                            style={[
+                              styles.legendDot,
+                              {
+                                backgroundColor: "#4ade80",
+                              },
+                            ]}
+                          />
+
+                          <Text style={styles.legendText}>
+                            Resolved: {resolvedTickets}
+                          </Text>
+
+                        </View>
+
+                        <View style={styles.resolutionLegend}>
+
+                          <View
+                            style={[
+                              styles.legendDot,
+                              {
+                                backgroundColor: "#fbbf24",
+                              },
+                            ]}
+                          />
+
+                          <Text style={styles.legendText}>
+                            Active: {activeTickets}
+                          </Text>
+
+                        </View>
+
+                      </View>
+
+                    </View>
+
+
+                    {/* Linear Progress */}
+
+                    <View style={styles.progressTrack}>
+
+                      <LinearGradient
+                        colors={[
+                          "#16a34a",
+                          "#4ade80",
+                          "#86efac",
+                        ]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={[
+                          styles.progressFill,
+                          {
+                            width: `${resolutionPercentage}%`,
+                          },
+                        ]}
+                      />
+
+                    </View>
+
+                    <Text style={styles.progressDescription}>
+
+                      {activeTickets === 0
+                        ? "All your submitted tickets are resolved."
+                        : `${activeTickets} ticket${activeTickets === 1 ? "" : "s"} awaiting resolution.`}
+
                     </Text>
 
                   </View>
 
-                  <View style={styles.progressTrack}>
+                )}
 
-                    <View
-                      style={[
-                        styles.progressFill,
-                        {
-                          width:
-                            `${resolutionPercentage}%`,
-                        },
-                      ]}
+
+                {/* =============================
+                    EMPTY STATE
+                ============================= */}
+
+                {totalTickets === 0 && (
+
+                  <EmptyState
+                    title="No tickets yet"
+                    message="Generate your first ticket to report a service issue."
+                    icon="✦"
+                    style={styles.emptyBox}
+                    iconStyle={styles.emptyIcon}
+                    iconTextStyle={styles.emptyIconText}
+                    titleStyle={styles.emptyTitle}
+                    messageStyle={styles.emptyText}
+                  />
+
+                )}
+
+              </>
+
+            ) : null}
+
+
+            {/* =================================
+                QUICK ACTIONS
+            ================================= */}
+
+            <View style={styles.actionsHeader}>
+
+              <Text style={styles.sectionTitle}>
+                Quick Actions
+              </Text>
+
+              <Text style={styles.sectionDescription}>
+                What would you like to do?
+              </Text>
+
+            </View>
+
+
+            {/* =================================
+                GENERATE TICKET
+            ================================= */}
+
+            <View style={styles.primaryActionWrapper}>
+
+              <LinearGradient
+                colors={[
+                  "#7c3aed",
+                  "#6366f1",
+                  "#4338ca",
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.primaryActionGradient}
+              >
+
+                <View
+                  pointerEvents="none"
+                  style={styles.actionRingOne}
+                />
+
+                <View
+                  pointerEvents="none"
+                  style={styles.actionRingTwo}
+                />
+
+                <Button
+                  style={styles.primaryAction}
+                  activeOpacity={0.8}
+                  onPress={() =>
+                    navigation.navigate("CreateTicket")
+                  }
+                  accessibilityLabel="Generate Ticket"
+                >
+
+                  <View style={styles.primaryActionTop}>
+
+                    <View style={styles.primaryActionIcon}>
+
+                      <Ionicons
+                        name="add-circle-outline"
+                        size={31}
+                        color="#ffffff"
+                      />
+
+                    </View>
+
+                    <View style={styles.primaryActionArrow}>
+
+                      <Ionicons
+                        name="arrow-up-outline"
+                        size={22}
+                        color="#ffffff"
+                        style={styles.diagonalArrow}
+                      />
+
+                    </View>
+
+                  </View>
+
+                  <Text style={styles.actionEyebrow}>
+                    NEW REQUEST
+                  </Text>
+
+                  <Text style={styles.primaryActionTitle}>
+                    Generate Ticket
+                  </Text>
+
+                  <Text style={styles.primaryActionSubtitle}>
+                    Report a service issue and get help
+                    from a support engineer.
+                  </Text>
+
+                  <View style={styles.primaryActionFooter}>
+
+                    <Text style={styles.primaryActionLink}>
+                      Create a ticket
+                    </Text>
+
+                    <Ionicons
+                      name="arrow-forward"
+                      size={17}
+                      color="#ffffff"
                     />
 
                   </View>
 
-                  <Text style={styles.progressDescription}>
+                </Button>
 
-                    {resolvedTickets} of {totalTickets}
-                    {" tickets resolved"}
+              </LinearGradient>
 
+            </View>
+
+
+            {/* =================================
+                MY TICKETS
+            ================================= */}
+
+            <Button
+              style={styles.secondaryAction}
+              activeOpacity={0.8}
+              onPress={() =>
+                navigation.navigate("MyTickets")
+              }
+              accessibilityLabel="My Tickets"
+            >
+
+              <View style={styles.secondaryActionIcon}>
+
+                <Ionicons
+                  name="layers-outline"
+                  size={27}
+                  color="#67e8f9"
+                />
+
+              </View>
+
+              <View style={styles.actionContent}>
+
+                <Text style={styles.secondaryActionTitle}>
+                  My Tickets
+                </Text>
+
+                <Text style={styles.secondaryActionSubtitle}>
+                  Track status and engineer replies
+                </Text>
+
+                {hasLoaded && (
+
+                  <View style={styles.ticketCountBadge}>
+
+                    <Text style={styles.ticketCountText}>
+                      {totalTickets} submitted
+                    </Text>
+
+                  </View>
+
+                )}
+
+              </View>
+
+              <View style={styles.secondaryArrowBox}>
+
+                <Ionicons
+                  name="chevron-forward"
+                  size={20}
+                  color="#67e8f9"
+                />
+
+              </View>
+
+            </Button>
+
+
+            {/* =================================
+                SUPPORT PROCESS
+            ================================= */}
+
+            <View style={styles.supportPanel}>
+
+              <View style={styles.supportHeader}>
+
+                <View style={styles.supportHeaderIcon}>
+
+                  <Ionicons
+                    name="headset-outline"
+                    size={24}
+                    color="#c4b5fd"
+                  />
+
+                </View>
+
+                <View style={styles.supportHeaderText}>
+
+                  <Text style={styles.supportTitle}>
+                    How support works
+                  </Text>
+
+                  <Text style={styles.supportSubtitle}>
+                    Three simple steps to get help
                   </Text>
 
                 </View>
 
-              ) : null}
+              </View>
+
+
+              {/* Support Steps */}
+
+              {[
+                {
+                  number: "01",
+                  icon: "create-outline",
+                  title: "Submit a ticket",
+                  description:
+                    "Report the issue and select the affected service.",
+                  color: "#c4b5fd",
+                  background: "rgba(139,92,246,0.10)",
+                },
+
+                {
+                  number: "02",
+                  icon: "people-outline",
+                  title: "Engineer assignment",
+                  description:
+                    "Your ticket will be assigned to an available engineer.",
+                  color: "#67e8f9",
+                  background: "rgba(34,211,238,0.08)",
+                },
+
+                {
+                  number: "03",
+                  icon: "checkmark-done-outline",
+                  title: "Track resolution",
+                  description:
+                    "Follow engineer updates until your issue is resolved.",
+                  color: "#4ade80",
+                  background: "rgba(34,197,94,0.08)",
+                },
+
+              ].map((step, index) => (
+
+                <View
+                  key={step.number}
+                  style={styles.supportRow}
+                >
+
+                  <View style={styles.timelineColumn}>
+
+                    <View
+                      style={[
+                        styles.stepIcon,
+                        {
+                          backgroundColor: step.background,
+                          borderColor: `${step.color}35`,
+                        },
+                      ]}
+                    >
+
+                      <Ionicons
+                        name={step.icon}
+                        size={22}
+                        color={step.color}
+                      />
+
+                    </View>
+
+                    {index < 2 && (
+
+                      <View style={styles.timelineLine} />
+
+                    )}
+
+                  </View>
+
+                  <View style={styles.supportStepContent}>
+
+                    <Text
+                      style={[
+                        styles.stepNumber,
+                        { color: step.color },
+                      ]}
+                    >
+                      STEP {step.number}
+                    </Text>
+
+                    <Text style={styles.stepTitle}>
+                      {step.title}
+                    </Text>
+
+                    <Text style={styles.supportText}>
+                      {step.description}
+                    </Text>
+
+                  </View>
+
+                </View>
+
+              ))}
 
             </View>
 
 
-            {/* Reusable Empty State */}
+            {/* =================================
+                LOGOUT BUTTON
+            ================================= */}
 
-            {totalTickets === 0 ? (
+            <Button
+              title="Logout"
+              onPress={handleLogout}
+              disabled={loggingOut}
+              loading={loggingOut}
+              spinnerOnly
+              indicatorColor="#fb7185"
+              activeOpacity={0.8}
+              style={[
+                styles.logoutButton,
 
-              <EmptyState
-                title="No tickets yet"
-                message="Generate your first ticket to report a service issue."
-                style={styles.emptyBox}
-                titleStyle={styles.emptyTitle}
-                messageStyle={styles.emptyText}
+                loggingOut &&
+                  styles.disabledButton,
+              ]}
+              textStyle={styles.logoutText}
+            >
+
+              <Ionicons
+                name="log-out-outline"
+                size={21}
+                color="#fb7185"
               />
 
-            ) : null}
+              <Text style={styles.logoutText}>
+                Logout from account
+              </Text>
 
-          </>
-
-        ) : null}
-
-
-        {/* Quick Actions */}
-
-        <View style={styles.actionsHeader}>
-
-          <Text style={styles.sectionTitle}>
-            Quick Actions
-          </Text>
-
-          <Text style={styles.actionsDescription}>
-            What would you like to do?
-          </Text>
-
-        </View>
+            </Button>
 
 
-        {/* Generate Ticket Button */}
+            {/* =================================
+                APP FOOTER
+            ================================= */}
 
-        <Button
-          style={styles.primaryAction}
-          activeOpacity={0.8}
-          onPress={() =>
-            navigation.navigate("CreateTicket")
-          }
-        >
+            <View style={styles.footerContainer}>
 
-          <View style={styles.primaryActionIcon}>
+              <View style={styles.footerBrand}>
 
-            <Text style={styles.primaryIconText}>
-              +
-            </Text>
+                <Ionicons
+                  name="pulse"
+                  size={18}
+                  color="#a78bfa"
+                />
 
-          </View>
+                <Text style={styles.footerBrandText}>
+                  PulseBoard
+                </Text>
 
-          <View style={styles.actionContent}>
+              </View>
 
-            <Text style={styles.primaryActionTitle}>
-              Generate Ticket
-            </Text>
+              <Text style={styles.footer}>
+                Service Support Portal
+              </Text>
 
-            <Text style={styles.primaryActionSubtitle}>
-              Report a new service issue
-            </Text>
-
-          </View>
-
-          <Text style={styles.primaryArrow}>
-            ›
-          </Text>
-
-        </Button>
-
-
-        {/* My Tickets Button */}
-
-        <Button
-          style={styles.secondaryAction}
-          activeOpacity={0.8}
-          onPress={() =>
-            navigation.navigate("MyTickets")
-          }
-        >
-
-          <View style={styles.secondaryActionIcon}>
-
-            <Text style={styles.secondaryIconText}>
-              ≡
-            </Text>
-
-          </View>
-
-          <View style={styles.actionContent}>
-
-            <Text style={styles.secondaryActionTitle}>
-              My Tickets
-            </Text>
-
-            <Text style={styles.secondaryActionSubtitle}>
-              Track status and engineer replies
-            </Text>
-
-          </View>
-
-          <Text style={styles.secondaryArrow}>
-            ›
-          </Text>
-
-        </Button>
-
-
-        {/* Support Information */}
-
-        <View style={styles.supportPanel}>
-
-          <Text style={styles.supportTitle}>
-            How support works
-          </Text>
-
-          <View style={styles.supportRow}>
-
-            <View style={styles.stepNumber}>
-
-              <Text style={styles.stepText}>
-                1
+              <Text style={styles.copyright}>
+                © {new Date().getFullYear()} PulseBoard
               </Text>
 
             </View>
 
-            <Text style={styles.supportText}>
-              Submit a ticket for the affected service.
-            </Text>
-
           </View>
 
-          <View style={styles.supportRow}>
+        </ScrollView>
 
-            <View style={styles.stepNumber}>
+      </SafeAreaView>
 
-              <Text style={styles.stepText}>
-                2
-              </Text>
-
-            </View>
-
-            <Text style={styles.supportText}>
-              Your ticket will be assigned to an
-              available engineer.
-            </Text>
-
-          </View>
-
-          <View style={styles.supportRow}>
-
-            <View style={styles.stepNumber}>
-
-              <Text style={styles.stepText}>
-                3
-              </Text>
-
-            </View>
-
-            <Text style={styles.supportText}>
-              Track engineer updates until the issue
-              is resolved.
-            </Text>
-
-          </View>
-
-        </View>
-
-
-        {/* Reusable Logout Button */}
-
-        <Button
-          title="Logout"
-          onPress={handleLogout}
-          disabled={loggingOut}
-          loading={loggingOut}
-          spinnerOnly
-          indicatorColor="#bf4444"
-          activeOpacity={0.8}
-          style={[
-            styles.logoutButton,
-            loggingOut && styles.disabledButton,
-          ]}
-          textStyle={styles.logoutText}
-        />
-
-
-        {/* Footer */}
-
-        <View style={styles.footerContainer}>
-
-          <Text style={styles.footer}>
-            PulseBoard | Service Support Portal
-          </Text>
-
-          <Text style={styles.copyright}>
-            © {new Date().getFullYear()} PulseBoard
-          </Text>
-
-        </View>
-
-      </ScrollView>
-
-    </SafeAreaView>
+    </View>
 
   );
 
 }
 
 
-// Styles
+// ==========================================
+// STYLES
+// ==========================================
 
 const styles = StyleSheet.create({
 
+  // ========================================
+  // ROOT BACKGROUND
+  // ========================================
+
+  root: {
+    flex: 1,
+    backgroundColor: "#080b19",
+  },
+
   safeArea: {
     flex: 1,
-    backgroundColor: "#202b36",
+    backgroundColor: "transparent",
   },
 
   scrollView: {
     flex: 1,
-    backgroundColor: "#f4f5f7",
   },
 
   container: {
-    padding: 18,
-    paddingBottom: 25,
     flexGrow: 1,
+    paddingHorizontal: 18,
+    paddingTop: 24,
+    paddingBottom: 30,
+    alignItems: "center",
+  },
+
+  content: {
+    width: "100%",
+    maxWidth: 600,
   },
 
 
-  // App Header
+  // ========================================
+  // AURORA BACKGROUND
+  // ========================================
+
+  purpleAurora: {
+    position: "absolute",
+    top: -100,
+    right: -160,
+    width: 420,
+    height: 470,
+    borderRadius: 240,
+    overflow: "hidden",
+  },
+
+  cyanAurora: {
+    position: "absolute",
+    bottom: -120,
+    left: -160,
+    width: 420,
+    height: 470,
+    borderRadius: 240,
+    overflow: "hidden",
+  },
+
+  auroraGradient: {
+    flex: 1,
+  },
+
+
+  // ========================================
+  // FLOATING HEADER
+  // ========================================
+
+  headerWrapper: {
+    marginHorizontal: 14,
+    marginTop: 8,
+    borderRadius: 20,
+
+    shadowColor: "#000000",
+
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+
+    shadowOpacity: 0.25,
+    shadowRadius: 15,
+    elevation: 5,
+  },
 
   header: {
-    backgroundColor: "#202b36",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 18,
-    paddingVertical: 17,
-    borderBottomWidth: 1,
-    borderBottomColor: "#3d4b58",
+
+    paddingHorizontal: 15,
+    paddingVertical: 13,
+
+    backgroundColor:
+      Platform.OS === "ios"
+        ? "rgba(21,27,48,0.65)"
+        : "rgba(21,27,48,0.96)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(255,255,255,0.12)",
+
+    borderRadius: 20,
+    overflow: "hidden",
     gap: 12,
   },
 
@@ -812,121 +1441,255 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
+    gap: 12,
   },
 
   brandInfo: {
     flex: 1,
+    minWidth: 0,
   },
 
   logo: {
-    width: 42,
-    height: 42,
-    backgroundColor: "#34495e",
+    width: 45,
+    height: 45,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+
     borderWidth: 1,
-    borderColor: "#60788f",
-    borderRadius: 4,
+
+    borderColor:
+      "rgba(255,255,255,0.25)",
+  },
+
+  brandName: {
+    color: "#f8fafc",
+    fontSize: 20,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
+
+  brandSubtitle: {
+    color: "#a5b4fc",
+    fontSize: 8,
+    fontWeight: "600",
+    letterSpacing: 1.4,
+    marginTop: 5,
+  },
+
+  headerLogout: {
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+
+    backgroundColor:
+      "rgba(244,63,94,0.08)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(244,63,94,0.20)",
+
     justifyContent: "center",
     alignItems: "center",
   },
 
-  logoText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
 
-  brandName: {
-    color: "#ffffff",
-    fontSize: 19,
-    fontWeight: "600",
-  },
-
-  brandSubtitle: {
-    color: "#a8b5c1",
-    fontSize: 9,
-    letterSpacing: 1,
-    marginTop: 4,
-  },
-
-  headerLogout: {
-    borderWidth: 1,
-    borderColor: "#607080",
-    borderRadius: 4,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-    minWidth: 70,
-    alignItems: "center",
-  },
-
-  headerLogoutText: {
-    color: "#ffffff",
-    fontSize: 12,
-    fontWeight: "500",
-  },
-
-
-  // Page Heading
+  // ========================================
+  // PAGE HEADING
+  // ========================================
 
   pageHeading: {
-    marginTop: 5,
     marginBottom: 22,
   },
 
+  portalBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 7,
+
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+
+    backgroundColor:
+      "rgba(139,92,246,0.09)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(167,139,250,0.20)",
+
+    borderRadius: 20,
+    marginBottom: 13,
+  },
+
+  portalDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#a78bfa",
+  },
+
   sectionLabel: {
-    color: "#68737e",
-    fontSize: 10,
-    fontWeight: "600",
-    letterSpacing: 1.3,
-    marginBottom: 8,
+    color: "#c4b5fd",
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.5,
   },
 
   pageTitle: {
-    color: "#202b36",
-    fontSize: 27,
-    fontWeight: "600",
+    color: "#f8fafc",
+    fontSize: 34,
+    fontWeight: "800",
+    letterSpacing: -1.2,
   },
 
   pageDescription: {
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 13,
-    lineHeight: 21,
+    lineHeight: 22,
+    marginTop: 8,
+  },
+
+
+  // ========================================
+  // CUSTOMER PROFILE
+  // ========================================
+
+  profileCard: {
+    position: "relative",
+
+    backgroundColor:
+      "rgba(255,255,255,0.04)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(167,139,250,0.25)",
+
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 28,
+    overflow: "hidden",
+  },
+
+  profileRingOne: {
+    position: "absolute",
+    top: -70,
+    right: -65,
+    width: 230,
+    height: 230,
+    borderRadius: 115,
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(196,181,253,0.12)",
+  },
+
+  profileRingTwo: {
+    position: "absolute",
+    top: -42,
+    right: -37,
+    width: 174,
+    height: 174,
+    borderRadius: 87,
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(196,181,253,0.09)",
+  },
+
+  profileTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+
+  profileGreeting: {
+    flex: 1,
+    minWidth: 0,
+  },
+
+  welcomeLabel: {
+    color: "#c4b5fd",
+    fontSize: 13,
+    fontWeight: "500",
+  },
+
+  welcomeName: {
+    color: "#f8fafc",
+    fontSize: 28,
+    fontWeight: "800",
+    letterSpacing: -0.7,
+    marginTop: 4,
+  },
+
+  welcomeDescription: {
+    color: "#a5b4c9",
+    fontSize: 12,
+    lineHeight: 20,
     marginTop: 7,
   },
 
+  avatarOuter: {
+    padding: 5,
+    borderRadius: 25,
 
-  // Customer Profile
+    backgroundColor:
+      "rgba(139,92,246,0.12)",
 
-  profileCard: {
-    backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
-    padding: 17,
-    marginBottom: 25,
-  },
 
-  profileRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 13,
+    borderColor:
+      "rgba(196,181,253,0.25)",
   },
 
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 4,
-    backgroundColor: "#e8edf2",
-    borderWidth: 1,
-    borderColor: "#d4dce4",
+    width: 60,
+    height: 60,
+    borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
   },
 
   avatarText: {
-    color: "#34495e",
-    fontSize: 22,
-    fontWeight: "600",
+    color: "#ffffff",
+    fontSize: 29,
+    fontWeight: "800",
+  },
+
+  profileDivider: {
+    height: 1,
+
+    backgroundColor:
+      "rgba(255,255,255,0.10)",
+
+    marginVertical: 20,
+  },
+
+  profileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+
+  profileIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+
+    backgroundColor:
+      "rgba(139,92,246,0.10)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(167,139,250,0.20)",
+
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   profileInfo: {
@@ -934,28 +1697,16 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
 
-  welcomeLabel: {
-    color: "#68737e",
-    fontSize: 11,
-  },
-
   userName: {
-    color: "#25313c",
-    fontSize: 20,
-    fontWeight: "600",
-    marginTop: 3,
+    color: "#f1f5f9",
+    fontSize: 15,
+    fontWeight: "700",
   },
 
   userEmail: {
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 12,
     marginTop: 5,
-  },
-
-  profileDivider: {
-    height: 1,
-    backgroundColor: "#e5e8eb",
-    marginVertical: 15,
   },
 
   accountRow: {
@@ -964,380 +1715,717 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     flexWrap: "wrap",
     gap: 8,
+    marginTop: 20,
   },
 
   accountLabel: {
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 12,
   },
 
   roleBadge: {
-    backgroundColor: "#eef2f5",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+
+    backgroundColor:
+      "rgba(139,92,246,0.12)",
+
     borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 3,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+
+    borderColor:
+      "rgba(167,139,250,0.22)",
+
+    borderRadius: 20,
   },
 
   roleText: {
-    color: "#34495e",
+    color: "#c4b5fd",
     fontSize: 10,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 
 
-  // Section Headers
+  // ========================================
+  // SECTION HEADERS
+  // ========================================
 
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    marginBottom: 13,
+    marginBottom: 16,
+  },
+
+  sectionHeadingText: {
+    flex: 1,
+    minWidth: 0,
   },
 
   sectionTitle: {
-    color: "#25313c",
-    fontSize: 18,
-    fontWeight: "600",
+    color: "#f1f5f9",
+    fontSize: 21,
+    fontWeight: "700",
+    letterSpacing: -0.4,
+  },
+
+  sectionDescription: {
+    color: "#94a3b8",
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 5,
   },
 
   refreshButton: {
-    backgroundColor: "#ffffff",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+
+    minHeight: 44,
+    paddingHorizontal: 12,
+
+    backgroundColor:
+      "rgba(139,92,246,0.08)",
+
     borderWidth: 1,
-    borderColor: "#cdd4db",
-    borderRadius: 4,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+
+    borderColor:
+      "rgba(167,139,250,0.20)",
+
+    borderRadius: 12,
   },
 
   refreshText: {
-    color: "#34495e",
+    color: "#c4b5fd",
     fontSize: 11,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 
 
-  // Ticket Statistics
+  // ========================================
+  // STATISTICS CARDS
+  // ========================================
 
-  statisticsPanel: {
-    backgroundColor: "#ffffff",
+  statisticsGrid: {
+    flexDirection: "row",
+    gap: 9,
+    marginBottom: 16,
+  },
+
+  statCard: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 138,
+
+    backgroundColor:
+      "rgba(255,255,255,0.035)",
+
     borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
+    borderRadius: 18,
+    padding: 12,
     overflow: "hidden",
   },
 
-  panelHeader: {
-    backgroundColor: "#fafbfc",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#dce0e5",
-  },
-
-  panelTitle: {
-    color: "#344150",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
-  panelSubtitle: {
-    color: "#68737e",
-    fontSize: 11,
-    marginTop: 5,
-  },
-
-  totalRow: {
-    flexDirection: "row",
+  statIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: 17,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e5e8eb",
+    justifyContent: "center",
+    marginBottom: 13,
   },
 
-  statRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 17,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e5e8eb",
-  },
-
-  statInfo: {
-    flex: 1,
+  statValue: {
+    fontSize: 29,
+    fontWeight: "800",
+    letterSpacing: -0.7,
   },
 
   statLabel: {
-    color: "#344150",
-    fontSize: 13,
-    fontWeight: "600",
+    color: "#a5b4c9",
+    fontSize: 10,
+    fontWeight: "500",
+    lineHeight: 16,
+    marginTop: 7,
   },
 
-  statDescription: {
-    color: "#68737e",
+
+  // ========================================
+  // RESOLUTION CARD
+  // ========================================
+
+  resolutionCard: {
+    position: "relative",
+
+    backgroundColor:
+      "rgba(255,255,255,0.035)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(74,222,128,0.16)",
+
+    borderRadius: 22,
+    padding: 18,
+    overflow: "hidden",
+  },
+
+  resolutionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+  },
+
+  resolutionIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+
+    backgroundColor:
+      "rgba(34,197,94,0.09)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(74,222,128,0.20)",
+
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  resolutionHeaderText: {
+    flex: 1,
+    minWidth: 0,
+  },
+
+  resolutionTitle: {
+    color: "#f1f5f9",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  resolutionSubtitle: {
+    color: "#94a3b8",
+    fontSize: 11,
+    lineHeight: 18,
+    marginTop: 4,
+  },
+
+  resolutionBody: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 14,
+    marginVertical: 22,
+  },
+
+
+  // ========================================
+  // CIRCULAR PROGRESS
+  // ========================================
+
+  ringContainer: {
+    width: 130,
+    height: 130,
+    position: "relative",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  ringSegment: {
+    position: "absolute",
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+
+  ringCenter: {
+    width: 91,
+    height: 91,
+    borderRadius: 46,
+
+    backgroundColor:
+      "rgba(34,197,94,0.045)",
+
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  ringPercentage: {
+    color: "#86efac",
+    fontSize: 28,
+    fontWeight: "800",
+    letterSpacing: -1,
+  },
+
+  ringLabel: {
+    color: "#94a3b8",
+    fontSize: 8,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    marginTop: 4,
+  },
+
+  resolutionDetails: {
+    flex: 1,
+    minWidth: 95,
+  },
+
+  resolutionCount: {
+    color: "#f1f5f9",
+    fontSize: 21,
+    fontWeight: "800",
+  },
+
+  resolutionCaption: {
+    color: "#94a3b8",
     fontSize: 11,
     marginTop: 5,
-    lineHeight: 17,
+    marginBottom: 13,
   },
 
-  totalCount: {
-    color: "#25313c",
-    fontSize: 32,
-    fontWeight: "600",
-  },
-
-  activeCount: {
-    color: "#c28a26",
-    fontSize: 25,
-    fontWeight: "600",
-  },
-
-  resolvedCount: {
-    color: "#27834d",
-    fontSize: 25,
-    fontWeight: "600",
-  },
-
-  statusDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-  },
-
-  activeDot: {
-    backgroundColor: "#c28a26",
-  },
-
-  resolvedDot: {
-    backgroundColor: "#27834d",
-  },
-
-
-  // Resolution Progress
-
-  progressSection: {
-    padding: 17,
-  },
-
-  progressHeader: {
+  resolutionLegend: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 10,
+    gap: 7,
+    marginTop: 8,
   },
 
-  progressLabel: {
-    color: "#344150",
-    fontSize: 12,
-    fontWeight: "600",
+  legendDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
   },
 
-  progressValue: {
-    color: "#27834d",
-    fontSize: 13,
-    fontWeight: "600",
+  legendText: {
+    flex: 1,
+    color: "#cbd5e1",
+    fontSize: 11,
   },
+
+
+  // ========================================
+  // LINEAR PROGRESS
+  // ========================================
 
   progressTrack: {
     height: 7,
-    backgroundColor: "#e5e8eb",
-    borderRadius: 2,
+
+    backgroundColor:
+      "rgba(255,255,255,0.08)",
+
+    borderRadius: 10,
     overflow: "hidden",
   },
 
   progressFill: {
     height: "100%",
-    backgroundColor: "#27834d",
-    borderRadius: 2,
+    borderRadius: 10,
   },
 
   progressDescription: {
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 11,
-    marginTop: 9,
+    lineHeight: 18,
+    marginTop: 12,
   },
 
 
-  // Quick Actions
+  // ========================================
+  // QUICK ACTIONS
+  // ========================================
 
   actionsHeader: {
-    marginTop: 27,
-    marginBottom: 14,
+    marginTop: 28,
+    marginBottom: 16,
   },
 
-  actionsDescription: {
-    color: "#68737e",
-    fontSize: 12,
-    marginTop: 5,
+
+  // ========================================
+  // PRIMARY ACTION
+  // ========================================
+
+  primaryActionWrapper: {
+    borderRadius: 23,
+    marginBottom: 14,
+
+    shadowColor: "#7c3aed",
+
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+
+    shadowOpacity: 0.35,
+    shadowRadius: 20,
+    elevation: 6,
+  },
+
+  primaryActionGradient: {
+    borderRadius: 23,
+    overflow: "hidden",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(196,181,253,0.30)",
   },
 
   primaryAction: {
-    backgroundColor: "#34495e",
-    borderRadius: 4,
-    padding: 16,
+    padding: 20,
+  },
+
+  actionRingOne: {
+    position: "absolute",
+    right: -80,
+    bottom: -80,
+    width: 270,
+    height: 270,
+    borderRadius: 135,
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(255,255,255,0.14)",
+  },
+
+  actionRingTwo: {
+    position: "absolute",
+    right: -45,
+    bottom: -45,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(255,255,255,0.12)",
+  },
+
+  primaryActionTop: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 11,
+    justifyContent: "space-between",
+    marginBottom: 20,
   },
 
   primaryActionIcon: {
-    width: 37,
-    height: 37,
+    width: 54,
+    height: 54,
+    borderRadius: 17,
+
+    backgroundColor:
+      "rgba(255,255,255,0.14)",
+
     borderWidth: 1,
-    borderColor: "#71869a",
-    backgroundColor: "#435a70",
-    borderRadius: 4,
+
+    borderColor:
+      "rgba(255,255,255,0.25)",
+
     justifyContent: "center",
     alignItems: "center",
   },
 
-  primaryIconText: {
-    color: "#ffffff",
-    fontSize: 25,
+  primaryActionArrow: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+
+    backgroundColor:
+      "rgba(255,255,255,0.10)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(255,255,255,0.18)",
+
+    justifyContent: "center",
+    alignItems: "center",
   },
 
-  actionContent: {
-    flex: 1,
+  diagonalArrow: {
+    transform: [{ rotate: "45deg" }],
+  },
+
+  actionEyebrow: {
+    color: "#ddd6fe",
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.8,
+    marginBottom: 8,
   },
 
   primaryActionTitle: {
     color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "600",
+    fontSize: 24,
+    fontWeight: "800",
+    letterSpacing: -0.6,
   },
 
   primaryActionSubtitle: {
-    color: "#d2dbe3",
-    fontSize: 11,
-    marginTop: 5,
-    lineHeight: 17,
+    color: "#ede9fe",
+    fontSize: 13,
+    lineHeight: 21,
+    marginTop: 9,
+    maxWidth: 260,
   },
 
-  primaryArrow: {
-    color: "#ffffff",
-    fontSize: 28,
-  },
-
-  secondaryAction: {
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
-    padding: 16,
+  primaryActionFooter: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
+    marginTop: 20,
+    paddingTop: 16,
+
+    borderTopWidth: 1,
+
+    borderTopColor:
+      "rgba(255,255,255,0.17)",
+  },
+
+  primaryActionLink: {
+    color: "#ffffff",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+
+  // ========================================
+  // SECONDARY ACTION
+  // ========================================
+
+  secondaryAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    padding: 17,
+
+    backgroundColor:
+      "rgba(34,211,238,0.045)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(34,211,238,0.17)",
+
+    borderRadius: 20,
   },
 
   secondaryActionIcon: {
-    width: 37,
-    height: 37,
-    backgroundColor: "#eef2f5",
+    width: 49,
+    height: 49,
+    borderRadius: 15,
+
+    backgroundColor:
+      "rgba(34,211,238,0.10)",
+
     borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
+
+    borderColor:
+      "rgba(34,211,238,0.20)",
+
     justifyContent: "center",
     alignItems: "center",
   },
 
-  secondaryIconText: {
-    color: "#34495e",
-    fontSize: 25,
-    fontWeight: "600",
+  actionContent: {
+    flex: 1,
+    minWidth: 0,
   },
 
   secondaryActionTitle: {
-    color: "#25313c",
-    fontSize: 15,
-    fontWeight: "600",
+    color: "#f1f5f9",
+    fontSize: 17,
+    fontWeight: "700",
   },
 
   secondaryActionSubtitle: {
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 11,
+    lineHeight: 18,
     marginTop: 5,
-    lineHeight: 17,
   },
 
-  secondaryArrow: {
-    color: "#68737e",
-    fontSize: 28,
+  ticketCountBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    marginTop: 9,
+
+    backgroundColor:
+      "rgba(34,211,238,0.08)",
+
+    borderRadius: 6,
+  },
+
+  ticketCountText: {
+    color: "#67e8f9",
+    fontSize: 10,
+    fontWeight: "600",
+  },
+
+  secondaryArrowBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+
+    backgroundColor:
+      "rgba(34,211,238,0.06)",
+
+    justifyContent: "center",
+    alignItems: "center",
   },
 
 
-  // Support Information
+  // ========================================
+  // SUPPORT PROCESS
+  // ========================================
 
   supportPanel: {
-    backgroundColor: "#ffffff",
+    marginTop: 26,
+    padding: 19,
+
+    backgroundColor:
+      "rgba(255,255,255,0.035)",
+
     borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
-    padding: 17,
-    marginTop: 25,
+
+    borderColor:
+      "rgba(255,255,255,0.10)",
+
+    borderRadius: 22,
+  },
+
+  supportHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 25,
+  },
+
+  supportHeaderIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+
+    backgroundColor:
+      "rgba(139,92,246,0.10)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(167,139,250,0.20)",
+
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  supportHeaderText: {
+    flex: 1,
+    minWidth: 0,
   },
 
   supportTitle: {
-    color: "#344150",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 17,
+    color: "#f1f5f9",
+    fontSize: 17,
+    fontWeight: "700",
+  },
+
+  supportSubtitle: {
+    color: "#94a3b8",
+    fontSize: 11,
+    lineHeight: 18,
+    marginTop: 5,
   },
 
   supportRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-    marginBottom: 13,
+    alignItems: "stretch",
+    gap: 14,
+  },
+
+  timelineColumn: {
+    width: 43,
+    alignItems: "center",
+  },
+
+  stepIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  timelineLine: {
+    width: 1,
+    flex: 1,
+    minHeight: 20,
+
+    backgroundColor:
+      "rgba(167,139,250,0.22)",
+
+    marginVertical: 5,
+  },
+
+  supportStepContent: {
+    flex: 1,
+    paddingBottom: 24,
   },
 
   stepNumber: {
-    width: 23,
-    height: 23,
-    backgroundColor: "#eef2f5",
-    borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 3,
-    alignItems: "center",
-    justifyContent: "center",
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.3,
+    marginBottom: 6,
   },
 
-  stepText: {
-    color: "#34495e",
-    fontSize: 11,
-    fontWeight: "600",
+  stepTitle: {
+    color: "#e2e8f0",
+    fontSize: 14,
+    fontWeight: "700",
+    marginBottom: 6,
   },
 
   supportText: {
-    flex: 1,
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 12,
     lineHeight: 20,
   },
 
 
-  // Logout Button
+  // ========================================
+  // LOGOUT
+  // ========================================
 
   logoutButton: {
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#e4caca",
-    borderRadius: 4,
-    minHeight: 46,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 10,
+    minHeight: 52,
     marginTop: 25,
+
+    backgroundColor:
+      "rgba(244,63,94,0.06)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(244,63,94,0.20)",
+
+    borderRadius: 15,
   },
 
   logoutText: {
-    color: "#bf4444",
+    color: "#fb7185",
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 
   disabledButton: {
@@ -1345,105 +2433,168 @@ const styles = StyleSheet.create({
   },
 
 
-  // Loading State
+  // ========================================
+  // LOADING STATE
+  // ========================================
 
   loadingBox: {
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderRadius: 4,
-    padding: 30,
     alignItems: "center",
+    justifyContent: "center",
+    minHeight: 160,
+    padding: 30,
+
+    backgroundColor:
+      "rgba(255,255,255,0.035)",
+
+    borderWidth: 1,
+
+    borderColor:
+      "rgba(255,255,255,0.10)",
+
+    borderRadius: 20,
   },
 
   loadingText: {
-    color: "#68737e",
+    color: "#94a3b8",
     fontSize: 12,
-    marginTop: 12,
+    marginTop: 13,
   },
 
 
-  // Error Message
+  // ========================================
+  // ERROR MESSAGE
+  // ========================================
 
   errorBox: {
-    backgroundColor: "#fdf4f4",
+    backgroundColor:
+      "rgba(244,63,94,0.08)",
+
     borderWidth: 1,
-    borderColor: "#e9caca",
+
+    borderColor:
+      "rgba(244,63,94,0.23)",
+
     borderLeftWidth: 3,
-    borderLeftColor: "#bf4444",
-    borderRadius: 3,
-    padding: 14,
-    marginBottom: 15,
+    borderLeftColor: "#fb7185",
+
+    borderRadius: 13,
+    padding: 15,
+    marginBottom: 16,
   },
 
   errorHeading: {
-    color: "#bf4444",
+    color: "#fda4af",
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     marginBottom: 7,
   },
 
   errorText: {
-    color: "#bf4444",
+    color: "#fecdd3",
     fontSize: 12,
     lineHeight: 20,
   },
 
   retryText: {
-    color: "#bf4444",
+    color: "#fb7185",
     fontSize: 12,
     fontWeight: "700",
     marginTop: 12,
   },
 
 
-  // Empty State
+  // ========================================
+  // EMPTY STATE
+  // ========================================
 
   emptyBox: {
-    backgroundColor: "#eef2f5",
+    alignItems: "center",
+    padding: 25,
+
+    backgroundColor:
+      "rgba(139,92,246,0.045)",
+
     borderWidth: 1,
-    borderColor: "#dce0e5",
-    borderLeftWidth: 3,
-    borderLeftColor: "#60788f",
-    borderRadius: 3,
-    padding: 15,
-    marginTop: 13,
+
+    borderColor:
+      "rgba(167,139,250,0.16)",
+
+    borderRadius: 20,
+  },
+
+  emptyIcon: {
+    width: 49,
+    height: 49,
+    borderRadius: 15,
+
+    backgroundColor:
+      "rgba(139,92,246,0.10)",
+
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 13,
+  },
+
+  emptyIconText: {
+    color: "#c4b5fd",
+    fontSize: 26,
   },
 
   emptyTitle: {
-    color: "#344150",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-
-  emptyText: {
-    color: "#68737e",
-    fontSize: 12,
-    lineHeight: 20,
-    marginTop: 6,
-  },
-
-
-  // Footer
-
-  footerContainer: {
-    borderTopWidth: 1,
-    borderTopColor: "#dce0e5",
-    paddingTop: 20,
-    marginTop: 25,
-    alignItems: "center",
-  },
-
-  footer: {
-    color: "#68737e",
-    fontSize: 11,
+    color: "#e2e8f0",
+    fontSize: 15,
+    fontWeight: "700",
     textAlign: "center",
   },
 
+  emptyText: {
+    color: "#94a3b8",
+    fontSize: 12,
+    lineHeight: 20,
+    textAlign: "center",
+    marginTop: 8,
+  },
+
+
+  // ========================================
+  // FOOTER
+  // ========================================
+
+  footerContainer: {
+    marginTop: 28,
+    paddingTop: 23,
+    alignItems: "center",
+
+    borderTopWidth: 1,
+
+    borderTopColor:
+      "rgba(255,255,255,0.08)",
+  },
+
+  footerBrand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+
+  footerBrandText: {
+    color: "#c4b5fd",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  footer: {
+    color: "#94a3b8",
+    fontSize: 11,
+    textAlign: "center",
+    marginTop: 8,
+  },
+
   copyright: {
-    color: "#89939e",
+    color: "#78869e",
     fontSize: 10,
-    marginTop: 7,
+    textAlign: "center",
+    marginTop: 8,
   },
 
 });
