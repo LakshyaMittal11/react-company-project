@@ -323,10 +323,99 @@ const archiveService = async (req, res) => {
 };
 
 
+// 6. Get Archived Services
+const getArchivedServices = async (req, res) => {
+  try {
+
+    const archivedServices = await db
+      .select()
+      .from(services)
+      .where(
+        and(
+          eq(services.userId, req.user.id),
+          eq(services.archived, true)
+        )
+      )
+      .orderBy(desc(services.updatedAt));
+
+    return res.status(200).json({
+      message: "Archived services fetched successfully",
+      total: archivedServices.length,
+      services: archivedServices,
+    });
+
+  } catch (error) {
+
+    console.error(error.message);
+
+    return res.status(500).json({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to fetch archived services",
+        details: [],
+      },
+    });
+  }
+};
+
+
+// 7. Restore Archived Service
+const restoreService = async (req, res) => {
+  try {
+
+    const id = req.resourceId;
+
+    const [restoredService] = await db
+      .update(services)
+      .set({
+        archived: false,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(services.id, id),
+          eq(services.userId, req.user.id),
+          eq(services.archived, true)
+        )
+      )
+      .returning();
+
+    if (!restoredService) {
+      return res.status(404).json({
+        error: {
+          code: "SERVICE_NOT_FOUND",
+          message: "Archived service not found",
+          details: [],
+        },
+      });
+    }
+
+    return res.status(200).json({
+      message: "Service restored successfully",
+      service: restoredService,
+    });
+
+  } catch (error) {
+
+    console.error(error.message);
+
+    return res.status(500).json({
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to restore service",
+        details: [],
+      },
+    });
+  }
+};
+
+
 module.exports = {
   createService,
   getServices,
   getServiceById,
   updateService,
   archiveService,
+  getArchivedServices,
+  restoreService,
 };

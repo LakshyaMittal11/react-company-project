@@ -9,6 +9,8 @@ const {
   getServiceById,
   updateService,
   archiveService,
+  getArchivedServices,
+  restoreService,
 } = require("../controllers/serviceController");
 
 
@@ -43,7 +45,7 @@ router.use(authMiddleware);
 router.use(allowRoles("admin"));
 
 
-// Create Service
+// 1. Create Service
 router.post(
   "/",
   validate(createServiceSchema),
@@ -51,14 +53,21 @@ router.post(
 );
 
 
-// Get All Services
+// 2. Get All Active Services
 router.get(
   "/",
   getServices
 );
 
 
-// Get Service Details
+// 3. Get Archived Services
+router.get(
+  "/archived",
+  getArchivedServices
+);
+
+
+// 4. Get Service Details
 router.get(
   "/:id",
   validateId,
@@ -66,7 +75,7 @@ router.get(
 );
 
 
-// Update Service
+// 5. Update Service
 router.patch(
   "/:id",
   validateId,
@@ -75,11 +84,19 @@ router.patch(
 );
 
 
-// Archive Service
+// 6. Archive Service
 router.delete(
   "/:id",
   validateId,
   archiveService
+);
+
+
+// 7. Restore Archived Service
+router.patch(
+  "/:id/restore",
+  validateId,
+  restoreService
 );
 
 
