@@ -6,6 +6,7 @@ import {
   Pencil,
   Archive,
   RefreshCw,
+  RotateCcw,
   X,
 } from "lucide-react";
 
@@ -26,6 +27,8 @@ const initialForm = {
 function Services() {
 
   const [services, setServices] = useState([]);
+  const [archivedServices, setArchivedServices] = useState([]);
+
   const [formData, setFormData] = useState(initialForm);
 
   const [loading, setLoading] = useState(true);
@@ -39,7 +42,7 @@ function Services() {
   const [originalStatus, setOriginalStatus] = useState(null);
 
 
-  // Fetch all services
+  // Fetch active and archived services
 
   const fetchServices = async () => {
 
@@ -48,9 +51,19 @@ function Services() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/services");
+      const [activeResponse, archivedResponse] =
+        await Promise.all([
+          api.get("/services"),
+          api.get("/services/archived"),
+        ]);
 
-      setServices(response.data.services || []);
+      setServices(
+        activeResponse.data.services || []
+      );
+
+      setArchivedServices(
+        archivedResponse.data.services || []
+      );
 
     } catch (err) {
 
@@ -74,15 +87,27 @@ function Services() {
 
     const controller = new AbortController();
 
-    api.get("/services", {
-      signal: controller.signal,
-    })
+    Promise.all([
+      api.get("/services", {
+        signal: controller.signal,
+      }),
 
-      .then((response) => {
+      api.get("/services/archived", {
+        signal: controller.signal,
+      }),
+    ])
+
+      .then(([activeResponse, archivedResponse]) => {
 
         if (controller.signal.aborted) return;
 
-        setServices(response.data.services || []);
+        setServices(
+          activeResponse.data.services || []
+        );
+
+        setArchivedServices(
+          archivedResponse.data.services || []
+        );
 
       })
 
@@ -332,7 +357,64 @@ function Services() {
   };
 
 
+  // Restore archived service
+
+  const handleRestore = async (service) => {
+
+    const confirmed = window.confirm(
+      `Are you sure you want to restore "${service.name}"?`
+    );
+
+    if (!confirmed) return;
+
+
+    try {
+
+      setSaving(true);
+
+      setError("");
+
+      setSuccess("");
+
+      await api.patch(
+        `/services/${service.id}/restore`
+      );
+
+      setSuccess(
+        "Service restored successfully"
+      );
+
+
+      // Refresh service list
+
+      await fetchServices();
+
+    } catch (err) {
+
+      setError(
+        err.response?.data?.error?.message ||
+        "Failed to restore service"
+      );
+
+    } finally {
+
+      setSaving(false);
+
+    }
+
+  };
+
+
+  // Combine active and archived services
+
+  const allServices = [
+    ...services,
+    ...archivedServices,
+  ];
+
+
   // Service Summary Counts
+  // Only non-archived services are counted
 
   const operationalCount = services.filter(
     (service) => service.status === "operational"
@@ -527,13 +609,13 @@ function Services() {
 
                 <h2>All Services</h2>
 
-                <p>Your monitored services</p>
+                <p>Your monitored and archived services</p>
 
               </div>
 
               <span>
 
-                {services.length} Services
+                {allServices.length} Services
 
               </span>
 
@@ -542,7 +624,7 @@ function Services() {
 
             {/* Empty State */}
 
-            {services.length === 0 ? (
+            {allServices.length === 0 ? (
 
               <div className="services-empty">
 
@@ -594,9 +676,16 @@ function Services() {
 
                   <tbody>
 
-                    {services.map((service) => (
+                    {allServices.map((service) => (
 
-                      <tr key={service.id}>
+                      <tr
+                        key={service.id}
+                        className={
+                          service.archived
+                            ? "service-archived-row"
+                            : ""
+                        }
+                      >
 
                         {/* Service Name and Description */}
 
@@ -636,9 +725,23 @@ function Services() {
 
                         <td>
 
-                          <StatusBadge
-                            status={service.status}
-                          />
+                          {service.archived ? (
+
+                            <span className="service-archived-badge">
+
+                              <Archive size={13} />
+
+                              Archived
+
+                            </span>
+
+                          ) : (
+
+                            <StatusBadge
+                              status={service.status}
+                            />
+
+                          )}
 
                         </td>
 
@@ -688,40 +791,67 @@ function Services() {
 
                           <div className="service-row-actions">
 
-                            <button
-                              type="button"
-                              className="service-edit"
-                              onClick={() =>
-                                handleEdit(service)
-                              }
-                              title="Edit Service"
-                              aria-label={`Edit ${service.name}`}
-                              disabled={saving}
-                            >
+                            {service.archived ? (
 
-                              <Pencil size={15} />
+                              <button
+                                type="button"
+                                className="service-restore"
+                                onClick={() =>
+                                  handleRestore(service)
+                                }
+                                title="Restore Service"
+                                aria-label={`Restore ${service.name}`}
+                                disabled={saving}
+                              >
 
-                              Edit
+                                <RotateCcw size={15} />
 
-                            </button>
+                                Restore
+
+                              </button>
+
+                            ) : (
+
+                              <>
+
+                                <button
+                                  type="button"
+                                  className="service-edit"
+                                  onClick={() =>
+                                    handleEdit(service)
+                                  }
+                                  title="Edit Service"
+                                  aria-label={`Edit ${service.name}`}
+                                  disabled={saving}
+                                >
+
+                                  <Pencil size={15} />
+
+                                  Edit
+
+                                </button>
 
 
-                            <button
-                              type="button"
-                              className="service-archive"
-                              onClick={() =>
-                                handleArchive(service)
-                              }
-                              title="Archive Service"
-                              aria-label={`Archive ${service.name}`}
-                              disabled={saving}
-                            >
+                                <button
+                                  type="button"
+                                  className="service-archive"
+                                  onClick={() =>
+                                    handleArchive(service)
+                                  }
+                                  title="Archive Service"
+                                  aria-label={`Archive ${service.name}`}
+                                  disabled={saving}
+                                >
 
-                              <Archive size={15} />
+                                  <Archive size={15} />
 
-                              Archive
+                                  Archive
 
-                            </button>
+                                </button>
+
+                              </>
+
+                            )}
 
                           </div>
 
