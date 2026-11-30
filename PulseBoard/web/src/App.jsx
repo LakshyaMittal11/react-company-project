@@ -9,7 +9,6 @@ import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import Services from "./pages/Services";
 import Incidents from "./pages/Incidents";
-import CreateIncident from "./pages/CreateIncident";
 import AssignedTickets from "./pages/AssignedTickets";
 import IncidentDetails from "./pages/IncidentDetails";
 import History from "./pages/History";
@@ -73,11 +72,6 @@ function App() {
           <Route
             path="incidents"
             element={<Incidents />}
-          />
-
-          <Route
-            path="create-incident"
-            element={<CreateIncident />}
           />
 
           <Route

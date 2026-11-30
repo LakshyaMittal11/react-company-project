@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Server,
   AlertCircle,
-  PlusCircle,
   ClipboardList,
   History,
   Globe,
@@ -34,11 +33,6 @@ function Sidebar({ isOpen, onClose }) {
       name: "Incidents",
       path: "/dashboard/incidents",
       icon: AlertCircle,
-    },
-    {
-      name: "Create Ticket",
-      path: "/dashboard/create-incident",
-      icon: PlusCircle,
     },
     {
       name: "Assigned Tickets",

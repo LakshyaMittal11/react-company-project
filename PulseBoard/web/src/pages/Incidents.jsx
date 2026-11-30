@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 
 import {
   AlertCircle,
-  PlusCircle,
   RefreshCw,
   Search,
   Eye,
@@ -215,18 +214,6 @@ function Incidents() {
 
           </button>
 
-
-          <Link
-            to="/dashboard/create-incident"
-            className="incident-primary"
-          >
-
-            <PlusCircle size={17} />
-
-            Create Ticket
-
-          </Link>
-
         </div>
 
       </div>
@@ -270,7 +257,7 @@ function Incidents() {
             <h2>Incident Tickets</h2>
 
             <p>
-              View and monitor your reported incidents.
+              View and monitor your incident tickets.
             </p>
 
           </div>
