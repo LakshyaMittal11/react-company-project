@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Search,
   Eye,
+  X,
 } from "lucide-react";
 
 import api from "../api/axios";
@@ -18,6 +19,7 @@ import "../styles/incidents.css";
 
 
 // Incident API endpoints
+
 const endpoints = {
   all: "/incidents",
   active: "/incidents/active",
@@ -39,6 +41,7 @@ function Incidents() {
 
 
   // Fetch incidents for manual refresh
+
   const fetchIncidents = useCallback(async () => {
 
     setLoading(true);
@@ -56,7 +59,7 @@ function Incidents() {
 
       setError(
         err.response?.data?.error?.message ||
-          "Failed to fetch incidents"
+        "Failed to fetch incidents"
       );
 
     } finally {
@@ -69,6 +72,7 @@ function Incidents() {
 
 
   // Load incidents when page opens or filter changes
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -76,6 +80,7 @@ function Incidents() {
     api.get(endpoints[filter], {
       signal: controller.signal,
     })
+
       .then((response) => {
 
         if (controller.signal.aborted) return;
@@ -83,20 +88,24 @@ function Incidents() {
         setIncidents(response.data.incidents || []);
 
       })
+
       .catch((err) => {
 
         if (controller.signal.aborted) return;
 
         setError(
           err.response?.data?.error?.message ||
-            "Failed to fetch incidents"
+          "Failed to fetch incidents"
         );
 
       })
+
       .finally(() => {
 
         if (!controller.signal.aborted) {
+
           setLoading(false);
+
         }
 
       });
@@ -109,6 +118,7 @@ function Incidents() {
 
 
   // Handle filter changes
+
   const handleFilterChange = (newFilter) => {
 
     if (newFilter === filter) return;
@@ -121,6 +131,7 @@ function Incidents() {
 
 
   // Search incidents
+
   const filteredIncidents = incidents.filter(
     (incident) => {
 
@@ -138,18 +149,25 @@ function Incidents() {
 
 
   // Identify ticket assignment
+
   const getAssignment = (incident) => {
 
     if (incident.assignmentStatus === "pending") {
+
       return "Not assigned";
+
     }
 
     if (incident.assignedTo === user?.id) {
+
       return "Assigned to me";
+
     }
 
     if (incident.assignedTo) {
+
       return `User #${incident.assignedTo}`;
+
     }
 
     return "—";
@@ -158,12 +176,20 @@ function Incidents() {
 
 
   return (
+
     <div className="incidents-page">
 
-      {/* Header */}
+      {/* Page Header */}
+
       <div className="incidents-header">
 
         <div>
+
+          <span className="incidents-page-label">
+
+            INCIDENT MANAGEMENT
+
+          </span>
 
           <h1>Incidents</h1>
 
@@ -177,12 +203,13 @@ function Incidents() {
         <div className="incident-header-actions">
 
           <button
+            type="button"
             className="incident-secondary"
             onClick={fetchIncidents}
             disabled={loading}
           >
 
-            <RefreshCw size={17} />
+            <RefreshCw size={16} />
 
             Refresh
 
@@ -194,7 +221,7 @@ function Incidents() {
             className="incident-primary"
           >
 
-            <PlusCircle size={18} />
+            <PlusCircle size={17} />
 
             Create Ticket
 
@@ -206,206 +233,392 @@ function Incidents() {
 
 
       {/* Error Message */}
+
       {error && (
 
-        <div className="incident-error">
+        <div className="incident-error" role="alert">
 
-          {error}
+          <AlertCircle size={18} />
+
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={fetchIncidents}
+            disabled={loading}
+          >
+
+            Retry
+
+          </button>
 
         </div>
 
       )}
 
 
-      {/* Filter and Search */}
-      <div className="incident-toolbar">
+      {/* Main Incident Panel */}
 
-        <div className="incident-filters">
+      <section className="incident-panel">
 
-          {["all", "active", "resolved"].map((item) => (
+        {/* Panel Heading */}
 
-            <button
-              key={item}
-              onClick={() => handleFilterChange(item)}
-              disabled={loading}
-              className={
-                filter === item
-                  ? "incident-filter active"
-                  : "incident-filter"
-              }
-            >
+        <div className="incident-panel-header">
 
-              {item.charAt(0).toUpperCase() +
-                item.slice(1)}
-
-            </button>
-
-          ))}
-
-        </div>
-
-
-        <div className="incident-search">
-
-          <Search size={18} />
-
-          <input
-            type="search"
-            placeholder="Search incidents..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-        </div>
-
-      </div>
-
-
-      {/* Incident List */}
-      {loading ? (
-
-        <Loader />
-
-      ) : !error && (
-
-        <div className="incident-panel">
-
-          <div className="incident-panel-header">
+          <div>
 
             <h2>Incident Tickets</h2>
 
-            <span>
-              {filteredIncidents.length} Tickets
-            </span>
+            <p>
+              View and monitor your reported incidents.
+            </p>
+
+          </div>
+
+          <span className="incident-ticket-count">
+
+            {loading || error
+              ? "—"
+              : filteredIncidents.length} Tickets
+
+          </span>
+
+        </div>
+
+
+        {/* Filter and Search */}
+
+        <div className="incident-toolbar">
+
+          <div className="incident-filters">
+
+            {["all", "active", "resolved"].map((item) => (
+
+              <button
+                type="button"
+                key={item}
+                onClick={() => handleFilterChange(item)}
+                disabled={loading}
+                aria-pressed={filter === item}
+                className={
+                  filter === item
+                    ? "incident-filter active"
+                    : "incident-filter"
+                }
+              >
+
+                {item === "all"
+                  ? "All Tickets"
+                  : item.charAt(0).toUpperCase() +
+                    item.slice(1)}
+
+              </button>
+
+            ))}
 
           </div>
 
 
-          {filteredIncidents.length === 0 ? (
+          <div className="incident-search">
 
-            <div className="incident-empty">
+            <Search size={17} />
 
-              <AlertCircle size={45} />
+            <input
+              type="search"
+              placeholder="Search incidents..."
+              aria-label="Search incidents"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
 
-              <h3>No incidents found</h3>
+            {search && (
 
-              <p>
-                No tickets match your current filter.
-              </p>
+              <button
+                type="button"
+                className="incident-clear-search"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
 
-            </div>
+                <X size={15} />
 
-          ) : (
+              </button>
 
-            <div className="incident-table-wrapper">
+            )}
 
-              <table className="incident-table">
-
-                <thead>
-
-                  <tr>
-
-                    <th>Ticket ID</th>
-                    <th>Title</th>
-                    <th>Severity</th>
-                    <th>Status</th>
-                    <th>Assignment</th>
-                    <th>Assigned To</th>
-                    <th>Created At</th>
-                    <th>Action</th>
-
-                  </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                  {filteredIncidents.map((incident) => (
-
-                    <tr key={incident.id}>
-
-                      <td>#{incident.id}</td>
-
-                      <td>
-
-                        <strong>
-                          {incident.title}
-                        </strong>
-
-                      </td>
-
-                      <td>
-
-                        <StatusBadge
-                          status={incident.severity}
-                        />
-
-                      </td>
-
-                      <td>
-
-                        <StatusBadge
-                          status={incident.status}
-                        />
-
-                      </td>
-
-                      <td>
-
-                        <StatusBadge
-                          status={incident.assignmentStatus}
-                        />
-
-                      </td>
-
-                      <td>
-
-                        {getAssignment(incident)}
-
-                      </td>
-
-                      <td>
-
-                        {new Date(
-                          incident.createdAt
-                        ).toLocaleString()}
-
-                      </td>
-
-                      <td>
-
-                        <Link
-                          to={`/dashboard/incidents/${incident.id}`}
-                          className="incident-view"
-                          title="View Ticket"
-                          aria-label={`View ticket ${incident.id}`}
-                        >
-
-                          <Eye size={18} />
-
-                        </Link>
-
-                      </td>
-
-                    </tr>
-
-                  ))}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          )}
+          </div>
 
         </div>
 
-      )}
+
+        {/* Incident List */}
+
+        {loading ? (
+
+          <div className="incident-loading">
+
+            <Loader />
+
+          </div>
+
+        ) : !error && (
+
+          <>
+
+            {/* Empty State */}
+
+            {filteredIncidents.length === 0 ? (
+
+              <div className="incident-empty">
+
+                <AlertCircle size={32} />
+
+                <h3>No incidents found</h3>
+
+                <p>
+                  No tickets match your current filter.
+                </p>
+
+                {search && (
+
+                  <button
+                    type="button"
+                    className="incident-secondary"
+                    onClick={() => setSearch("")}
+                  >
+
+                    Clear Search
+
+                  </button>
+
+                )}
+
+              </div>
+
+            ) : (
+
+              <div className="incident-table-wrapper">
+
+                <table className="incident-table">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Ticket ID</th>
+
+                      <th>Incident Title</th>
+
+                      <th>Severity</th>
+
+                      <th>Status</th>
+
+                      <th>Assignment</th>
+
+                      <th>Assigned To</th>
+
+                      <th>Created At</th>
+
+                      <th>Action</th>
+
+                    </tr>
+
+                  </thead>
+
+
+                  <tbody>
+
+                    {filteredIncidents.map((incident) => (
+
+                      <tr key={incident.id}>
+
+                        {/* Ticket ID */}
+
+                        <td>
+
+                          <span className="incident-id">
+
+                            #{incident.id}
+
+                          </span>
+
+                        </td>
+
+
+                        {/* Incident Title */}
+
+                        <td>
+
+                          <Link
+                            to={`/dashboard/incidents/${incident.id}`}
+                            className="incident-title-link"
+                          >
+
+                            {incident.title}
+
+                          </Link>
+
+                        </td>
+
+
+                        {/* Severity */}
+
+                        <td>
+
+                          <StatusBadge
+                            status={incident.severity}
+                          />
+
+                        </td>
+
+
+                        {/* Incident Status */}
+
+                        <td>
+
+                          <StatusBadge
+                            status={incident.status}
+                          />
+
+                        </td>
+
+
+                        {/* Assignment Status */}
+
+                        <td>
+
+                          <StatusBadge
+                            status={incident.assignmentStatus}
+                          />
+
+                        </td>
+
+
+                        {/* Assigned Engineer */}
+
+                        <td>
+
+                          <span
+                            className={`incident-assigned-user ${
+                              incident.assignmentStatus === "pending"
+                                ? "assignment-pending"
+                                : incident.assignedTo === user?.id
+                                ? "assignment-self"
+                                : ""
+                            }`}
+                          >
+
+                            {getAssignment(incident)}
+
+                          </span>
+
+                        </td>
+
+
+                        {/* Created Date and Time */}
+
+                        <td>
+
+                          <div className="incident-created-date">
+
+                            {incident.createdAt ? (
+
+                              <>
+
+                                <span>
+
+                                  {new Date(
+                                    incident.createdAt
+                                  ).toLocaleDateString()}
+
+                                </span>
+
+                                <small>
+
+                                  {new Date(
+                                    incident.createdAt
+                                  ).toLocaleTimeString()}
+
+                                </small>
+
+                              </>
+
+                            ) : (
+
+                              "—"
+
+                            )}
+
+                          </div>
+
+                        </td>
+
+
+                        {/* View Ticket */}
+
+                        <td>
+
+                          <Link
+                            to={`/dashboard/incidents/${incident.id}`}
+                            className="incident-view"
+                            title="View Ticket"
+                            aria-label={`View ticket ${incident.id}`}
+                          >
+
+                            <Eye size={15} />
+
+                            View
+
+                          </Link>
+
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            )}
+
+
+            {/* Table Footer */}
+
+            <div className="incident-table-footer">
+
+              <span>
+
+                Showing {filteredIncidents.length} of{" "}
+                {incidents.length} tickets
+
+              </span>
+
+              <span>
+
+                {filter === "all"
+                  ? "All incidents"
+                  : filter === "active"
+                  ? "Active incidents"
+                  : "Resolved incidents"}
+
+              </span>
+
+            </div>
+
+          </>
+
+        )}
+
+      </section>
 
     </div>
+
   );
+
 }
 
 export default Incidents;

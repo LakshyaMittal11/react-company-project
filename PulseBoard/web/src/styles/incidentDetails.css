@@ -1,219 +1,559 @@
-.detail-panel {
-  padding: 26px;
+/* =========================================
+   INCIDENT DETAILS PAGE
+========================================= */
+
+.incident-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  width: 100%;
+  min-width: 0;
+  color: #25313c;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-.detail-panel h2 {
-  font-size: 20px;
-  color: #0f172a;
+.incident-details-page * {
+  box-sizing: border-box;
+}
+
+.incident-details-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.detail-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.detail-page-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #68737e;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+}
+
+.detail-page-header h1 {
+  margin: 0 0 9px;
+  color: #202b36;
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.detail-page-header p {
+  margin: 0;
+  color: #68737e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.detail-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+
+/* =========================================
+   COMMON SECTION
+========================================= */
+
+.detail-section {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #dce0e5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.detail-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px 22px;
+  background: #fafbfc;
+  border-bottom: 1px solid #dce0e5;
+}
+
+.detail-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-section-title svg {
+  color: #60788f;
+  flex-shrink: 0;
+}
+
+.detail-section-title h2 {
+  margin: 0;
+  color: #25313c;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.detail-reference {
+  color: #68737e;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   TICKET INFORMATION
+========================================= */
+
+.detail-ticket-body {
+  padding: 24px;
 }
 
 .detail-heading {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 15px;
   flex-wrap: wrap;
+  gap: 15px;
+}
+
+.detail-heading h2 {
+  margin: 0;
+  color: #25313c;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .detail-badges {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+
+/* =========================================
+   TICKET SOURCE
+========================================= */
+
+.ticket-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 17px 0 22px;
+  color: #68737e;
+  font-size: 12px;
+}
+
+.source-mobile,
+.source-web,
+.source-unknown {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.source-mobile {
+  background: #edf2f7;
+  color: #42617d;
+  border: 1px solid #cdd9e4;
+}
+
+.source-web {
+  background: #f1f8f3;
+  color: #27834d;
+  border: 1px solid #c8dfcf;
+}
+
+.source-unknown {
+  background: #f4f5f7;
+  color: #68737e;
+  border: 1px solid #dce0e5;
+}
+
+
+/* =========================================
+   PROBLEM DESCRIPTION
+========================================= */
+
+.detail-description-block {
+  padding: 17px 19px;
+  background: #f8f9fa;
+  border-left: 3px solid #a8b5c1;
+}
+
+.detail-description-block h3 {
+  margin: 0 0 10px;
+  color: #344150;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .detail-description {
-  color: #64748b;
-  font-size: 15px;
-  line-height: 1.8;
-  margin-top: 18px;
+  margin: 0;
+  color: #53616e;
+  font-size: 13px;
+  line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
+
+/* =========================================
+   TICKET METADATA
+========================================= */
+
 .detail-meta-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-  border-top: 1px solid #e2e8f0;
-  padding-top: 22px;
-  margin-top: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #dce0e5;
 }
 
 .detail-meta-grid > div {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 19px 24px;
+  border-right: 1px solid #e4e7eb;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+.detail-meta-grid > div:nth-child(3n) {
+  border-right: none;
 }
 
 .detail-meta-grid > div > span:first-child {
-  color: #64748b;
-  font-size: 13px;
+  color: #68737e;
+  font-size: 12px;
 }
 
 .detail-meta-grid strong {
-  color: #334155;
-  font-size: 14px;
+  color: #344150;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-/* Incident Lifecycle */
+
+/* =========================================
+   INCIDENT LIFECYCLE
+========================================= */
+
+.detail-progress-body {
+  padding: 27px 24px;
+}
 
 .lifecycle-container {
   display: flex;
-  margin-top: 30px;
-  padding: 10px 0;
+  width: 100%;
 }
 
 .lifecycle-step {
   flex: 1;
+  min-width: 0;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  color: #94a3b8;
+  gap: 9px;
+  color: #89939e;
+  text-align: center;
 }
 
 .lifecycle-step:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 21px;
-  left: calc(50% + 22px);
-  width: calc(100% - 44px);
-  height: 3px;
-  background: #e2e8f0;
+  top: 18px;
+  left: calc(50% + 19px);
+  width: calc(100% - 38px);
+  height: 2px;
+  background: #dce0e5;
 }
 
 .lifecycle-circle {
-  width: 44px;
-  height: 44px;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  background: #f4f5f7;
+  border: 1px solid #dce0e5;
   border-radius: 50%;
-  background: #f1f5f9;
-  border: 2px solid #e2e8f0;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .lifecycle-step span {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   text-transform: capitalize;
 }
 
+.lifecycle-step small {
+  color: #89939e;
+  font-size: 10px;
+}
+
+
+/* Completed Step */
+
 .lifecycle-step.completed {
-  color: #15803d;
+  color: #27834d;
 }
 
 .lifecycle-step.completed .lifecycle-circle {
-  background: #dcfce7;
-  border-color: #22c55e;
+  background: #f1f8f3;
+  color: #27834d;
+  border-color: #27834d;
 }
 
 .lifecycle-step.completed::after {
-  background: #22c55e;
+  background: #27834d;
 }
 
+.lifecycle-step.completed small {
+  color: #27834d;
+}
+
+
+/* Current Step */
+
 .lifecycle-step.current {
-  color: #2563eb;
+  color: #34495e;
 }
 
 .lifecycle-step.current .lifecycle-circle {
-  background: #dbeafe;
-  border-color: #2563eb;
+  background: #34495e;
+  color: #ffffff;
+  border-color: #34495e;
 }
 
-/* Update Form */
+.lifecycle-step.current small {
+  color: #34495e;
+}
+
+
+/* =========================================
+   UPDATE FORM AND TIMELINE LAYOUT
+========================================= */
+
+.detail-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 23px;
+}
+
+.detail-workspace.detail-single-column {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+
+/* =========================================
+   UPDATE INCIDENT FORM
+========================================= */
+
+.detail-update-body {
+  padding: 22px;
+}
+
+.detail-section-description {
+  margin: 0 0 20px;
+  color: #68737e;
+  font-size: 12px;
+  line-height: 1.8;
+}
 
 .detail-update-form {
-  margin-top: 24px;
-}
-
-.incident-success {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #15803d;
-  border-radius: 8px;
-  padding: 16px;
-  font-size: 14px;
-}
-
-.incident-success svg {
-  flex-shrink: 0;
-}
-
-/* Next Assignment */
-
-.next-assignment {
   margin-top: 22px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 20px;
-  border-radius: 8px;
 }
 
-.next-assignment h3 {
-  font-size: 16px;
-  color: #1d4ed8;
-  margin-bottom: 10px;
+.detail-update-form .incident-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
 }
 
-.next-assignment p {
-  color: #475569;
-  margin-bottom: 15px;
-  font-size: 14px;
+.detail-update-form label {
+  color: #344150;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-/* Timeline */
-
-.incident-timeline {
-  margin-top: 26px;
+.detail-update-form select,
+.detail-update-form textarea {
+  width: 100%;
+  padding: 12px;
+  background: #ffffff;
+  color: #25313c;
+  border: 1px solid #cdd4db;
+  border-radius: 4px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
-.timeline-item {
+.detail-update-form textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.detail-update-form textarea::placeholder {
+  color: #89939e;
+}
+
+.detail-update-form select:focus,
+.detail-update-form textarea:focus {
+  border-color: #60788f;
+  box-shadow: 0 0 0 2px rgba(96, 120, 143, 0.1);
+}
+
+.detail-update-form select:disabled,
+.detail-update-form textarea:disabled {
+  background: #f4f5f7;
+  cursor: not-allowed;
+}
+
+
+/* Message Character Counter */
+
+.detail-message-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.detail-message-footer small {
+  color: #89939e;
+  font-size: 11px;
+}
+
+
+/* Form Actions */
+
+.detail-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 19px;
+  margin-top: 23px;
+  border-top: 1px solid #e4e7eb;
+}
+
+
+/* =========================================
+   INFORMATION NOTICE
+========================================= */
+
+.detail-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  background: #f4f6f8;
+  border: 1px solid #dce0e5;
+  border-left: 3px solid #60788f;
+  border-radius: 3px;
+}
+
+.detail-notice svg {
+  flex-shrink: 0;
+  color: #60788f;
+  margin-top: 2px;
+}
+
+.detail-notice p {
+  margin: 0;
+  color: #53616e;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* =========================================
+   INCIDENT TIMELINE
+========================================= */
+
+.incident-details-page .incident-timeline {
+  padding: 24px 22px;
+  margin: 0;
+}
+
+.incident-details-page .timeline-item {
   display: flex;
   position: relative;
-  gap: 18px;
-  padding-bottom: 25px;
+  align-items: flex-start;
+  gap: 13px;
+  padding-bottom: 24px;
 }
 
-.timeline-item:not(:last-child)::before {
+.incident-details-page .timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.incident-details-page .timeline-item:not(:last-child)::before {
   content: "";
   position: absolute;
-  left: 17px;
-  top: 35px;
+  left: 15px;
+  top: 31px;
   bottom: 0;
-  width: 2px;
-  background: #e2e8f0;
+  width: 1px;
+  background: #dce0e5;
 }
 
-.timeline-dot {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
+.incident-details-page .timeline-dot {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  background: #f0f2f4;
+  color: #60788f;
+  border: 1px solid #dce0e5;
   border-radius: 50%;
 }
 
-.timeline-content {
+.incident-details-page .timeline-content {
   flex: 1;
   min-width: 0;
-  padding: 16px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid #dce0e5;
+  border-radius: 4px;
 }
 
-.timeline-header {
+.incident-details-page .timeline-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -221,42 +561,392 @@
   gap: 10px;
 }
 
-.timeline-header > span:last-child {
-  font-size: 12px;
-  color: #64748b;
+.incident-details-page .timeline-header time {
+  color: #89939e;
+  font-size: 10px;
+  line-height: 1.6;
 }
 
-.timeline-content p {
-  margin-top: 12px;
-  font-size: 14px;
-  color: #475569;
-  line-height: 1.7;
+.incident-details-page .timeline-content p {
+  margin: 13px 0 0;
+  color: #53616e;
+  font-size: 12px;
+  line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Responsive */
 
-@media (max-width: 750px) {
-  .detail-meta-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* Resolved Timeline Update */
 
-  .detail-panel {
-    padding: 20px;
-  }
+.incident-details-page .timeline-resolved .timeline-dot {
+  background: #f1f8f3;
+  color: #27834d;
+  border-color: #c8dfcf;
 }
 
-@media (max-width: 450px) {
+.incident-details-page .timeline-resolved .timeline-content {
+  border-left: 3px solid #27834d;
+}
+
+
+/* =========================================
+   TIMELINE EMPTY STATE
+========================================= */
+
+.detail-timeline-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.detail-timeline-empty svg {
+  color: #89939e;
+}
+
+.detail-timeline-empty h3 {
+  margin: 0;
+  color: #344150;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detail-timeline-empty p {
+  margin: 0;
+  color: #68737e;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.incident-details-page .incident-success {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  background: #f1f8f3;
+  color: #27834d;
+  border: 1px solid #c8dfcf;
+  border-left: 3px solid #27834d;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.incident-details-page .incident-success svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   RESOLVED AND READ ONLY PANELS
+========================================= */
+
+.detail-resolved-panel,
+.detail-readonly-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px 22px;
+  border-radius: 4px;
+}
+
+.detail-resolved-panel {
+  background: #f1f8f3;
+  border: 1px solid #c8dfcf;
+  border-left: 3px solid #27834d;
+}
+
+.detail-resolved-panel > svg {
+  color: #27834d;
+  flex-shrink: 0;
+}
+
+.detail-resolved-panel h3 {
+  margin: 0 0 8px;
+  color: #27834d;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.detail-resolved-panel p {
+  margin: 0;
+  color: #53616e;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* Read Only */
+
+.detail-readonly-panel {
+  background: #ffffff;
+  border: 1px solid #dce0e5;
+  border-left: 3px solid #60788f;
+}
+
+.detail-readonly-panel > svg {
+  color: #60788f;
+  flex-shrink: 0;
+}
+
+.detail-readonly-panel h3 {
+  margin: 0 0 8px;
+  color: #344150;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detail-readonly-panel p {
+  margin: 0;
+  color: #68737e;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* =========================================
+   AUTOMATIC STATUS RECOVERY
+========================================= */
+
+.detail-recovery-grid {
+  border-top: none;
+}
+
+.detail-recovery-grid > div {
+  min-height: 100px;
+}
+
+
+/* Next Pending Ticket */
+
+.incident-details-page .next-assignment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 20px;
+  padding: 18px;
+  background: #f4f6f8;
+  border: 1px solid #dce0e5;
+  border-left: 3px solid #60788f;
+  border-radius: 4px;
+}
+
+.incident-details-page .next-assignment h3 {
+  margin: 0 0 9px;
+  color: #344150;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.incident-details-page .next-assignment p {
+  margin: 0;
+  color: #68737e;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   KEYBOARD FOCUS
+========================================= */
+
+.incident-details-page button:focus-visible,
+.incident-details-page a:focus-visible {
+  outline: 2px solid #60788f;
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .detail-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .detail-meta-grid > div {
+    padding: 17px 20px;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .detail-page-header h1 {
+    font-size: 25px;
+  }
+
   .detail-meta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-meta-grid > div:nth-child(3n) {
+    border-right: 1px solid #e4e7eb;
+  }
+
+  .detail-meta-grid > div:nth-child(2n) {
+    border-right: none;
+  }
+
+  .detail-section-header {
+    padding: 16px 18px;
+  }
+
+  .detail-ticket-body {
+    padding: 20px;
+  }
+
+  .detail-heading h2 {
+    font-size: 19px;
+  }
+
+  .detail-update-body {
+    padding: 18px;
+  }
+
+  .incident-details-page .incident-timeline {
+    padding: 20px 18px;
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .incident-details-page {
+    gap: 18px;
+  }
+
+  .detail-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .detail-page-header h1 {
+    font-size: 23px;
+  }
+
+  .detail-page-label {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
+
+  .detail-header-actions {
+    width: 100%;
+  }
+
+  .detail-ticket-body {
+    padding: 16px;
+  }
+
+  .detail-heading {
+    flex-direction: column;
+  }
+
+  .detail-description-block {
+    padding: 13px;
+  }
+
+  .detail-progress-body {
+    padding: 22px 10px;
+  }
+
+  .lifecycle-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .lifecycle-step:not(:last-child)::after {
+    top: 15px;
+    left: calc(50% + 16px);
+    width: calc(100% - 32px);
   }
 
   .lifecycle-step span {
     font-size: 10px;
   }
 
-  .timeline-item {
+  .lifecycle-step small {
+    font-size: 9px;
+  }
+
+  .detail-update-body {
+    padding: 16px;
+  }
+
+  .detail-form-actions button {
+    width: 100%;
+  }
+
+  .incident-details-page .incident-timeline {
+    padding: 18px 14px;
+  }
+
+  .incident-details-page .timeline-item {
     gap: 10px;
   }
+
+  .incident-details-page .timeline-content {
+    padding: 12px;
+  }
+
+  .detail-resolved-panel,
+  .detail-readonly-panel {
+    padding: 16px;
+  }
+
+  .incident-details-page .next-assignment {
+    margin: 14px;
+    padding: 15px;
+  }
+
+}
+
+
+@media (max-width: 450px) {
+
+  .detail-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-meta-grid > div {
+    min-height: 70px;
+    padding: 15px 17px;
+  }
+
+  .detail-meta-grid > div:nth-child(n) {
+    border-right: none;
+  }
+
+  .lifecycle-step span {
+    font-size: 9px;
+  }
+
+  .lifecycle-step small {
+    font-size: 8px;
+  }
+
 }

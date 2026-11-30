@@ -1,82 +1,111 @@
 const jwt = require("jsonwebtoken");
+
 const { eq } = require("drizzle-orm");
 
 const db = require("../db");
+
 const { users } = require("../db/schema");
 
-const authMiddleware = async (req, res, next) => {
+
+async function authMiddleware(req, res, next) {
+
   const authHeader = req.headers.authorization;
 
-  // Check authorization header
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+
+  if (
+    !authHeader ||
+    !authHeader.startsWith("Bearer ")
+  ) {
+
     return res.status(401).json({
       error: {
         code: "UNAUTHORIZED",
-        message: "Authentication token is required",
+        message: "Authentication token is required.",
         details: [],
       },
     });
+
   }
 
-  // Extract token
+
   const token = authHeader.split(" ")[1];
 
   let decoded;
 
-  // Verify token
+
   try {
+
     decoded = jwt.verify(
       token,
       process.env.JWT_SECRET,
-      { algorithms: ["HS256"] }
+      {
+        algorithms: ["HS256"],
+      }
     );
-  } catch (error) {
+
+  } catch {
+
     return res.status(401).json({
       error: {
         code: "INVALID_TOKEN",
-        message: "Invalid or expired token",
+        message: "Invalid or expired token.",
         details: [],
       },
     });
+
   }
 
+
   try {
-    // Find authenticated user
+
     const [user] = await db
       .select({
         id: users.id,
         name: users.name,
         email: users.email,
+        role: users.role,
+        availability: users.availability,
+        createdAt: users.createdAt,
       })
       .from(users)
-      .where(eq(users.id, decoded.userId));
+      .where(eq(users.id, decoded.userId))
+      .limit(1);
+
 
     if (!user) {
+
       return res.status(401).json({
         error: {
           code: "UNAUTHORIZED",
-          message: "User not found",
+          message: "User account not found.",
           details: [],
         },
       });
+
     }
 
-    // Attach user to request
+
+    // Current account details from database
     req.user = user;
 
     next();
 
+
   } catch (error) {
-    console.error(error.message);
+
+    console.error("Authentication error:", error);
 
     return res.status(500).json({
       error: {
-        code: "INTERNAL_ERROR",
-        message: "Authentication failed",
+        code: "SERVER_ERROR",
+        message: "Authentication failed.",
         details: [],
       },
     });
+
   }
-};
+
+}
+
 
 module.exports = authMiddleware;

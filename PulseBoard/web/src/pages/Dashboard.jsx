@@ -36,6 +36,7 @@ function Dashboard() {
 
 
   // Fetch Dashboard Data for manual refresh
+
   const fetchDashboardData = useCallback(async () => {
 
     setLoading(true);
@@ -93,6 +94,7 @@ function Dashboard() {
 
 
   // Load data when dashboard opens
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -112,6 +114,7 @@ function Dashboard() {
       api.get("/incidents/resolved", config),
 
     ])
+
       .then(([
         servicesResponse,
         activeResponse,
@@ -138,6 +141,7 @@ function Dashboard() {
         );
 
       })
+
       .catch((err) => {
 
         if (controller.signal.aborted) return;
@@ -148,6 +152,7 @@ function Dashboard() {
         );
 
       })
+
       .finally(() => {
 
         if (!controller.signal.aborted) {
@@ -164,6 +169,7 @@ function Dashboard() {
 
 
   // Refresh Dashboard and User Availability
+
   const handleRefresh = async () => {
 
     await fetchDashboardData();
@@ -184,6 +190,7 @@ function Dashboard() {
 
 
   // Dashboard Statistics
+
   const stats = [
 
     {
@@ -221,7 +228,31 @@ function Dashboard() {
   ];
 
 
+  // Service Health Counts
+
+  const operationalCount = services.filter(
+    (service) => service.status === "operational"
+  ).length;
+
+  const degradedCount = services.filter(
+    (service) => service.status === "degraded"
+  ).length;
+
+  const outageCount = services.filter(
+    (service) => service.status === "outage"
+  ).length;
+
+
+  const operationalPercentage =
+    services.length > 0
+      ? Math.round(
+          (operationalCount / services.length) * 100
+        )
+      : 0;
+
+
   // Loading State
+
   if (loading) {
     return <Loader />;
   }
@@ -231,26 +262,31 @@ function Dashboard() {
     <div className="overview-page">
 
       {/* Page Header */}
+
       <div className="overview-header">
 
         <div>
 
-          <h1>
-            Welcome back, {user?.name}
-          </h1>
+          <span className="overview-page-label">
+            WORKSPACE OVERVIEW
+          </span>
+
+          <h1>Dashboard</h1>
 
           <p>
-            Monitor your services and manage incidents.
+            Welcome back, {user?.name}.
+            Monitor your services and incidents.
           </p>
 
         </div>
 
         <button
+          type="button"
           className="overview-refresh"
           onClick={handleRefresh}
         >
 
-          <RefreshCw size={18} />
+          <RefreshCw size={16} />
 
           Refresh
 
@@ -260,15 +296,19 @@ function Dashboard() {
 
 
       {/* Error State */}
+
       {error && (
 
-        <div className="overview-error">
+        <div className="overview-error" role="alert">
 
-          <AlertCircle size={20} />
+          <AlertCircle size={19} />
 
           <span>{error}</span>
 
-          <button onClick={handleRefresh}>
+          <button
+            type="button"
+            onClick={handleRefresh}
+          >
             Retry
           </button>
 
@@ -277,67 +317,218 @@ function Dashboard() {
       )}
 
 
-      {/* Statistics Cards */}
-      <div className="stats-grid">
+      {/* Statistics Panel */}
 
-        {stats.map((item) => {
+      <section className="overview-statistics">
 
-          const Icon = item.icon;
+        <div className="overview-section-heading">
 
-          return (
+          <h2>Workspace Summary</h2>
 
-            <Link
-              to={item.path}
-              className="stat-card"
-              key={item.title}
-            >
+          <span>Your current activity</span>
 
-              <div className="stat-card-top">
+        </div>
 
-                <div
-                  className={`stat-icon ${item.color}`}
-                >
+        <div className="overview-stats-grid">
 
-                  <Icon size={24} />
+          {stats.map((item) => {
+
+            const Icon = item.icon;
+
+            return (
+
+              <Link
+                to={item.path}
+                className="overview-stat-item"
+                key={item.title}
+              >
+
+                <div className="overview-stat-top">
+
+                  <Icon size={18} />
+
+                  <ArrowUpRight
+                    size={15}
+                    className="overview-stat-arrow"
+                  />
 
                 </div>
 
-                <ArrowUpRight
-                  size={18}
-                  className="stat-arrow"
-                />
+                <p>{item.title}</p>
+
+                <h2 className={`overview-number ${item.color}`}>
+
+                  {error ? "—" : item.value}
+
+                </h2>
+
+                <span className="overview-stat-link">
+
+                  View details
+
+                </span>
+
+              </Link>
+
+            );
+
+          })}
+
+        </div>
+
+      </section>
+
+
+      {/* Service Health */}
+
+      <section className="overview-health-panel">
+
+        <div className="overview-section-heading">
+
+          <h2>Service Health</h2>
+
+          <span>Current service status</span>
+
+        </div>
+
+        {error ? (
+
+          <div className="overview-empty">
+
+            <p>Service health could not be loaded.</p>
+
+          </div>
+
+        ) : services.length === 0 ? (
+
+          <div className="overview-empty">
+
+            <Server size={28} />
+
+            <p>No services available to monitor.</p>
+
+          </div>
+
+        ) : (
+
+          <div className="overview-health-content">
+
+            <div className="overview-health-heading">
+
+              <div>
+
+                <h3>
+                  {operationalPercentage}%
+                </h3>
+
+                <p>
+                  {operationalCount} of {services.length}
+                  {" "}services operational
+                </p>
 
               </div>
 
-              <p>{item.title}</p>
+              <span className="overview-health-label">
 
-              <h2>{error ? "—" : item.value}</h2>
+                Current Availability
 
-            </Link>
+              </span>
 
-          );
+            </div>
 
-        })}
 
-      </div>
+            {/* Service Status Bar */}
+
+            <div className="overview-health-track">
+
+              {services.map((service) => (
+
+                <div
+                  key={service.id}
+                  className={
+                    `overview-health-segment ${service.status}`
+                  }
+                  title={`${service.name}: ${service.status}`}
+                />
+
+              ))}
+
+            </div>
+
+
+            {/* Service Health Summary */}
+
+            <div className="overview-health-summary">
+
+              <div className="overview-health-item">
+
+                <span className="overview-health-dot operational" />
+
+                <span>Operational</span>
+
+                <strong>{operationalCount}</strong>
+
+              </div>
+
+              <div className="overview-health-item">
+
+                <span className="overview-health-dot degraded" />
+
+                <span>Degraded</span>
+
+                <strong>{degradedCount}</strong>
+
+              </div>
+
+              <div className="overview-health-item">
+
+                <span className="overview-health-dot outage" />
+
+                <span>Outage</span>
+
+                <strong>{outageCount}</strong>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        )}
+
+      </section>
 
 
       {/* Service Status */}
+
       <section className="overview-panel">
 
-        <div className="panel-header">
+        <div className="overview-section-heading">
 
-          <h2>Service Status</h2>
+          <div>
 
-          <Link to="/dashboard/services">
+            <h2>Service Status</h2>
+
+            <p>Your monitored services</p>
+
+          </div>
+
+          <Link
+            to="/dashboard/services"
+            className="overview-view-link"
+          >
+
             View all services
+
+            <ArrowUpRight size={14} />
+
           </Link>
 
         </div>
 
         {error ? (
 
-          <div className="empty-state">
+          <div className="overview-empty">
 
             <p>Service data could not be loaded.</p>
 
@@ -345,9 +536,9 @@ function Dashboard() {
 
         ) : services.length === 0 ? (
 
-          <div className="empty-state">
+          <div className="overview-empty">
 
-            <Server size={40} />
+            <Server size={30} />
 
             <h3>No services found</h3>
 
@@ -360,7 +551,7 @@ function Dashboard() {
               className="overview-primary-button"
             >
 
-              <PlusCircle size={18} />
+              <PlusCircle size={16} />
 
               Add Service
 
@@ -370,39 +561,61 @@ function Dashboard() {
 
         ) : (
 
-          <div className="overview-list">
+          <div className="overview-table-wrapper">
 
-            {services.slice(0, 5).map((service) => (
+            <table className="overview-table">
 
-              <div
-                className="overview-list-item"
-                key={service.id}
-              >
+              <thead>
 
-                <div className="overview-item-info">
+                <tr>
 
-                  <Server size={22} />
+                  <th>Service Name</th>
 
-                  <div>
+                  <th>Description</th>
 
-                    <h4>{service.name}</h4>
+                  <th>Status</th>
 
-                    <p>
-                      {service.description ||
-                        "No description"}
-                    </p>
+                </tr>
 
-                  </div>
+              </thead>
 
-                </div>
+              <tbody>
 
-                <StatusBadge
-                  status={service.status}
-                />
+                {services.slice(0, 5).map((service) => (
 
-              </div>
+                  <tr key={service.id}>
 
-            ))}
+                    <td>
+
+                      <div className="overview-table-name">
+
+                        <Server size={17} />
+
+                        <strong>{service.name}</strong>
+
+                      </div>
+
+                    </td>
+
+                    <td className="overview-description">
+
+                      {service.description || "No description"}
+
+                    </td>
+
+                    <td>
+
+                      <StatusBadge status={service.status} />
+
+                    </td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
 
           </div>
 
@@ -411,22 +624,36 @@ function Dashboard() {
       </section>
 
 
-      {/* Assigned Tickets */}
+      {/* My Assigned Tickets */}
+
       <section className="overview-panel">
 
-        <div className="panel-header">
+        <div className="overview-section-heading">
 
-          <h2>My Assigned Tickets</h2>
+          <div>
 
-          <Link to="/dashboard/assigned-tickets">
+            <h2>My Assigned Tickets</h2>
+
+            <p>Tickets assigned to your account</p>
+
+          </div>
+
+          <Link
+            to="/dashboard/assigned-tickets"
+            className="overview-view-link"
+          >
+
             View all tickets
+
+            <ArrowUpRight size={14} />
+
           </Link>
 
         </div>
 
         {error ? (
 
-          <div className="empty-state">
+          <div className="overview-empty">
 
             <p>Assigned tickets could not be loaded.</p>
 
@@ -434,9 +661,9 @@ function Dashboard() {
 
         ) : assignedTickets.length === 0 ? (
 
-          <div className="empty-state">
+          <div className="overview-empty">
 
-            <ClipboardList size={40} />
+            <ClipboardList size={30} />
 
             <h3>No assigned tickets</h3>
 
@@ -449,47 +676,87 @@ function Dashboard() {
 
         ) : (
 
-          <div className="overview-list">
+          <div className="overview-table-wrapper">
 
-            {assignedTickets.slice(0, 5).map((ticket) => (
+            <table className="overview-table">
 
-              <Link
-                to={`/dashboard/incidents/${ticket.id}`}
-                className="overview-list-item"
-                key={ticket.id}
-              >
+              <thead>
 
-                <div className="overview-item-info">
+                <tr>
 
-                  <ClipboardList size={22} />
+                  <th>Ticket ID</th>
 
-                  <div>
+                  <th>Title</th>
 
-                    <h4>{ticket.title}</h4>
+                  <th>Severity</th>
 
-                    <p>
-                      Ticket #{ticket.id}
-                    </p>
+                  <th>Status</th>
 
-                  </div>
+                  <th>Action</th>
 
-                </div>
+                </tr>
 
-                <div className="ticket-badges">
+              </thead>
 
-                  <StatusBadge
-                    status={ticket.severity}
-                  />
+              <tbody>
 
-                  <StatusBadge
-                    status={ticket.status}
-                  />
+                {assignedTickets.slice(0, 5).map((ticket) => (
 
-                </div>
+                  <tr key={ticket.id}>
 
-              </Link>
+                    <td className="overview-ticket-id">
 
-            ))}
+                      #{ticket.id}
+
+                    </td>
+
+                    <td>
+
+                      <Link
+                        to={`/dashboard/incidents/${ticket.id}`}
+                        className="overview-ticket-title"
+                      >
+
+                        {ticket.title}
+
+                      </Link>
+
+                    </td>
+
+                    <td>
+
+                      <StatusBadge status={ticket.severity} />
+
+                    </td>
+
+                    <td>
+
+                      <StatusBadge status={ticket.status} />
+
+                    </td>
+
+                    <td>
+
+                      <Link
+                        to={`/dashboard/incidents/${ticket.id}`}
+                        className="overview-table-action"
+                      >
+
+                        View
+
+                        <ArrowUpRight size={13} />
+
+                      </Link>
+
+                    </td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
 
           </div>
 
@@ -499,21 +766,35 @@ function Dashboard() {
 
 
       {/* Recent Active Incidents */}
+
       <section className="overview-panel">
 
-        <div className="panel-header">
+        <div className="overview-section-heading">
 
-          <h2>Recent Active Incidents</h2>
+          <div>
 
-          <Link to="/dashboard/incidents">
+            <h2>Recent Active Incidents</h2>
+
+            <p>Incidents requiring attention</p>
+
+          </div>
+
+          <Link
+            to="/dashboard/incidents"
+            className="overview-view-link"
+          >
+
             View all incidents
+
+            <ArrowUpRight size={14} />
+
           </Link>
 
         </div>
 
         {error ? (
 
-          <div className="empty-state">
+          <div className="overview-empty">
 
             <p>Incident data could not be loaded.</p>
 
@@ -521,9 +802,9 @@ function Dashboard() {
 
         ) : activeIncidents.length === 0 ? (
 
-          <div className="empty-state">
+          <div className="overview-empty">
 
-            <CheckCircle size={40} />
+            <CheckCircle size={30} />
 
             <h3>No active incidents</h3>
 
@@ -535,47 +816,87 @@ function Dashboard() {
 
         ) : (
 
-          <div className="overview-list">
+          <div className="overview-table-wrapper">
 
-            {activeIncidents.slice(0, 5).map((incident) => (
+            <table className="overview-table">
 
-              <Link
-                to={`/dashboard/incidents/${incident.id}`}
-                className="overview-list-item"
-                key={incident.id}
-              >
+              <thead>
 
-                <div className="overview-item-info">
+                <tr>
 
-                  <AlertCircle size={22} />
+                  <th>Incident ID</th>
 
-                  <div>
+                  <th>Title</th>
 
-                    <h4>{incident.title}</h4>
+                  <th>Severity</th>
 
-                    <p>
-                      Incident #{incident.id}
-                    </p>
+                  <th>Status</th>
 
-                  </div>
+                  <th>Action</th>
 
-                </div>
+                </tr>
 
-                <div className="ticket-badges">
+              </thead>
 
-                  <StatusBadge
-                    status={incident.severity}
-                  />
+              <tbody>
 
-                  <StatusBadge
-                    status={incident.status}
-                  />
+                {activeIncidents.slice(0, 5).map((incident) => (
 
-                </div>
+                  <tr key={incident.id}>
 
-              </Link>
+                    <td className="overview-ticket-id">
 
-            ))}
+                      #{incident.id}
+
+                    </td>
+
+                    <td>
+
+                      <Link
+                        to={`/dashboard/incidents/${incident.id}`}
+                        className="overview-ticket-title"
+                      >
+
+                        {incident.title}
+
+                      </Link>
+
+                    </td>
+
+                    <td>
+
+                      <StatusBadge status={incident.severity} />
+
+                    </td>
+
+                    <td>
+
+                      <StatusBadge status={incident.status} />
+
+                    </td>
+
+                    <td>
+
+                      <Link
+                        to={`/dashboard/incidents/${incident.id}`}
+                        className="overview-table-action"
+                      >
+
+                        View
+
+                        <ArrowUpRight size={13} />
+
+                      </Link>
+
+                    </td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
 
           </div>
 

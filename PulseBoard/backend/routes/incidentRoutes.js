@@ -1,36 +1,50 @@
 const express = require("express");
 
+const router = express.Router();
+
 const {
   createIncident,
   getIncidents,
   getActiveIncidents,
   getResolvedIncidents,
+  getAssignedTickets,
   getIncidentById,
   updateIncidentStatus,
-  getAssignedIncidents,
 } = require("../controllers/incidentController");
 
-const authMiddleware = require(
-  "../middleware/authMiddleware"
-);
-
-const validate = require("../middleware/validate");
-
-const validateId = require("../middleware/validateId");
 
 const {
   createIncidentSchema,
   updateIncidentSchema,
 } = require("../validations/incidentValidation");
 
-const router = express.Router();
+
+const authMiddleware = require(
+  "../middleware/authMiddleware"
+);
+
+const allowRoles = require(
+  "../middleware/roleMiddleware"
+);
+
+const validate = require(
+  "../middleware/validate"
+);
+
+const validateId = require(
+  "../middleware/validateId"
+);
 
 
-// Protect all incident routes
+// Authentication Required
 router.use(authMiddleware);
 
 
-// 1. Create Incident
+// Only Web Engineers
+router.use(allowRoles("admin"));
+
+
+// Create Incident
 router.post(
   "/",
   validate(createIncidentSchema),
@@ -38,23 +52,35 @@ router.post(
 );
 
 
-// 2. Get All Incidents
-router.get("/", getIncidents);
+// Get All Incidents
+router.get(
+  "/",
+  getIncidents
+);
 
 
-// 3. Get Active Incidents
-router.get("/active", getActiveIncidents);
+// Get Active Incidents
+router.get(
+  "/active",
+  getActiveIncidents
+);
 
 
-// 4. Get Resolved Incidents History
-router.get("/resolved", getResolvedIncidents);
+// Get Resolved Incidents
+router.get(
+  "/resolved",
+  getResolvedIncidents
+);
 
 
-// 5. Get My Assigned Incidents (NEW)
-router.get("/assigned", getAssignedIncidents);
+// Get Assigned Tickets
+router.get(
+  "/assigned",
+  getAssignedTickets
+);
 
 
-// 6. Get Single Incident With Timeline
+// Get Incident Details
 router.get(
   "/:id",
   validateId,
@@ -62,7 +88,7 @@ router.get(
 );
 
 
-// 7. Update Incident Status
+// Update Incident Status
 router.patch(
   "/:id/status",
   validateId,

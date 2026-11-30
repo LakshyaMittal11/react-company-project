@@ -29,25 +29,40 @@ const {
 
 // Check incident read access
 const incidentAccess = (userId) => {
+
   return or(
     eq(incidents.userId, userId),
     eq(incidents.createdBy, userId),
     eq(incidents.assignedTo, userId)
   );
+
 };
 
 
 // Check incident update permission
 const incidentUpdateAccess = (userId) => {
+
   return or(
-    eq(incidents.userId, userId),
+
+    // Web Ticket:
+    // Creator / Service Owner can update
+    and(
+      eq(incidents.createdBy, incidents.userId),
+      eq(incidents.userId, userId)
+    ),
+
+    // Web or Mobile Ticket:
+    // Assigned Engineer can update
     eq(incidents.assignedTo, userId)
+
   );
+
 };
 
 
 // 1. Create Incident with Global Automatic Assignment
 const createIncident = async (req, res) => {
+
   try {
 
     const {
@@ -58,6 +73,7 @@ const createIncident = async (req, res) => {
     } = req.body;
 
     const userId = req.user.id;
+
 
     const result = await db.transaction(async (tx) => {
 
@@ -78,23 +94,35 @@ const createIncident = async (req, res) => {
         )
         .for("update");
 
+
       if (!service) {
+
         return null;
+
       }
 
 
-      // Create new incident
+      // Create new Web Incident
       const [incident] = await tx
         .insert(incidents)
         .values({
+
           userId: userId,
+
           serviceId,
+
           title,
+
           description,
+
           severity,
+
           status: "investigating",
+
           createdBy: userId,
+
           assignmentStatus: "pending",
+
         })
         .returning();
 
@@ -103,14 +131,18 @@ const createIncident = async (req, res) => {
       await tx
         .insert(incidentUpdates)
         .values({
+
           incidentId: incident.id,
+
           status: "investigating",
+
           message: description,
+
         });
 
 
       // Automatically assign ticket
-      // to any available registered user
+      // Only available Engineers are eligible
       const assignment = await assignTicket(
         tx,
         incident.id
@@ -126,6 +158,7 @@ const createIncident = async (req, res) => {
 
 
       return {
+
         incident: assignment
           ? assignment.ticket
           : incident,
@@ -135,47 +168,64 @@ const createIncident = async (req, res) => {
           : null,
 
         service: updatedService,
+
       };
+
     });
 
 
     if (!result) {
+
       return res.status(404).json({
+
         error: {
           code: "SERVICE_NOT_FOUND",
           message: "Service not found",
           details: [],
         },
+
       });
+
     }
 
 
     return res.status(201).json({
+
       message: result.assignedUser
         ? "Ticket created and assigned successfully"
         : "Ticket created and added to pending queue",
 
       incident: result.incident,
+
       assignedUser: result.assignedUser,
+
       service: result.service,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to create incident",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 // 2. Get All Accessible Incidents
 const getIncidents = async (req, res) => {
+
   try {
 
     const userIncidents = await db
@@ -188,26 +238,36 @@ const getIncidents = async (req, res) => {
 
 
     return res.status(200).json({
+
       total: userIncidents.length,
+
       incidents: userIncidents,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to fetch incidents",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 // 3. Get Active Incidents
 const getActiveIncidents = async (req, res) => {
+
   try {
 
     const activeIncidents = await db
@@ -223,26 +283,36 @@ const getActiveIncidents = async (req, res) => {
 
 
     return res.status(200).json({
+
       total: activeIncidents.length,
+
       incidents: activeIncidents,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to fetch active incidents",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 // 4. Get Resolved Incidents (History)
 const getResolvedIncidents = async (req, res) => {
+
   try {
 
     const resolvedIncidents = await db
@@ -258,29 +328,40 @@ const getResolvedIncidents = async (req, res) => {
 
 
     return res.status(200).json({
+
       total: resolvedIncidents.length,
+
       incidents: resolvedIncidents,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to fetch resolved incidents",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 // 5. Get Single Incident With Timeline
 const getIncidentById = async (req, res) => {
+
   try {
 
     const id = req.resourceId;
+
 
     const [incident] = await db
       .select()
@@ -294,13 +375,17 @@ const getIncidentById = async (req, res) => {
 
 
     if (!incident) {
+
       return res.status(404).json({
+
         error: {
           code: "INCIDENT_NOT_FOUND",
           message: "Incident not found",
           details: [],
         },
+
       });
+
     }
 
 
@@ -318,34 +403,47 @@ const getIncidentById = async (req, res) => {
 
 
     return res.status(200).json({
+
       incident,
+
       timeline,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to fetch incident",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 // 6. Update Incident Status and Timeline
-// Automatic User Availability Recovery
+// Automatic Engineer Availability Recovery
 // Global Pending Ticket Assignment
 
 const updateIncidentStatus = async (req, res) => {
+
   try {
 
     const id = req.resourceId;
+
     const userId = req.user.id;
+
     const { status, message } = req.body;
+
 
     const result = await db.transaction(async (tx) => {
 
@@ -364,8 +462,13 @@ const updateIncidentStatus = async (req, res) => {
           )
         );
 
+
       if (!existingIncident) {
-        return { error: "INCIDENT_NOT_FOUND" };
+
+        return {
+          error: "INCIDENT_NOT_FOUND",
+        };
+
       }
 
 
@@ -388,8 +491,13 @@ const updateIncidentStatus = async (req, res) => {
         )
         .for("update");
 
+
       if (!service) {
-        return { error: "SERVICE_NOT_FOUND" };
+
+        return {
+          error: "SERVICE_NOT_FOUND",
+        };
+
       }
 
 
@@ -405,14 +513,23 @@ const updateIncidentStatus = async (req, res) => {
         )
         .for("update");
 
+
       if (!incident) {
-        return { error: "INCIDENT_NOT_FOUND" };
+
+        return {
+          error: "INCIDENT_NOT_FOUND",
+        };
+
       }
 
 
       // Prevent changes to resolved incidents
       if (incident.status === "resolved") {
-        return { error: "ALREADY_RESOLVED" };
+
+        return {
+          error: "ALREADY_RESOLVED",
+        };
+
       }
 
 
@@ -433,6 +550,7 @@ const updateIncidentStatus = async (req, res) => {
           "monitoring",
           "resolved",
         ],
+
       };
 
 
@@ -441,25 +559,34 @@ const updateIncidentStatus = async (req, res) => {
           incident.status
         ]?.includes(status)
       ) {
-        return { error: "INVALID_TRANSITION" };
+
+        return {
+          error: "INVALID_TRANSITION",
+        };
+
       }
 
 
       // Prepare incident update data
       const updateData = {
+
         status,
+
         updatedAt: new Date(),
 
         resolvedAt:
           status === "resolved"
             ? new Date()
             : null,
+
       };
 
 
       // Complete assignment when incident is resolved
       if (status === "resolved") {
+
         updateData.assignmentStatus = "completed";
+
       }
 
 
@@ -475,15 +602,20 @@ const updateIncidentStatus = async (req, res) => {
       const [timelineUpdate] = await tx
         .insert(incidentUpdates)
         .values({
+
           incidentId: id,
+
           status,
+
           message,
+
         })
         .returning();
 
 
-      // Automatic User Availability Recovery
+      // Automatic Engineer Availability Recovery
       let recoveredUser = null;
+
 
       // Global Pending Ticket Assignment
       let nextAssignment = null;
@@ -494,24 +626,31 @@ const updateIncidentStatus = async (req, res) => {
         incident.assignedTo
       ) {
 
-        // Lock assigned user
+        // Lock assigned Engineer
         const [assignedUser] = await tx
           .select({
+
             id: users.id,
+
           })
           .from(users)
           .where(
-            eq(users.id, incident.assignedTo)
+            and(
+              eq(users.id, incident.assignedTo),
+              eq(users.role, "admin")
+            )
           )
           .for("update");
 
 
         if (assignedUser) {
 
-          // Check if user has another active ticket
+          // Check if Engineer has another active ticket
           const [activeTicket] = await tx
             .select({
+
               id: incidents.id,
+
             })
             .from(incidents)
             .where(
@@ -530,13 +669,15 @@ const updateIncidentStatus = async (req, res) => {
             .limit(1);
 
 
-          // Make user available if no active ticket
+          // Make Engineer available if no active ticket
           if (!activeTicket) {
 
             const [availableUser] = await tx
               .update(users)
               .set({
+
                 availability: "available",
+
               })
               .where(
                 eq(
@@ -545,9 +686,13 @@ const updateIncidentStatus = async (req, res) => {
                 )
               )
               .returning({
+
                 id: users.id,
+
                 name: users.name,
+
                 availability: users.availability,
+
               });
 
 
@@ -564,16 +709,23 @@ const updateIncidentStatus = async (req, res) => {
 
 
             // If new ticket is assigned,
-            // user becomes busy again
+            // Engineer becomes busy again
             if (nextAssignment) {
 
               recoveredUser = {
+
                 ...availableUser,
+
                 availability: "busy",
+
               };
+
             }
+
           }
+
         }
+
       }
 
 
@@ -586,12 +738,19 @@ const updateIncidentStatus = async (req, res) => {
 
 
       return {
+
         incident: updatedIncident,
+
         timeline: timelineUpdate,
+
         service: updatedService,
+
         recoveredUser,
+
         nextAssignment,
+
       };
+
     });
 
 
@@ -600,47 +759,64 @@ const updateIncidentStatus = async (req, res) => {
       result.error === "INCIDENT_NOT_FOUND" ||
       result.error === "SERVICE_NOT_FOUND"
     ) {
+
       return res.status(404).json({
+
         error: {
           code: result.error,
           message: "Incident or service not found",
           details: [],
         },
+
       });
+
     }
 
 
     // Handle already resolved incident
     if (result.error === "ALREADY_RESOLVED") {
+
       return res.status(409).json({
+
         error: {
           code: "ALREADY_RESOLVED",
           message: "Incident is already resolved",
           details: [],
         },
+
       });
+
     }
 
 
     // Handle invalid status transition
     if (result.error === "INVALID_TRANSITION") {
+
       return res.status(400).json({
+
         error: {
+
           code: "INVALID_TRANSITION",
+
           message: "Invalid incident status transition",
+
           details: [
             {
               field: "status",
               message: "Follow the incident lifecycle",
             },
           ],
+
         },
+
       });
+
     }
 
 
     // Check permission to view next assigned ticket
     const nextTicket = result.nextAssignment?.ticket;
+
 
     const canViewNextTicket =
       nextTicket &&
@@ -660,32 +836,43 @@ const updateIncidentStatus = async (req, res) => {
           : "Incident updated successfully",
 
       incident: result.incident,
+
       timeline: result.timeline,
+
       service: result.service,
+
       recoveredUser: result.recoveredUser,
 
       nextAssignment:
         canViewNextTicket
           ? result.nextAssignment
           : null,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to update incident",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 // 7. Get My Assigned Incidents
 const getAssignedIncidents = async (req, res) => {
+
   try {
 
     const assignedIncidents = await db
@@ -702,30 +889,49 @@ const getAssignedIncidents = async (req, res) => {
 
 
     return res.status(200).json({
+
       total: assignedIncidents.length,
+
       incidents: assignedIncidents,
+
     });
 
+
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       error: {
         code: "INTERNAL_ERROR",
         message: "Failed to fetch assigned incidents",
         details: [],
       },
+
     });
+
   }
+
 };
 
 
 module.exports = {
+
   createIncident,
+
   getIncidents,
+
   getActiveIncidents,
+
   getResolvedIncidents,
+
   getIncidentById,
+
   updateIncidentStatus,
+
   getAssignedIncidents,
+
+  getAssignedTickets: getAssignedIncidents,
+
 };

@@ -1,142 +1,622 @@
+/* =========================================
+   ASSIGNED TICKETS PAGE
+========================================= */
+
+.assigned-page {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  width: 100%;
+  min-width: 0;
+  color: #25313c;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.assigned-page * {
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.assigned-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.assigned-page-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #68737e;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+}
+
+.assigned-header h1 {
+  margin: 0 0 9px;
+  color: #202b36;
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.assigned-header p {
+  margin: 0;
+  color: #68737e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.assigned-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   SUMMARY SECTION
+========================================= */
+
 .assigned-summary {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .assigned-summary-card {
   display: flex;
   align-items: center;
   gap: 18px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 24px;
+  padding: 22px;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #dce0e5;
+  border-radius: 4px;
 }
 
 .assigned-summary-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 55px;
-  height: 55px;
-  border-radius: 12px;
+  width: 47px;
+  height: 47px;
+  background: #f0f2f4;
+  color: #34495e;
+  border: 1px solid #e4e7eb;
+  border-radius: 4px;
   flex-shrink: 0;
 }
 
-.assigned-summary-icon.blue {
-  background: #eff6ff;
-  color: #2563eb;
+.assigned-summary-content {
+  min-width: 0;
 }
 
-.assigned-summary-icon.green {
-  background: #f0fdf4;
-  color: #16a34a;
+.assigned-summary-content p {
+  margin: 0 0 9px;
+  color: #68737e;
+  font-size: 12px;
 }
 
-.assigned-summary-card p {
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 9px;
+.assigned-summary-content h2 {
+  margin: 0;
+  color: #25313c;
+  font-size: 29px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.assigned-summary-card h2 {
-  color: #0f172a;
-  font-size: 30px;
+.assigned-summary-content small {
+  display: block;
+  margin-top: 9px;
+  color: #89939e;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-/* Assigned Ticket Cards */
-
-.assigned-ticket-grid {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 350px), 1fr)
-  );
-  gap: 22px;
-}
-
-.assigned-ticket-card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 24px;
+.assigned-availability {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-width: 650px;
+  align-items: center;
+  min-height: 34px;
 }
 
-.assigned-ticket-top {
+
+/* =========================================
+   MAIN TICKET PANEL
+========================================= */
+
+.assigned-panel {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #dce0e5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.assigned-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 15px;
+  padding: 20px 22px;
+  background: #fafbfc;
+  border-bottom: 1px solid #dce0e5;
 }
+
+.assigned-panel-header h2 {
+  margin: 0;
+  color: #25313c;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.assigned-panel-header p {
+  margin: 7px 0 0;
+  color: #68737e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.assigned-ticket-count {
+  color: #68737e;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   SEARCH TOOLBAR
+========================================= */
+
+.assigned-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 15px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #dce0e5;
+}
+
+.assigned-toolbar-label {
+  color: #344150;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.assigned-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 290px;
+  max-width: 100%;
+  padding: 9px 12px;
+  background: #ffffff;
+  color: #89939e;
+  border: 1px solid #dce0e5;
+  border-radius: 4px;
+}
+
+.assigned-search:focus-within {
+  border-color: #60788f;
+}
+
+.assigned-search > svg {
+  flex-shrink: 0;
+}
+
+.assigned-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #25313c;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.assigned-search input::placeholder {
+  color: #89939e;
+}
+
+.assigned-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.assigned-clear-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  background: transparent;
+  color: #68737e;
+  border: none;
+  cursor: pointer;
+}
+
+.assigned-clear-search:hover {
+  color: #25313c;
+}
+
+
+/* =========================================
+   ASSIGNED TICKETS TABLE
+========================================= */
+
+.assigned-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.assigned-table {
+  width: 100%;
+  min-width: 1250px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.assigned-table thead {
+  background: #f4f5f7;
+}
+
+.assigned-table th {
+  padding: 14px 15px;
+  color: #68737e;
+  border-bottom: 1px solid #dce0e5;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.assigned-table td {
+  padding: 17px 15px;
+  color: #344150;
+  border-bottom: 1px solid #e7eaee;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.assigned-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.assigned-table tbody tr:hover {
+  background: #fafbfc;
+}
+
+
+/* =========================================
+   TICKET ID
+========================================= */
 
 .assigned-ticket-id {
-  font-size: 14px;
-  font-weight: 600;
-  color: #2563eb;
+  color: #68737e;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.assigned-ticket-card h2 {
-  font-size: 20px;
-  color: #0f172a;
+
+/* =========================================
+   INCIDENT DETAILS
+========================================= */
+
+.assigned-ticket-information {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 180px;
+  max-width: 270px;
+}
+
+.assigned-ticket-title {
+  color: #25313c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.assigned-ticket-title:hover {
+  color: #34495e;
+  text-decoration: underline;
 }
 
 .assigned-description {
-  color: #64748b;
-  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: #68737e;
+  font-size: 11px;
   line-height: 1.7;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.assigned-ticket-status {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.assigned-meta {
+  color: #344150;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
-.assigned-ticket-meta {
+
+/* =========================================
+   CREATED AND ASSIGNED DATE
+========================================= */
+
+.assigned-date {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  border-top: 1px solid #e2e8f0;
-  padding-top: 18px;
-  color: #475569;
-  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
 }
 
-.assigned-ticket-meta p {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
+.assigned-date span {
+  color: #344150;
+  font-size: 12px;
 }
 
-.assigned-ticket-meta svg {
-  color: #64748b;
+.assigned-date small {
+  color: #68737e;
+  font-size: 11px;
 }
+
+
+/* =========================================
+   OPEN TICKET BUTTON
+========================================= */
 
 .assigned-open {
-  width: 100%;
-  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: #ffffff;
+  color: #34495e;
+  border: 1px solid #dce0e5;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-/* Responsive */
+.assigned-open:hover {
+  background: #edf0f3;
+  border-color: #bfc9d3;
+}
 
-@media (max-width: 650px) {
+
+/* =========================================
+   TABLE FOOTER
+========================================= */
+
+.assigned-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 20px;
+  background: #fafbfc;
+  border-top: 1px solid #dce0e5;
+  color: #68737e;
+  font-size: 11px;
+}
+
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.assigned-loading {
+  padding: 35px 20px;
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.assigned-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.assigned-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  background: #f1f8f3;
+  color: #27834d;
+  border: 1px solid #c8dfcf;
+  border-radius: 50%;
+}
+
+.assigned-empty > svg {
+  color: #89939e;
+}
+
+.assigned-empty h3 {
+  margin: 0;
+  color: #344150;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.assigned-empty p {
+  max-width: 370px;
+  margin: 0;
+  color: #68737e;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.assigned-empty button {
+  margin-top: 5px;
+}
+
+
+/* =========================================
+   AUTOMATIC ASSIGNMENT INFORMATION
+========================================= */
+
+.assigned-information {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px 20px;
+  background: #ffffff;
+  border: 1px solid #dce0e5;
+  border-left: 3px solid #60788f;
+  border-radius: 4px;
+}
+
+.assigned-information > svg {
+  color: #60788f;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.assigned-information h3 {
+  margin: 0 0 7px;
+  color: #344150;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.assigned-information p {
+  margin: 0;
+  color: #68737e;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* =========================================
+   KEYBOARD FOCUS
+========================================= */
+
+.assigned-page button:focus-visible,
+.assigned-page a:focus-visible {
+  outline: 2px solid #60788f;
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .assigned-table th,
+  .assigned-table td {
+    padding: 14px 12px;
+  }
+
+  .assigned-summary-card {
+    padding: 18px;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .assigned-header h1 {
+    font-size: 25px;
+  }
+
+  .assigned-panel-header {
+    padding: 16px;
+  }
+
+  .assigned-toolbar {
+    padding: 15px;
+  }
+
+  .assigned-search {
+    width: 100%;
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .assigned-page {
+    gap: 18px;
+  }
+
+  .assigned-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .assigned-header h1 {
+    font-size: 23px;
+  }
+
   .assigned-summary {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .assigned-ticket-grid {
-    grid-template-columns: 1fr;
+  .assigned-summary-card {
+    padding: 16px;
+    gap: 14px;
   }
 
-  .assigned-ticket-card {
-    padding: 20px;
+  .assigned-summary-icon {
+    width: 42px;
+    height: 42px;
   }
+
+  .assigned-summary-content h2 {
+    font-size: 25px;
+  }
+
+  .assigned-panel-header h2 {
+    font-size: 15px;
+  }
+
+  .assigned-panel-header p {
+    font-size: 11px;
+  }
+
+  .assigned-table-footer {
+    padding: 13px;
+  }
+
+  .assigned-empty {
+    padding: 35px 15px;
+  }
+
+  .assigned-information {
+    padding: 15px;
+  }
+
 }

@@ -1,6 +1,5 @@
 import {
   Menu,
-  CircleUserRound,
   RefreshCw,
 } from "lucide-react";
 
@@ -15,6 +14,9 @@ function Navbar({ onMenuClick }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
+
+  // Refresh engineer availability
+
   const handleRefresh = async () => {
 
     setRefreshing(true);
@@ -24,7 +26,7 @@ function Navbar({ onMenuClick }) {
 
       await refreshUser();
 
-    } catch  {
+    } catch {
 
       setError("Unable to refresh profile.");
 
@@ -35,30 +37,73 @@ function Navbar({ onMenuClick }) {
     }
   };
 
+
   return (
     <header className="dashboard-navbar">
+
+      {/* Left Section */}
 
       <div className="navbar-left">
 
         <button
+          type="button"
           className="menu-button"
           onClick={onMenuClick}
           aria-label="Open menu"
         >
 
-          <Menu size={24} />
+          <Menu size={22} />
 
         </button>
 
-        <h3>Overview</h3>
+        <div className="navbar-heading">
+
+          <small>PulseBoard / Workspace</small>
+
+          <h3>Engineer Console</h3>
+
+        </div>
 
       </div>
 
 
+      {/* Right Section */}
+
       <div className="navbar-right">
 
+        {/* Availability Section */}
+
+        <div className="navbar-availability">
+
+          <span className="availability-label">
+
+            Availability
+
+          </span>
+
+          <span
+            className={`availability-badge ${
+              user?.availability === "busy"
+                ? "busy"
+                : user?.availability === "available"
+                ? "available"
+                : "unknown"
+            }`}
+          >
+
+            <span className="status-dot"></span>
+
+            {user?.availability || "Unknown"}
+
+          </span>
+
+        </div>
+
+
         {/* Refresh Availability */}
+
         <button
+          type="button"
           className="refresh-button"
           onClick={handleRefresh}
           disabled={refreshing}
@@ -67,45 +112,51 @@ function Navbar({ onMenuClick }) {
         >
 
           <RefreshCw
-            size={18}
+            size={17}
             className={refreshing ? "loader-spinner" : ""}
           />
 
         </button>
 
+
+        {/* Error Message */}
+
         {error && (
-          <small className="navbar-error">{error}</small>
+
+          <small
+            className="navbar-error"
+            role="alert"
+          >
+
+            {error}
+
+          </small>
+
         )}
 
 
-        {/* User Availability */}
-        <span
-          className={`availability-badge ${
-            user?.availability === "busy"
-              ? "busy"
-              : user?.availability === "available"
-              ? "available"
-              : "unknown"
-          }`}
-        >
-
-          <span className="status-dot"></span>
-
-          {user?.availability || "Unknown"}
-
-        </span>
+        <div className="navbar-divider"></div>
 
 
-        {/* User Profile */}
+        {/* Engineer Profile */}
+
         <div className="navbar-profile">
 
-          <CircleUserRound size={34} />
+          <div className="navbar-avatar">
+
+            {user?.name?.charAt(0)?.toUpperCase() || "E"}
+
+          </div>
 
           <div className="profile-info">
 
-            <strong>{user?.name}</strong>
+            <strong>
+              {user?.name}
+            </strong>
 
-            <small>{user?.email}</small>
+            <small>
+              {user?.email}
+            </small>
 
           </div>
 

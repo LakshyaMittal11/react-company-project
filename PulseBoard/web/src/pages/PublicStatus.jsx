@@ -22,6 +22,7 @@ import {
   LogIn,
   UserPlus,
   LayoutDashboard,
+  UserCheck,
 } from "lucide-react";
 
 import api from "../api/axios";
@@ -32,7 +33,8 @@ import { useAuth } from "../context/AuthContext";
 import "../styles/publicStatus.css";
 
 
-// Overall status information
+// Overall Status Information
+
 const statusInformation = {
   operational: {
     title: "All Systems Operational",
@@ -60,7 +62,8 @@ const statusInformation = {
 };
 
 
-// Calculate resolution time
+// Calculate Resolution Time
+
 function getResolutionTime(createdAt, resolvedAt) {
 
   if (!createdAt || !resolvedAt) return "—";
@@ -76,7 +79,9 @@ function getResolutionTime(createdAt, resolvedAt) {
   const minutes = Math.floor(difference / 60000);
 
   const days = Math.floor(minutes / 1440);
+
   const hours = Math.floor((minutes % 1440) / 60);
+
   const remainingMinutes = minutes % 60;
 
   if (days > 0) {
@@ -93,7 +98,8 @@ function getResolutionTime(createdAt, resolvedAt) {
 }
 
 
-// Public incident card
+// Public Web Incident Card
+
 function PublicIncidentCard({
   incident,
   serviceName,
@@ -111,6 +117,10 @@ function PublicIncidentCard({
 
         <div className="public-badges">
 
+          <span className="incident-source-web">
+            Web
+          </span>
+
           <StatusBadge status={incident.severity} />
 
           <StatusBadge status={incident.status} />
@@ -121,6 +131,7 @@ function PublicIncidentCard({
 
 
       {/* Service Name */}
+
       <div className="public-incident-date">
 
         <Server size={15} />
@@ -131,6 +142,7 @@ function PublicIncidentCard({
 
 
       {/* Created Date */}
+
       <div className="public-incident-date">
 
         <Clock size={15} />
@@ -145,6 +157,7 @@ function PublicIncidentCard({
 
 
       {/* Resolved Date */}
+
       {incident.resolvedAt && (
 
         <>
@@ -161,6 +174,8 @@ function PublicIncidentCard({
 
           </div>
 
+
+          {/* Resolution Time */}
 
           <div className="public-incident-date">
 
@@ -180,7 +195,8 @@ function PublicIncidentCard({
       )}
 
 
-      {/* Incident Timeline */}
+      {/* Web Incident Timeline */}
+
       {timeline.length > 0 && (
 
         <div className="public-timeline">
@@ -229,7 +245,207 @@ function PublicIncidentCard({
 }
 
 
+// Mobile Resolved Incident Card
+
+function MobileResolvedIncidentCard({ incident }) {
+
+  return (
+    <div className="public-incident-card mobile-resolved-card">
+
+      <div className="public-incident-heading">
+
+        <h3>{incident.serviceName}</h3>
+
+        <div className="public-badges">
+
+          <span className="incident-source-mobile">
+            Mobile
+          </span>
+
+          <StatusBadge status="resolved" />
+
+        </div>
+
+      </div>
+
+
+      {/* Service Name */}
+
+      <div className="public-incident-date">
+
+        <Server size={15} />
+
+        Service: {incident.serviceName}
+
+      </div>
+
+
+      {/* Created Date */}
+
+      <div className="public-incident-date">
+
+        <Clock size={15} />
+
+        Created:{" "}
+
+        {incident.createdAt
+          ? new Date(
+              incident.createdAt
+            ).toLocaleString()
+          : "—"}
+
+      </div>
+
+
+      {/* Resolved Date */}
+
+      <div className="public-incident-date">
+
+        <CheckCircle size={15} />
+
+        Resolved:{" "}
+
+        {incident.resolvedAt
+          ? new Date(
+              incident.resolvedAt
+            ).toLocaleString()
+          : "—"}
+
+      </div>
+
+
+      {/* Resolved By Engineer */}
+
+      <div className="public-incident-date mobile-resolved-by">
+
+        <UserCheck size={17} />
+
+        Resolved By:{" "}
+
+        <strong>
+
+          {incident.resolvedBy || "Unknown Engineer"}
+
+        </strong>
+
+      </div>
+
+    </div>
+  );
+}
+
+
+// Service Wise Incident Summary
+
+function ServiceIncidentSummaryCard({
+  summary,
+  webIncidents,
+}) {
+
+  const totalMinor = summary.totalMinor;
+
+  const totalMajor = summary.totalMajor;
+
+  const totalCritical = summary.totalCritical;
+
+
+  return (
+    <div className="service-incident-summary">
+
+      <div className="service-summary-heading">
+
+        <div className="service-summary-name">
+
+          <Server size={23} />
+
+          <h3>{summary.serviceName}</h3>
+
+        </div>
+
+        <StatusBadge
+          status={summary.serviceStatus}
+        />
+
+      </div>
+
+
+      {/* Combined Incident Counts */}
+
+      <div className="service-summary-grid">
+
+        <div className="service-summary-count total-count">
+
+          <p>Total Active</p>
+
+          <h2>{summary.totalActive}</h2>
+
+        </div>
+
+
+        <div className="service-summary-count minor-count">
+
+          <p>Minor</p>
+
+          <h2>{totalMinor}</h2>
+
+        </div>
+
+
+        <div className="service-summary-count major-count">
+
+          <p>Major</p>
+
+          <h2>{totalMajor}</h2>
+
+        </div>
+
+
+        <div className="service-summary-count critical-count">
+
+          <p>Critical</p>
+
+          <h2>{totalCritical}</h2>
+
+        </div>
+
+      </div>
+
+
+      {/* Public Web Incident Details */}
+
+      {webIncidents.length > 0 && (
+
+        <div className="web-incident-summary">
+
+          <h4>Public Incident Details</h4>
+
+          {webIncidents.map((incident) => (
+
+            <div
+              className="web-incident-item"
+              key={incident.id}
+            >
+
+              <PublicIncidentCard
+                incident={incident}
+                serviceName={summary.serviceName}
+              />
+
+            </div>
+
+          ))}
+
+        </div>
+
+      )}
+
+    </div>
+  );
+}
+
+
 // Main Public Status Component
+
 function PublicStatus() {
 
   const { userId } = useParams();
@@ -244,6 +460,7 @@ function PublicStatus() {
 
 
 // Public Status Content
+
 function PublicStatusContent({ userId }) {
 
   const { isAuthenticated } = useAuth();
@@ -263,12 +480,14 @@ function PublicStatusContent({ userId }) {
   const [lastChecked, setLastChecked] = useState(null);
 
 
-  // Fetch public status for manual refresh
+  // Fetch Public Status
+
   const fetchPublicStatus = useCallback(async () => {
 
     try {
 
       setLoading(true);
+
       setError("");
 
       const endpoint = userId
@@ -299,7 +518,8 @@ function PublicStatusContent({ userId }) {
   }, [userId]);
 
 
-  // Load public status when page opens
+  // Load Public Status When Page Opens
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -311,6 +531,7 @@ function PublicStatusContent({ userId }) {
     api.get(endpoint, {
       signal: controller.signal,
     })
+
       .then((response) => {
 
         if (controller.signal.aborted) return;
@@ -320,6 +541,7 @@ function PublicStatusContent({ userId }) {
         setLastChecked(new Date());
 
       })
+
       .catch((err) => {
 
         if (controller.signal.aborted) return;
@@ -332,6 +554,7 @@ function PublicStatusContent({ userId }) {
         );
 
       })
+
       .finally(() => {
 
         if (!controller.signal.aborted) {
@@ -349,7 +572,8 @@ function PublicStatusContent({ userId }) {
   }, [userId]);
 
 
-  // Copy public page link
+  // Copy Public Page Link
+
   const handleCopyLink = async () => {
 
     try {
@@ -372,7 +596,8 @@ function PublicStatusContent({ userId }) {
   };
 
 
-  // Reset copied message after 2 seconds
+  // Reset Copied Message
+
   useEffect(() => {
 
     if (!copied) return;
@@ -388,14 +613,31 @@ function PublicStatusContent({ userId }) {
   }, [copied]);
 
 
-  // Extract public status data
+  // Extract Public Status Data
+
   const services = data?.services || [];
 
   const activeIncidents =
     data?.activeIncidents || [];
 
+
   const resolvedIncidents =
     data?.resolvedIncidents || [];
+
+
+  const resolvedMobileIncidents = isGlobal
+    ? data?.resolvedMobileIncidents || []
+    : [];
+
+
+  const totalPublicResolvedHistory =
+    resolvedIncidents.length +
+    resolvedMobileIncidents.length;
+
+
+  const serviceIncidentSummary =
+    data?.serviceIncidentSummary || [];
+
 
   const overallStatus =
     data?.overallStatus || "unknown";
@@ -405,10 +647,12 @@ function PublicStatusContent({ userId }) {
     statusInformation[overallStatus] ||
     statusInformation.unknown;
 
+
   const StatusIcon = currentStatus.icon;
 
 
-  // Calculate summary counts
+  // Calculate Service Counts
+
   const operationalCount = services.filter(
     (service) => service.status === "operational"
   ).length;
@@ -424,7 +668,25 @@ function PublicStatusContent({ userId }) {
   ).length;
 
 
-  // Public status statistics
+  // Global Web and Mobile Incident Counts
+
+  const incidentCounts = isGlobal
+    ? data?.incidentCounts
+    : null;
+
+
+  const totalActiveIncidents = isGlobal
+    ? data?.totalActiveIncidents ?? activeIncidents.length
+    : activeIncidents.length;
+
+
+  const totalResolvedIncidents = isGlobal
+    ? data?.totalResolvedIncidents ?? totalPublicResolvedHistory
+    : resolvedIncidents.length;
+
+
+  // Public Status Statistics
+
   const stats = [
 
     {
@@ -457,40 +719,68 @@ function PublicStatusContent({ userId }) {
 
     {
       label: "Active Incidents",
-      value: activeIncidents.length,
+
+      value: totalActiveIncidents,
+
       icon: Activity,
+
       color: "red",
+
+      breakdown: incidentCounts
+        ? {
+            web: incidentCounts.webActive,
+            mobile: incidentCounts.mobileActive,
+            unknown: incidentCounts.unknownActive,
+          }
+        : null,
     },
 
     {
       label: "Resolved Incidents",
-      value: resolvedIncidents.length,
+
+      value: totalResolvedIncidents,
+
       icon: History,
+
       color: "green",
+
+      breakdown: incidentCounts
+        ? {
+            web: incidentCounts.webResolved,
+            mobile: incidentCounts.mobileResolved,
+            unknown: incidentCounts.unknownResolved,
+          }
+        : null,
     },
 
   ];
 
 
-  // Find service name
+  // Find Service Name
+
   const getServiceName = (incident) => {
 
     return (
       incident.serviceName ||
+
       services.find(
         (service) =>
           service.id === incident.serviceId
       )?.name ||
+
       `Service #${incident.serviceId}`
     );
 
   };
 
 
+  // Public Dashboard UI
+
   return (
     <div className="public-status-page">
 
-      {/* Public Navbar */}
+      {/* Navbar */}
+
       <header className="public-navbar">
 
         <Link to="/" className="public-brand">
@@ -556,6 +846,7 @@ function PublicStatusContent({ userId }) {
       <main className="public-container">
 
         {/* Page Heading */}
+
         <div className="public-page-heading">
 
           <div>
@@ -578,6 +869,7 @@ function PublicStatusContent({ userId }) {
 
 
           {/* Page Actions */}
+
           <div className="public-actions">
 
             {!isGlobal && (
@@ -595,6 +887,7 @@ function PublicStatusContent({ userId }) {
 
 
             {/* Refresh Button */}
+
             <button
               className="public-button"
               onClick={fetchPublicStatus}
@@ -609,6 +902,7 @@ function PublicStatusContent({ userId }) {
 
 
             {/* Share Link Button */}
+
             <button
               className="public-button"
               onClick={handleCopyLink}
@@ -634,6 +928,7 @@ function PublicStatusContent({ userId }) {
 
 
         {/* API Error */}
+
         {error && (
 
           <div className="public-error">
@@ -646,6 +941,7 @@ function PublicStatusContent({ userId }) {
 
 
         {/* Copy Link Error */}
+
         {copyError && (
 
           <div className="public-error">
@@ -658,6 +954,7 @@ function PublicStatusContent({ userId }) {
 
 
         {/* Loading State */}
+
         {loading ? (
 
           <Loader />
@@ -666,65 +963,206 @@ function PublicStatusContent({ userId }) {
 
           <>
 
-            {/* Overall System Status */}
+            {/* New Overall System Status UI */}
+
             <div
               className={`public-overall ${overallStatus}`}
             >
 
-              <StatusIcon size={42} />
+              <div className="overall-heading">
 
-              <div>
+                <StatusIcon size={24} />
 
-                <h2>{currentStatus.title}</h2>
+                <div>
 
-                <p>{currentStatus.description}</p>
+                  <h2>{currentStatus.title}</h2>
+
+                  <p>{currentStatus.description}</p>
+
+                </div>
+
+              </div>
+
+
+              {/* Service Availability Bar */}
+
+              <div className="availability-track">
+
+                {services.map((service) => (
+
+                  <div
+                    key={service.id}
+                    className={`availability-segment ${service.status}`}
+                    title={`${service.name}: ${service.status}`}
+                  />
+
+                ))}
+
+              </div>
+
+
+              <div className="availability-info">
+
+                <span>
+
+                  {operationalCount} of {services.length} services operational
+
+                </span>
+
+                <strong>
+
+                  {services.length > 0
+                    ? Math.round(
+                        (operationalCount / services.length) * 100
+                      ) + "%"
+                    : "N/A"}
+
+                </strong>
 
               </div>
 
             </div>
 
 
-            {/* Summary Cards */}
+            {/* New Summary Panels */}
+
             <div className="public-stats-grid">
 
-              {stats.map((stat) => {
+              {/* Service Summary */}
 
-                const StatIcon = stat.icon;
+              <section className="summary-panel">
 
-                return (
+                <h3>Service Summary</h3>
+
+                {stats.slice(0, 4).map((stat) => (
 
                   <div
-                    className="public-stat-card"
+                    className="summary-row"
                     key={stat.label}
                   >
 
-                    <div
-                      className={`public-stat-icon ${stat.color}`}
+                    <span>{stat.label}</span>
+
+                    <strong
+                      className={`summary-value ${stat.color}`}
                     >
 
-                      <StatIcon size={23} />
+                      {stat.value}
 
-                    </div>
-
-
-                    <div>
-
-                      <p>{stat.label}</p>
-
-                      <h2>{stat.value}</h2>
-
-                    </div>
+                    </strong>
 
                   </div>
 
-                );
+                ))}
 
-              })}
+              </section>
+
+
+              {/* Incident Summary */}
+
+              <section className="summary-panel">
+
+                <h3>Incident Summary</h3>
+
+                {stats.slice(4).map((stat) => (
+
+                  <div
+                    className="incident-summary-row"
+                    key={stat.label}
+                  >
+
+                    <div className="summary-row">
+
+                      <span>{stat.label}</span>
+
+                      <strong
+                        className={`summary-value ${stat.color}`}
+                      >
+
+                        {stat.value}
+
+                      </strong>
+
+                    </div>
+
+
+                    {/* Web and Mobile Breakdown */}
+
+                    {stat.breakdown && (
+
+                      <div className="public-stat-breakdown">
+
+                        <span>
+
+                          Web:{" "}
+
+                          <strong>
+
+                            {stat.breakdown.web}
+
+                          </strong>
+
+                        </span>
+
+
+                        <span>
+
+                          Mobile:{" "}
+
+                          <strong>
+
+                            {stat.breakdown.mobile}
+
+                          </strong>
+
+                        </span>
+
+
+                        {stat.breakdown.unknown > 0 && (
+
+                          <span>
+
+                            Unknown:{" "}
+
+                            <strong>
+
+                              {stat.breakdown.unknown}
+
+                            </strong>
+
+                          </span>
+
+                        )}
+
+                      </div>
+
+                    )}
+
+                  </div>
+
+                ))}
+
+              </section>
 
             </div>
 
 
+            {/* Global Incident Counting Information */}
+
+            {isGlobal && incidentCounts && (
+
+              <p className="public-count-note">
+
+                Incident totals include both Web and
+                Mobile reported incidents.
+
+              </p>
+
+            )}
+
+
             {/* Last Checked */}
+
             <div className="public-last-checked">
 
               <Clock size={15} />
@@ -737,6 +1175,7 @@ function PublicStatusContent({ userId }) {
 
 
             {/* All Services */}
+
             <section className="public-panel">
 
               <div className="public-panel-header">
@@ -787,6 +1226,7 @@ function PublicStatusContent({ userId }) {
 
 
                         {/* Service Owner */}
+
                         {isGlobal &&
                           service.ownerName && (
 
@@ -800,6 +1240,7 @@ function PublicStatusContent({ userId }) {
 
 
                         {/* Last Updated */}
+
                         <p>
 
                           Last updated:{" "}
@@ -828,94 +1269,200 @@ function PublicStatusContent({ userId }) {
             </section>
 
 
-            {/* Active Incidents */}
+            {/* Public Active Incidents */}
+
             <section className="public-panel">
 
               <div className="public-panel-header">
 
-                <h2>Active Incidents</h2>
+                <h2>
+
+                  {isGlobal
+                    ? "Public Active Incidents"
+                    : "Active Incidents"}
+
+                </h2>
 
                 <span>
 
-                  {activeIncidents.length} Incidents
+                  {isGlobal
+                    ? totalActiveIncidents
+                    : activeIncidents.length} Incidents
 
                 </span>
 
               </div>
 
 
-              {activeIncidents.length === 0 ? (
+              {/* Global Public Dashboard */}
 
-                <div className="public-empty">
+              {isGlobal ? (
 
-                  <CheckCircle size={38} />
+                !Array.isArray(data.serviceIncidentSummary) ? (
 
-                  <h3>No active incidents</h3>
+                  <div className="public-error">
 
-                  <p>
-                    No ongoing incidents have been reported.
-                  </p>
+                    Service-wise incident summary is unavailable.
+                    Please check the updated backend API.
 
-                </div>
+                  </div>
+
+                ) : serviceIncidentSummary.length === 0 ? (
+
+                  <div className="public-empty">
+
+                    <CheckCircle size={38} />
+
+                    <h3>No active incidents</h3>
+
+                    <p>No ongoing incidents.</p>
+
+                  </div>
+
+                ) : (
+
+                  <div className="service-incident-list">
+
+                    {serviceIncidentSummary.map((summary) => (
+
+                      <ServiceIncidentSummaryCard
+
+                        key={summary.serviceId}
+
+                        summary={summary}
+
+                        webIncidents={activeIncidents.filter(
+                          (incident) =>
+                            incident.serviceId ===
+                            summary.serviceId
+                        )}
+
+                      />
+
+                    ))}
+
+                  </div>
+
+                )
 
               ) : (
 
-                activeIncidents.map((incident) => (
+                /* Individual Engineer Public Status */
 
-                  <PublicIncidentCard
-                    key={incident.id}
-                    incident={incident}
-                    serviceName={
-                      getServiceName(incident)
-                    }
-                  />
+                activeIncidents.length === 0 ? (
 
-                ))
+                  <div className="public-empty">
+
+                    <CheckCircle size={38} />
+
+                    <h3>No public active incidents</h3>
+
+                    <p>
+
+                      No publicly visible ongoing incidents.
+
+                    </p>
+
+                  </div>
+
+                ) : (
+
+                  activeIncidents.map((incident) => (
+
+                    <PublicIncidentCard
+
+                      key={incident.id}
+
+                      incident={incident}
+
+                      serviceName={getServiceName(incident)}
+
+                    />
+
+                  ))
+
+                )
 
               )}
 
             </section>
 
 
-            {/* Past Incidents */}
+            {/* Public Incident History */}
+
             <section className="public-panel">
 
               <div className="public-panel-header">
 
-                <h2>Past Incidents</h2>
+                <h2>
+
+                  {isGlobal
+                    ? "Public Incident History"
+                    : "Past Incidents"}
+
+                </h2>
 
                 <span>
 
-                  {resolvedIncidents.length} Resolved
+                  {totalPublicResolvedHistory} Resolved
 
                 </span>
 
               </div>
 
 
-              {resolvedIncidents.length === 0 ? (
+              {totalPublicResolvedHistory === 0 ? (
 
                 <div className="public-empty">
 
                   <History size={38} />
 
-                  <p>No past incidents available.</p>
+                  <p>
+
+                    {isGlobal
+                      ? "No public past incidents available."
+                      : "No past incidents available."}
+
+                  </p>
 
                 </div>
 
               ) : (
 
-                resolvedIncidents.map((incident) => (
+                <>
 
-                  <PublicIncidentCard
-                    key={incident.id}
-                    incident={incident}
-                    serviceName={
-                      getServiceName(incident)
-                    }
-                  />
+                  {/* Web Resolved Incidents */}
 
-                ))
+                  {resolvedIncidents.map((incident) => (
+
+                    <PublicIncidentCard
+
+                      key={`web-${incident.id}`}
+
+                      incident={incident}
+
+                      serviceName={getServiceName(incident)}
+
+                    />
+
+                  ))}
+
+
+                  {/* Mobile Resolved Incidents */}
+
+                  {resolvedMobileIncidents.map((incident) => (
+
+                    <MobileResolvedIncidentCard
+
+                      key={`mobile-${incident.id}`}
+
+                      incident={incident}
+
+                    />
+
+                  ))}
+
+                </>
 
               )}
 
@@ -929,6 +1476,7 @@ function PublicStatusContent({ userId }) {
 
 
       {/* Footer */}
+
       <footer className="public-footer">
 
         <Activity size={18} />

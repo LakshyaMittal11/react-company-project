@@ -1,38 +1,59 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+
 const { eq } = require("drizzle-orm");
 
 const db = require("../db");
+
 const { users } = require("../db/schema");
 
-// Automatic Ticket Assignment
 const {
   lockAssignmentQueue,
   assignNextPendingTicket,
 } = require("../services/assignmentService");
 
 
-// 1. Signup Controller
-const signup = async (req, res) => {
+// Common Error Response
+function sendError(res, status, code, message) {
+
+  return res.status(status).json({
+    error: {
+      code,
+      message,
+      details: [],
+    },
+  });
+
+}
+
+
+// Common Registration Function
+async function registerAccount(req, res, role) {
+
   try {
 
     const { name, email, password } = req.body;
 
 
-    // Check existing user
+    // Check existing account
     const [existingUser] = await db
-      .select()
+      .select({
+        id: users.id,
+      })
       .from(users)
-      .where(eq(users.email, email));
+      .where(eq(users.email, email))
+      .limit(1);
+
 
     if (existingUser) {
-      return res.status(409).json({
-        error: {
-          code: "USER_EXISTS",
-          message: "Email already registered",
-          details: [],
-        },
-      });
+
+      return sendError(
+        res,
+        409,
+        "USER_EXISTS",
+        "Email is already registered."
+      );
+
     }
 
 
@@ -43,42 +64,53 @@ const signup = async (req, res) => {
     );
 
 
-    // Start database transaction
     const result = await db.transaction(async (tx) => {
 
-      // Prevent simultaneous assignment conflicts
-      await lockAssignmentQueue(tx);
+      // Only Engineer signup needs assignment lock
+      if (role === "admin") {
+
+        await lockAssignmentQueue(tx);
+
+      }
 
 
-      // Insert new user
+      // Create account
       const [newUser] = await tx
         .insert(users)
         .values({
           name,
           email,
           password: hashedPassword,
+          role,
           availability: "available",
         })
         .returning({
           id: users.id,
           name: users.name,
           email: users.email,
+          role: users.role,
           availability: users.availability,
           createdAt: users.createdAt,
         });
 
 
-      // Check global pending ticket queue
-      const assignment =
-        await assignNextPendingTicket(
+      let assignment = null;
+
+
+      // Assign pending ticket only to Engineer
+      if (role === "admin") {
+
+        assignment = await assignNextPendingTicket(
           tx,
           newUser.id
         );
 
+        if (assignment) {
 
-      // Update response availability
-      if (assignment) {
-        newUser.availability = "busy";
+          newUser.availability = "busy";
+
+        }
+
       }
 
 
@@ -90,12 +122,11 @@ const signup = async (req, res) => {
     });
 
 
-    // Signup success response
     return res.status(201).json({
 
       message: result.assignment
-        ? "User registered and pending ticket assigned successfully"
-        : "User registered successfully",
+        ? "Account registered and pending ticket assigned successfully."
+        : "Account registered successfully.",
 
       user: result.user,
 
@@ -105,81 +136,123 @@ const signup = async (req, res) => {
 
     });
 
-  } catch (error) {
 
-    console.error(error.message);
+  } catch (error) {
 
     if (
       error.code === "23505" ||
       error.cause?.code === "23505"
     ) {
-      return res.status(409).json({
-        error: {
-          code: "USER_EXISTS",
-          message: "Email already registered",
-          details: [],
-        },
-      });
+
+      return sendError(
+        res,
+        409,
+        "USER_EXISTS",
+        "Email is already registered."
+      );
+
     }
 
-    return res.status(500).json({
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "Registration failed",
-        details: [],
-      },
-    });
+
+    console.error("Registration error:", error);
+
+
+    return sendError(
+      res,
+      500,
+      "SERVER_ERROR",
+      "Registration failed."
+    );
 
   }
-};
+
+}
 
 
-// 2. Login Controller
-const login = async (req, res) => {
+// 1. Existing Web Engineer Signup
+async function signup(req, res) {
+
+  return registerAccount(req, res, "admin");
+
+}
+
+
+// 2. Mobile User Signup
+async function mobileSignup(req, res) {
+
+  return registerAccount(req, res, "user");
+
+}
+
+
+// Common Login Function
+async function loginAccount(req, res, requiredRole) {
+
   try {
 
     const { email, password } = req.body;
 
 
-    // Find user
+    // Find account
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email));
+      .where(eq(users.email, email))
+      .limit(1);
 
 
     if (!user) {
-      return res.status(401).json({
-        error: {
-          code: "INVALID_CREDENTIALS",
-          message: "Invalid email or password",
-          details: [],
-        },
-      });
+
+      return sendError(
+        res,
+        401,
+        "INVALID_CREDENTIALS",
+        "Invalid email or password."
+      );
+
     }
 
 
-    // Compare password
-    const isMatch = await bcrypt.compare(
+    // Verify password
+    const isPasswordValid = await bcrypt.compare(
       password,
       user.password
     );
 
 
-    if (!isMatch) {
-      return res.status(401).json({
-        error: {
-          code: "INVALID_CREDENTIALS",
-          message: "Invalid email or password",
-          details: [],
-        },
-      });
+    if (!isPasswordValid) {
+
+      return sendError(
+        res,
+        401,
+        "INVALID_CREDENTIALS",
+        "Invalid email or password."
+      );
+
+    }
+
+
+    // Verify account role
+    if (user.role !== requiredRole) {
+
+      return sendError(
+        res,
+        403,
+        "ACCESS_DENIED",
+        requiredRole === "admin"
+          ? "Mobile user accounts cannot access the Web Management Panel."
+          : "Engineer accounts cannot login to the Mobile App."
+      );
+
     }
 
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId: user.id },
+      {
+        userId: user.id,
+        role: user.role,
+      },
       process.env.JWT_SECRET,
       {
         expiresIn: "1d",
@@ -189,7 +262,8 @@ const login = async (req, res) => {
 
 
     return res.status(200).json({
-      message: "Login successful",
+
+      message: "Login successful.",
 
       token,
 
@@ -197,28 +271,49 @@ const login = async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        role: user.role,
         availability: user.availability,
       },
+
     });
+
 
   } catch (error) {
 
-    console.error(error.message);
+    console.error("Login error:", error);
 
-    return res.status(500).json({
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "Login failed",
-        details: [],
-      },
-    });
+
+    return sendError(
+      res,
+      500,
+      "SERVER_ERROR",
+      "Login failed."
+    );
 
   }
-};
+
+}
 
 
-// 3. Get Logged-in User
-const getMe = async (req, res) => {
+// 3. Existing Web Engineer Login
+async function login(req, res) {
+
+  return loginAccount(req, res, "admin");
+
+}
+
+
+// 4. Mobile User Login
+async function mobileLogin(req, res) {
+
+  return loginAccount(req, res, "user");
+
+}
+
+
+// 5. Get Current User Profile
+async function getMe(req, res) {
+
   try {
 
     const [user] = await db
@@ -226,48 +321,57 @@ const getMe = async (req, res) => {
         id: users.id,
         name: users.name,
         email: users.email,
+        role: users.role,
         availability: users.availability,
         createdAt: users.createdAt,
       })
       .from(users)
-      .where(eq(users.id, req.user.id));
+      .where(eq(users.id, req.user.id))
+      .limit(1);
 
 
     if (!user) {
-      return res.status(404).json({
-        error: {
-          code: "USER_NOT_FOUND",
-          message: "User not found",
-          details: [],
-        },
-      });
+
+      return sendError(
+        res,
+        404,
+        "USER_NOT_FOUND",
+        "User not found."
+      );
+
     }
 
 
     return res.status(200).json({
-      message: "User profile fetched successfully",
+
+      message: "User profile fetched successfully.",
+
       user,
+
     });
+
 
   } catch (error) {
 
-    console.error(error.message);
+    console.error("Profile error:", error);
 
-    return res.status(500).json({
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "Failed to fetch user profile",
-        details: [],
-      },
-    });
+
+    return sendError(
+      res,
+      500,
+      "SERVER_ERROR",
+      "Failed to fetch user profile."
+    );
 
   }
-};
+
+}
 
 
-// Export all controllers
 module.exports = {
   signup,
   login,
+  mobileSignup,
+  mobileLogin,
   getMe,
 };

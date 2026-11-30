@@ -20,6 +20,7 @@ import "../styles/history.css";
 
 
 // Calculate resolution time
+
 function getResolutionTime(createdAt, resolvedAt) {
 
   if (!createdAt || !resolvedAt) return "—";
@@ -59,6 +60,7 @@ function History() {
   const { user } = useAuth();
 
   const [tickets, setTickets] = useState([]);
+
   const [search, setSearch] = useState("");
   const [severity, setSeverity] = useState("all");
 
@@ -67,6 +69,7 @@ function History() {
 
 
   // Fetch resolved tickets for manual refresh
+
   const fetchHistory = useCallback(async () => {
 
     try {
@@ -82,6 +85,7 @@ function History() {
         response.data.incidents || [];
 
       // Latest resolved ticket first
+
       resolvedTickets.sort(
         (a, b) =>
           new Date(b.resolvedAt || 0) -
@@ -107,6 +111,7 @@ function History() {
 
 
   // Load ticket history when page opens
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -114,6 +119,7 @@ function History() {
     api.get("/incidents/resolved", {
       signal: controller.signal,
     })
+
       .then((response) => {
 
         if (controller.signal.aborted) return;
@@ -122,6 +128,7 @@ function History() {
           response.data.incidents || [];
 
         // Latest resolved ticket first
+
         resolvedTickets.sort(
           (a, b) =>
             new Date(b.resolvedAt || 0) -
@@ -131,6 +138,7 @@ function History() {
         setTickets(resolvedTickets);
 
       })
+
       .catch((err) => {
 
         if (controller.signal.aborted) return;
@@ -141,6 +149,7 @@ function History() {
         );
 
       })
+
       .finally(() => {
 
         if (!controller.signal.aborted) {
@@ -156,13 +165,15 @@ function History() {
   }, []);
 
 
-  // Tickets assigned to the logged-in user
+  // Tickets assigned to logged-in user
+
   const myResolvedTickets = tickets.filter(
     (ticket) => ticket.assignedTo === user?.id
   );
 
 
   // Search and severity filter
+
   const filteredTickets = tickets.filter((ticket) => {
 
     const query = search.trim().toLowerCase();
@@ -182,12 +193,18 @@ function History() {
 
 
   return (
-    <div className="incidents-page">
+
+    <div className="history-page">
 
       {/* Page Header */}
-      <div className="incidents-header">
+
+      <header className="history-page-header">
 
         <div>
+
+          <span className="history-page-label">
+            INCIDENT MANAGEMENT / ARCHIVE
+          </span>
 
           <h1>Ticket History</h1>
 
@@ -198,287 +215,464 @@ function History() {
         </div>
 
         <button
-          className="incident-secondary"
+          type="button"
+          className="history-refresh"
           onClick={fetchHistory}
           disabled={loading}
         >
 
-          <RefreshCw size={17} />
+          <RefreshCw size={16} />
 
-          Refresh
+          {loading ? "Loading..." : "Refresh"}
 
         </button>
 
-      </div>
+      </header>
 
 
-      {/* Summary Cards */}
-      <div className="history-summary">
+      {/* Summary Section */}
 
-        <div className="history-summary-card">
+      <section className="history-summary-section">
 
-          <div className="history-icon green">
+        <div className="history-summary-heading">
 
-            <CheckCircle size={26} />
+          <h2>Resolution Summary</h2>
+
+          <span>Completed incidents</span>
+
+        </div>
+
+
+        <div className="history-summary">
+
+          {/* Total Resolved Tickets */}
+
+          <div className="history-summary-card">
+
+            <div className="history-icon green">
+
+              <CheckCircle size={23} />
+
+            </div>
+
+            <div className="history-summary-content">
+
+              <p>Total Resolved Tickets</p>
+
+              <h2>
+                {loading || error ? "—" : tickets.length}
+              </h2>
+
+              <small>
+                All accessible resolved incidents
+              </small>
+
+            </div>
 
           </div>
 
-          <div>
 
-            <p>Total Resolved Tickets</p>
+          {/* My Completed Assignments */}
 
-            <h2>
-              {loading || error ? "—" : tickets.length}
-            </h2>
+          <div className="history-summary-card">
+
+            <div className="history-icon blue">
+
+              <HistoryIcon size={23} />
+
+            </div>
+
+            <div className="history-summary-content">
+
+              <p>My Completed Assignments</p>
+
+              <h2>
+
+                {loading || error
+                  ? "—"
+                  : myResolvedTickets.length}
+
+              </h2>
+
+              <small>
+                Resolved tickets assigned to you
+              </small>
+
+            </div>
 
           </div>
 
         </div>
 
-
-        <div className="history-summary-card">
-
-          <div className="history-icon blue">
-
-            <HistoryIcon size={26} />
-
-          </div>
-
-          <div>
-
-            <p>My Completed Assignments</p>
-
-            <h2>
-              {loading || error
-                ? "—"
-                : myResolvedTickets.length}
-            </h2>
-
-          </div>
-
-        </div>
-
-      </div>
+      </section>
 
 
       {/* Error Message */}
+
       {error && (
 
-        <div className="incident-error">
+        <div className="history-error" role="alert">
 
-          {error}
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={fetchHistory}
+          >
+
+            Retry
+
+          </button>
 
         </div>
 
       )}
 
 
-      {/* Search and Filter */}
-      <div className="incident-toolbar">
+      {/* History Panel */}
 
-        <div className="incident-search">
+      <section className="history-panel">
 
-          <Search size={18} />
+        {/* Panel Header */}
 
-          <input
-            type="search"
-            placeholder="Search resolved tickets..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="history-panel-header">
 
-        </div>
+          <div className="history-panel-title">
 
-        <select
-          className="history-filter"
-          value={severity}
-          onChange={(e) => setSeverity(e.target.value)}
-          aria-label="Filter by severity"
-        >
+            <HistoryIcon size={18} />
 
-          <option value="all">All Severities</option>
-          <option value="minor">Minor</option>
-          <option value="major">Major</option>
-          <option value="critical">Critical</option>
+            <div>
 
-        </select>
+              <h2>Resolved Incidents</h2>
 
-      </div>
+              <p>
+                Record of previously resolved tickets
+              </p>
 
-
-      {/* History Table */}
-      {loading ? (
-
-        <Loader />
-
-      ) : !error && (
-
-        <div className="incident-panel">
-
-          <div className="incident-panel-header">
-
-            <h2>Resolved Incidents</h2>
-
-            <span>
-              {filteredTickets.length} Tickets
-            </span>
+            </div>
 
           </div>
 
-          {filteredTickets.length === 0 ? (
+          <span className="history-ticket-count">
 
-            <div className="incident-empty">
+            {loading || error
+              ? "—"
+              : `${filteredTickets.length} Tickets`}
 
-              <HistoryIcon size={48} />
-
-              <h3>No resolved tickets found</h3>
-
-              <p>
-                Completed tickets matching your filters
-                will appear here.
-              </p>
-
-              <Link
-                to="/dashboard/assigned-tickets"
-                className="incident-primary"
-              >
-
-                View Assigned Tickets
-
-              </Link>
-
-            </div>
-
-          ) : (
-
-            <div className="incident-table-wrapper">
-
-              <table className="incident-table history-table">
-
-                <thead>
-
-                  <tr>
-
-                    <th>Ticket ID</th>
-                    <th>Title</th>
-                    <th>Severity</th>
-                    <th>Status</th>
-                    <th>Assigned To</th>
-                    <th>Created At</th>
-                    <th>Resolved At</th>
-                    <th>Resolution Time</th>
-                    <th>Action</th>
-
-                  </tr>
-
-                </thead>
-
-                <tbody>
-
-                  {filteredTickets.map((ticket) => (
-
-                    <tr key={ticket.id}>
-
-                      <td>#{ticket.id}</td>
-
-                      <td>
-
-                        <strong>{ticket.title}</strong>
-
-                      </td>
-
-                      <td>
-
-                        <StatusBadge
-                          status={ticket.severity}
-                        />
-
-                      </td>
-
-                      <td>
-
-                        <StatusBadge
-                          status={ticket.status}
-                        />
-
-                      </td>
-
-                      <td>
-
-                        {ticket.assignedTo === user?.id
-                          ? "You"
-                          : ticket.assignedTo
-                          ? `User #${ticket.assignedTo}`
-                          : "Not assigned"}
-
-                      </td>
-
-                      <td>
-
-                        {new Date(
-                          ticket.createdAt
-                        ).toLocaleString()}
-
-                      </td>
-
-                      <td>
-
-                        {ticket.resolvedAt
-                          ? new Date(
-                              ticket.resolvedAt
-                            ).toLocaleString()
-                          : "—"}
-
-                      </td>
-
-                      <td>
-
-                        <div className="history-duration">
-
-                          <Clock size={16} />
-
-                          {getResolutionTime(
-                            ticket.createdAt,
-                            ticket.resolvedAt
-                          )}
-
-                        </div>
-
-                      </td>
-
-                      <td>
-
-                        <Link
-                          to={`/dashboard/incidents/${ticket.id}`}
-                          className="incident-view"
-                          title="View Resolution"
-                          aria-label={`View ticket ${ticket.id}`}
-                        >
-
-                          <Eye size={18} />
-
-                        </Link>
-
-                      </td>
-
-                    </tr>
-
-                  ))}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          )}
+          </span>
 
         </div>
 
-      )}
+
+        {/* Search and Filter */}
+
+        <div className="history-toolbar">
+
+          <div className="history-search">
+
+            <Search size={17} />
+
+            <input
+              type="search"
+              placeholder="Search by ticket ID, title..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search resolved tickets"
+            />
+
+          </div>
+
+
+          <div className="history-filter-group">
+
+            <label htmlFor="history-severity">
+              Severity
+            </label>
+
+            <select
+              id="history-severity"
+              className="history-filter"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value)}
+              aria-label="Filter by severity"
+            >
+
+              <option value="all">
+                All Severities
+              </option>
+
+              <option value="minor">
+                Minor
+              </option>
+
+              <option value="major">
+                Major
+              </option>
+
+              <option value="critical">
+                Critical
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+
+        {/* History Table */}
+
+        {loading ? (
+
+          <div className="history-loading">
+
+            <Loader />
+
+          </div>
+
+        ) : !error && (
+
+          <>
+
+            {filteredTickets.length === 0 ? (
+
+              <div className="history-empty">
+
+                <div className="history-empty-icon">
+
+                  <HistoryIcon size={30} />
+
+                </div>
+
+                <h3>No resolved tickets found</h3>
+
+                <p>
+                  Completed tickets matching your
+                  filters will appear here.
+                </p>
+
+                <Link
+                  to="/dashboard/assigned-tickets"
+                  className="history-primary"
+                >
+
+                  View Assigned Tickets
+
+                </Link>
+
+              </div>
+
+            ) : (
+
+              <div className="history-table-wrapper">
+
+                <table className="history-table">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Ticket ID</th>
+                      <th>Title</th>
+                      <th>Severity</th>
+                      <th>Status</th>
+                      <th>Assigned To</th>
+                      <th>Created At</th>
+                      <th>Resolved At</th>
+                      <th>Resolution Time</th>
+                      <th>Action</th>
+
+                    </tr>
+
+                  </thead>
+
+
+                  <tbody>
+
+                    {filteredTickets.map((ticket) => (
+
+                      <tr key={ticket.id}>
+
+                        {/* Ticket ID */}
+
+                        <td>
+
+                          <span className="history-ticket-id">
+
+                            #{ticket.id}
+
+                          </span>
+
+                        </td>
+
+
+                        {/* Ticket Title */}
+
+                        <td>
+
+                          <div className="history-ticket-title">
+
+                            <strong>
+                              {ticket.title}
+                            </strong>
+
+                            <small>
+                              Service #{ticket.serviceId}
+                            </small>
+
+                          </div>
+
+                        </td>
+
+
+                        {/* Severity */}
+
+                        <td>
+
+                          <StatusBadge
+                            status={ticket.severity}
+                          />
+
+                        </td>
+
+
+                        {/* Status */}
+
+                        <td>
+
+                          <StatusBadge
+                            status={ticket.status}
+                          />
+
+                        </td>
+
+
+                        {/* Assigned Engineer */}
+
+                        <td>
+
+                          {ticket.assignedTo === user?.id ? (
+
+                            <span className="history-assigned-you">
+
+                              You
+
+                            </span>
+
+                          ) : (
+
+                            ticket.assignedTo
+                              ? `User #${ticket.assignedTo}`
+                              : "Not assigned"
+
+                          )}
+
+                        </td>
+
+
+                        {/* Created Date */}
+
+                        <td className="history-date">
+
+                          {new Date(
+                            ticket.createdAt
+                          ).toLocaleString()}
+
+                        </td>
+
+
+                        {/* Resolved Date */}
+
+                        <td className="history-date">
+
+                          {ticket.resolvedAt
+                            ? new Date(
+                                ticket.resolvedAt
+                              ).toLocaleString()
+                            : "—"}
+
+                        </td>
+
+
+                        {/* Resolution Duration */}
+
+                        <td>
+
+                          <div className="history-duration">
+
+                            <Clock size={15} />
+
+                            {getResolutionTime(
+                              ticket.createdAt,
+                              ticket.resolvedAt
+                            )}
+
+                          </div>
+
+                        </td>
+
+
+                        {/* View Ticket */}
+
+                        <td>
+
+                          <Link
+                            to={`/dashboard/incidents/${ticket.id}`}
+                            className="history-view"
+                            title="View Resolution"
+                            aria-label={`View ticket ${ticket.id}`}
+                          >
+
+                            <Eye size={16} />
+
+                            View
+
+                          </Link>
+
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            )}
+
+
+            {/* Table Footer */}
+
+            <div className="history-panel-footer">
+
+              <span>
+
+                Showing {filteredTickets.length} of{" "}
+                {tickets.length} resolved tickets
+
+              </span>
+
+              <span>
+
+                Latest resolved first
+
+              </span>
+
+            </div>
+
+          </>
+
+        )}
+
+      </section>
 
     </div>
+
   );
+
 }
 
 export default History;

@@ -39,7 +39,8 @@ function Services() {
   const [originalStatus, setOriginalStatus] = useState(null);
 
 
-  // Fetch all services for manual refresh
+  // Fetch all services
+
   const fetchServices = async () => {
 
     try {
@@ -55,7 +56,7 @@ function Services() {
 
       setError(
         err.response?.data?.error?.message ||
-          "Failed to fetch services"
+        "Failed to fetch services"
       );
 
     } finally {
@@ -68,6 +69,7 @@ function Services() {
 
 
   // Load services when page opens
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -75,6 +77,7 @@ function Services() {
     api.get("/services", {
       signal: controller.signal,
     })
+
       .then((response) => {
 
         if (controller.signal.aborted) return;
@@ -82,16 +85,18 @@ function Services() {
         setServices(response.data.services || []);
 
       })
+
       .catch((err) => {
 
         if (controller.signal.aborted) return;
 
         setError(
           err.response?.data?.error?.message ||
-            "Failed to fetch services"
+          "Failed to fetch services"
         );
 
       })
+
       .finally(() => {
 
         if (!controller.signal.aborted) {
@@ -110,6 +115,7 @@ function Services() {
 
 
   // Handle input changes
+
   const handleChange = (e) => {
 
     const { name, value } = e.target;
@@ -125,6 +131,7 @@ function Services() {
 
 
   // Open create form
+
   const handleAdd = () => {
 
     setFormData(initialForm);
@@ -143,6 +150,7 @@ function Services() {
 
 
   // Open edit form
+
   const handleEdit = (service) => {
 
     setEditingId(service.id);
@@ -165,6 +173,7 @@ function Services() {
 
 
   // Close form
+
   const handleClose = () => {
 
     setShowForm(false);
@@ -181,6 +190,7 @@ function Services() {
 
 
   // Create or update service
+
   const handleSubmit = async (e) => {
 
     e.preventDefault();
@@ -190,6 +200,7 @@ function Services() {
 
 
     // Validate service name
+
     if (formData.name.trim().length < 2) {
 
       setError(
@@ -213,9 +224,12 @@ function Services() {
 
 
       // Update existing service
+
       if (editingId !== null) {
 
+
         // Do not overwrite unchanged automatic status
+
         if (formData.status === originalStatus) {
 
           delete payload.status;
@@ -233,7 +247,9 @@ function Services() {
 
       } else {
 
+
         // Create new service
+
         await api.post("/services", payload);
 
         setSuccess(
@@ -244,17 +260,19 @@ function Services() {
 
 
       // Close modal
+
       handleClose();
 
 
       // Refresh service list
+
       await fetchServices();
 
     } catch (err) {
 
       setError(
         err.response?.data?.error?.message ||
-          "Failed to save service"
+        "Failed to save service"
       );
 
     } finally {
@@ -267,6 +285,7 @@ function Services() {
 
 
   // Archive service
+
   const handleArchive = async (service) => {
 
     const confirmed = window.confirm(
@@ -294,13 +313,14 @@ function Services() {
 
 
       // Refresh service list
+
       await fetchServices();
 
     } catch (err) {
 
       setError(
         err.response?.data?.error?.message ||
-          "Failed to archive service"
+        "Failed to archive service"
       );
 
     } finally {
@@ -312,13 +332,35 @@ function Services() {
   };
 
 
+  // Service Summary Counts
+
+  const operationalCount = services.filter(
+    (service) => service.status === "operational"
+  ).length;
+
+  const degradedCount = services.filter(
+    (service) => service.status === "degraded"
+  ).length;
+
+  const outageCount = services.filter(
+    (service) => service.status === "outage"
+  ).length;
+
+
   return (
     <div className="services-page">
 
       {/* Page Header */}
+
       <div className="services-header">
 
         <div>
+
+          <span className="services-page-label">
+
+            SERVICE MANAGEMENT
+
+          </span>
 
           <h1>Services</h1>
 
@@ -331,28 +373,28 @@ function Services() {
 
         <div className="services-actions">
 
-          {/* Refresh Button */}
           <button
+            type="button"
             className="services-refresh"
             onClick={fetchServices}
             disabled={loading || saving}
           >
 
-            <RefreshCw size={17} />
+            <RefreshCw size={16} />
 
             Refresh
 
           </button>
 
 
-          {/* Add Service Button */}
           <button
+            type="button"
             className="services-primary"
             onClick={handleAdd}
             disabled={saving || loading}
           >
 
-            <Plus size={19} />
+            <Plus size={18} />
 
             Add Service
 
@@ -364,9 +406,10 @@ function Services() {
 
 
       {/* Error Message */}
+
       {error && !showForm && (
 
-        <div className="services-error">
+        <div className="services-error" role="alert">
 
           {error}
 
@@ -376,9 +419,10 @@ function Services() {
 
 
       {/* Success Message */}
+
       {success && (
 
-        <div className="services-success">
+        <div className="services-success" role="status">
 
           {success}
 
@@ -387,238 +431,405 @@ function Services() {
       )}
 
 
-      {/* Services List */}
+      {/* Loading State */}
+
       {loading ? (
 
         <Loader />
 
       ) : (
 
-        <div className="services-panel">
+        <>
 
-          <div className="services-panel-header">
+          {/* Service Summary */}
 
-            <h2>All Services</h2>
+          <section className="services-summary">
 
-            <span>
+            <div className="services-summary-item">
 
-              {services.length} Services
+              <span>Total Services</span>
 
-            </span>
+              <strong className="service-total-number">
 
-          </div>
+                {services.length}
 
-
-          {/* Empty Services */}
-          {services.length === 0 ? (
-
-            <div className="services-empty">
-
-              <Server size={45} />
-
-              <h3>No services found</h3>
-
-              <p>
-                Create your first service to get started.
-              </p>
-
-              <button
-                className="services-primary"
-                onClick={handleAdd}
-                disabled={saving}
-              >
-
-                <Plus size={18} />
-
-                Add Service
-
-              </button>
+              </strong>
 
             </div>
 
-          ) : (
 
-            <div className="services-table-wrapper">
+            <div className="services-summary-item">
 
-              <table className="services-table">
+              <span>
 
-                <thead>
+                <i className="service-status-dot operational" />
 
-                  <tr>
+                Operational
 
-                    <th>Service Name</th>
-                    <th>Description</th>
-                    <th>Status</th>
-                    <th>Last Updated</th>
-                    <th>Actions</th>
+              </span>
 
-                  </tr>
+              <strong className="service-operational-number">
 
-                </thead>
+                {operationalCount}
 
+              </strong>
 
-                <tbody>
-
-                  {services.map((service) => (
-
-                    <tr key={service.id}>
-
-                      {/* Service Name */}
-                      <td>
-
-                        <div className="service-name">
-
-                          <Server size={20} />
-
-                          <strong>
-
-                            {service.name}
-
-                          </strong>
-
-                        </div>
-
-                      </td>
+            </div>
 
 
-                      {/* Description */}
-                      <td>
+            <div className="services-summary-item">
 
-                        {service.description || "—"}
+              <span>
 
-                      </td>
+                <i className="service-status-dot degraded" />
 
+                Degraded
 
-                      {/* Service Status */}
-                      <td>
+              </span>
 
-                        <StatusBadge
-                          status={service.status}
-                        />
+              <strong className="service-degraded-number">
 
-                      </td>
+                {degradedCount}
 
+              </strong>
 
-                      {/* Last Updated */}
-                      <td>
-
-                        {new Date(
-                          service.updatedAt
-                        ).toLocaleString()}
-
-                      </td>
+            </div>
 
 
-                      {/* Actions */}
-                      <td>
+            <div className="services-summary-item">
 
-                        <div className="service-row-actions">
+              <span>
 
-                          {/* Edit Service */}
-                          <button
-                            className="service-edit"
-                            onClick={() =>
-                              handleEdit(service)
-                            }
-                            title="Edit Service"
-                            aria-label={`Edit ${service.name}`}
-                            disabled={saving}
-                          >
+                <i className="service-status-dot outage" />
 
-                            <Pencil size={17} />
+                Outage
 
-                          </button>
+              </span>
+
+              <strong className="service-outage-number">
+
+                {outageCount}
+
+              </strong>
+
+            </div>
+
+          </section>
 
 
-                          {/* Archive Service */}
-                          <button
-                            className="service-archive"
-                            onClick={() =>
-                              handleArchive(service)
-                            }
-                            title="Archive Service"
-                            aria-label={`Archive ${service.name}`}
-                            disabled={saving}
-                          >
+          {/* Services Table */}
 
-                            <Archive size={17} />
+          <section className="services-panel">
 
-                          </button>
+            <div className="services-panel-header">
 
-                        </div>
+              <div>
 
-                      </td>
+                <h2>All Services</h2>
+
+                <p>Your monitored services</p>
+
+              </div>
+
+              <span>
+
+                {services.length} Services
+
+              </span>
+
+            </div>
+
+
+            {/* Empty State */}
+
+            {services.length === 0 ? (
+
+              <div className="services-empty">
+
+                <Server size={32} />
+
+                <h3>No services found</h3>
+
+                <p>
+                  Create your first service to get started.
+                </p>
+
+                <button
+                  type="button"
+                  className="services-primary"
+                  onClick={handleAdd}
+                  disabled={saving}
+                >
+
+                  <Plus size={16} />
+
+                  Add Service
+
+                </button>
+
+              </div>
+
+            ) : (
+
+              <div className="services-table-wrapper">
+
+                <table className="services-table">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Service Name</th>
+
+                      <th>Status</th>
+
+                      <th>Last Updated</th>
+
+                      <th>Actions</th>
 
                     </tr>
 
-                  ))}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          )}
-
-        </div>
-
-      )}
+                  </thead>
 
 
-      {/* Create / Edit Modal */}
-      {showForm && (
+                  <tbody>
 
-        <div className="service-modal-overlay">
+                    {services.map((service) => (
 
-          <div className="service-modal">
+                      <tr key={service.id}>
 
-            {/* Modal Header */}
-            <div className="service-modal-header">
+                        {/* Service Name and Description */}
 
-              <h2>
+                        <td>
 
-                {editingId !== null
-                  ? "Edit Service"
-                  : "Create Service"}
+                          <div className="service-name">
 
-              </h2>
+                            <div className="service-icon">
+
+                              <Server size={18} />
+
+                            </div>
+
+                            <div className="service-info">
+
+                              <strong>
+
+                                {service.name}
+
+                              </strong>
+
+                              <p>
+
+                                {service.description ||
+                                  "No description"}
+
+                              </p>
+
+                            </div>
+
+                          </div>
+
+                        </td>
 
 
-              <button
-                onClick={handleClose}
-                disabled={saving}
-                aria-label="Close"
-              >
+                        {/* Service Status */}
 
-                <X size={23} />
+                        <td>
 
-              </button>
+                          <StatusBadge
+                            status={service.status}
+                          />
 
-            </div>
+                        </td>
 
 
-            {/* Form Error */}
-            {error && (
+                        {/* Last Updated */}
 
-              <div className="services-error">
+                        <td>
 
-                {error}
+                          <div className="service-updated">
+
+                            {service.updatedAt ? (
+
+                              <>
+
+                                <span>
+
+                                  {new Date(
+                                    service.updatedAt
+                                  ).toLocaleDateString()}
+
+                                </span>
+
+                                <small>
+
+                                  {new Date(
+                                    service.updatedAt
+                                  ).toLocaleTimeString()}
+
+                                </small>
+
+                              </>
+
+                            ) : (
+
+                              "—"
+
+                            )}
+
+                          </div>
+
+                        </td>
+
+
+                        {/* Actions */}
+
+                        <td>
+
+                          <div className="service-row-actions">
+
+                            <button
+                              type="button"
+                              className="service-edit"
+                              onClick={() =>
+                                handleEdit(service)
+                              }
+                              title="Edit Service"
+                              aria-label={`Edit ${service.name}`}
+                              disabled={saving}
+                            >
+
+                              <Pencil size={15} />
+
+                              Edit
+
+                            </button>
+
+
+                            <button
+                              type="button"
+                              className="service-archive"
+                              onClick={() =>
+                                handleArchive(service)
+                              }
+                              title="Archive Service"
+                              aria-label={`Archive ${service.name}`}
+                              disabled={saving}
+                            >
+
+                              <Archive size={15} />
+
+                              Archive
+
+                            </button>
+
+                          </div>
+
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
 
               </div>
 
             )}
 
+          </section>
+
+        </>
+
+      )}
+
+
+      {/* Create / Edit Modal */}
+
+      {showForm && (
+
+        <div className="service-modal-overlay">
+
+          <div
+            className="service-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="service-modal-title"
+          >
+
+            {/* Modal Header */}
+
+            <div className="service-modal-header">
+
+              <div>
+
+                <h2 id="service-modal-title">
+
+                  {editingId !== null
+                    ? "Edit Service"
+                    : "Create Service"}
+
+                </h2>
+
+                <p>
+
+                  {editingId !== null
+                    ? "Update your service information."
+                    : "Add a service to your monitoring workspace."}
+
+                </p>
+
+              </div>
+
+
+              <button
+                type="button"
+                onClick={handleClose}
+                disabled={saving}
+                aria-label="Close"
+              >
+
+                <X size={21} />
+
+              </button>
+
+            </div>
+
 
             {/* Service Form */}
-            <form onSubmit={handleSubmit}>
+
+            <form
+              className="service-modal-form"
+              onSubmit={handleSubmit}
+            >
+
+              {error && (
+
+                <div className="services-error" role="alert">
+
+                  {error}
+
+                </div>
+
+              )}
+
 
               {/* Service Name */}
+
               <div className="service-form-group">
 
-                <label>Service Name</label>
+                <label htmlFor="service-name">
+
+                  Service Name
+
+                  <span className="service-required">*</span>
+
+                </label>
 
                 <input
+                  id="service-name"
                   type="text"
                   name="name"
                   value={formData.name}
@@ -634,15 +845,25 @@ function Services() {
 
 
               {/* Service Description */}
+
               <div className="service-form-group">
 
-                <label>Description</label>
+                <label htmlFor="service-description">
+
+                  Description
+
+                  <span className="service-optional">
+                    Optional
+                  </span>
+
+                </label>
 
                 <textarea
+                  id="service-description"
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  placeholder="Enter service description"
+                  placeholder="Describe your service"
                   rows={4}
                   maxLength={1000}
                   disabled={saving}
@@ -652,11 +873,17 @@ function Services() {
 
 
               {/* Service Status */}
+
               <div className="service-form-group">
 
-                <label>Status</label>
+                <label htmlFor="service-status">
+
+                  Status
+
+                </label>
 
                 <select
+                  id="service-status"
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
@@ -683,13 +910,20 @@ function Services() {
 
                 </select>
 
+                <small className="service-form-hint">
+
+                  Service status is automatically updated
+                  based on active incidents.
+
+                </small>
+
               </div>
 
 
               {/* Modal Actions */}
+
               <div className="service-modal-actions">
 
-                {/* Cancel Button */}
                 <button
                   type="button"
                   className="services-refresh"
@@ -702,7 +936,6 @@ function Services() {
                 </button>
 
 
-                {/* Submit Button */}
                 <button
                   type="submit"
                   className="services-primary"

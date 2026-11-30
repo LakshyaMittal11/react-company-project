@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom";
 
 import {
   Activity,
@@ -9,6 +13,8 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  ArrowLeft,
+  CheckCircle,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -34,6 +40,7 @@ function Signup() {
 
 
   // Handle input changes
+
   const handleChange = (e) => {
 
     setFormData({
@@ -46,6 +53,7 @@ function Signup() {
 
 
   // Submit signup form
+
   const handleSubmit = async (e) => {
 
     e.preventDefault();
@@ -54,19 +62,25 @@ function Signup() {
 
 
     // Password confirmation
+
     if (
       formData.password !== formData.confirmPassword
     ) {
+
       setError("Passwords do not match.");
+
       return;
     }
 
 
     // Password validation
+
     if (formData.password.length < 6) {
+
       setError(
         "Password must contain at least 6 characters."
       );
+
       return;
     }
 
@@ -83,6 +97,7 @@ function Signup() {
 
 
       // Redirect to login after signup
+
       navigate("/login", {
         replace: true,
         state: {
@@ -106,185 +121,342 @@ function Signup() {
 
 
   return (
-    <div className="auth-page">
+    <div className="login-page signup-page">
 
-      <div className="auth-card">
+      {/* Left Side */}
 
-        <Link to="/" className="auth-brand">
+      <aside className="login-sidebar">
+
+        <Link to="/" className="login-brand">
+
           <Activity size={30} />
+
           <span>PulseBoard</span>
+
         </Link>
 
-        <h1>Create your account</h1>
 
-        <p className="auth-subtitle">
-          Start managing services and resolving incidents.
-        </p>
+        {/* Signup Introduction */}
+
+        <div className="login-intro">
+
+          <span className="login-intro-label">
+
+            SERVICE MONITORING
+
+          </span>
+
+          <h2>
+
+            Manage your services in one place.
+
+          </h2>
+
+          <p>
+
+            Create your engineer account and start
+            managing services and incidents.
+
+          </p>
 
 
-        {error && (
-          <div className="auth-error">
-            {error}
-          </div>
-        )}
+          {/* Platform Features */}
+
+          <div className="signup-features">
+
+            <div className="signup-feature">
+
+              <CheckCircle size={19} />
+
+              <span>Monitor service status</span>
+
+            </div>
 
 
-        <form onSubmit={handleSubmit}>
+            <div className="signup-feature">
 
-          {/* Full Name */}
-          <div className="form-group">
+              <CheckCircle size={19} />
 
-            <label htmlFor="name">
-              Full Name
-            </label>
+              <span>Manage and resolve incidents</span>
 
-            <div className="input-wrapper">
+            </div>
 
-              <User size={18} />
 
-              <input
-                id="name"
-                type="text"
-                name="name"
-                placeholder="Enter your full name"
-                value={formData.name}
-                onChange={handleChange}
-                autoComplete="name"
-                minLength={2}
-                maxLength={100}
-                required
-              />
+            <div className="signup-feature">
+
+              <CheckCircle size={19} />
+
+              <span>Track assigned tickets</span>
+
+            </div>
+
+
+            <div className="signup-feature">
+
+              <CheckCircle size={19} />
+
+              <span>Share public service status</span>
 
             </div>
 
           </div>
 
-
-          {/* Email */}
-          <div className="form-group">
-
-            <label htmlFor="email">
-              Email Address
-            </label>
-
-            <div className="input-wrapper">
-
-              <Mail size={18} />
-
-              <input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleChange}
-                autoComplete="email"
-                required
-              />
-
-            </div>
-
-          </div>
+        </div>
 
 
-          {/* Password */}
-          <div className="form-group">
+        {/* Sidebar Footer */}
 
-            <label htmlFor="password">
-              Password
-            </label>
+        <div className="login-sidebar-footer">
 
-            <div className="input-wrapper">
+          <span>
 
-              <Lock size={18} />
+            © {new Date().getFullYear()} PulseBoard
 
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Create a password"
-                value={formData.password}
-                onChange={handleChange}
-                autoComplete="new-password"
-                minLength={6}
-                required
-              />
+          </span>
 
-              <button
-                type="button"
-                className="password-toggle"
-                aria-label="Toggle password visibility"
-                onClick={() =>
-                  setShowPassword(!showPassword)
-                }
-              >
-                {showPassword
-                  ? <EyeOff size={18} />
-                  : <Eye size={18} />
-                }
-              </button>
+          <span>Service Status Platform</span>
 
-            </div>
+        </div>
 
-          </div>
+      </aside>
 
 
-          {/* Confirm Password */}
-          <div className="form-group">
+      {/* Right Side */}
 
-            <label htmlFor="confirmPassword">
-              Confirm Password
-            </label>
+      <main className="login-main">
 
-            <div className="input-wrapper">
+        <div className="login-topbar">
 
-              <Lock size={18} />
+          <Link to="/" className="login-back-link">
 
-              <input
-                id="confirmPassword"
-                type={showPassword ? "text" : "password"}
-                name="confirmPassword"
-                placeholder="Confirm your password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                autoComplete="new-password"
-                required
-              />
+            <ArrowLeft size={17} />
 
-            </div>
+            Back to Public Status
 
-          </div>
-
-
-          <button
-            type="submit"
-            className="auth-button"
-            disabled={loading}
-          >
-
-            {loading
-              ? "Creating account..."
-              : "Create Account"
-            }
-
-            {!loading && <ArrowRight size={18} />}
-
-          </button>
-
-        </form>
-
-
-        <p className="auth-footer">
-
-          Already have an account?{" "}
-
-          <Link to="/login">
-            Sign In
           </Link>
 
-        </p>
+        </div>
 
-      </div>
+
+        <div className="login-form-container">
+
+          <div className="login-form-card">
+
+
+            {/* Form Heading */}
+
+            <div className="login-form-heading">
+
+              <h1>Create Account</h1>
+
+              <p>
+
+                Register your engineer account.
+
+              </p>
+
+            </div>
+
+
+            {/* Error Message */}
+
+            {error && (
+
+              <div className="auth-error" role="alert">
+
+                {error}
+
+              </div>
+
+            )}
+
+
+            <form onSubmit={handleSubmit}>
+
+              {/* Full Name */}
+
+              <div className="form-group">
+
+                <label htmlFor="name">
+
+                  Full Name
+
+                </label>
+
+                <div className="input-wrapper">
+
+                  <User size={18} />
+
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    placeholder="Enter your full name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    autoComplete="name"
+                    minLength={2}
+                    maxLength={100}
+                    required
+                  />
+
+                </div>
+
+              </div>
+
+
+              {/* Email Address */}
+
+              <div className="form-group">
+
+                <label htmlFor="email">
+
+                  Email Address
+
+                </label>
+
+                <div className="input-wrapper">
+
+                  <Mail size={18} />
+
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                    required
+                  />
+
+                </div>
+
+              </div>
+
+
+              {/* Password */}
+
+              <div className="form-group">
+
+                <label htmlFor="password">
+
+                  Password
+
+                </label>
+
+                <div className="input-wrapper">
+
+                  <Lock size={18} />
+
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Create a password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    minLength={6}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    aria-label="Toggle password visibility"
+                    onClick={() =>
+                      setShowPassword(!showPassword)
+                    }
+                  >
+
+                    {showPassword
+                      ? <EyeOff size={18} />
+                      : <Eye size={18} />
+                    }
+
+                  </button>
+
+                </div>
+
+                <small className="signup-password-hint">
+
+                  Use at least 6 characters.
+
+                </small>
+
+              </div>
+
+
+              {/* Confirm Password */}
+
+              <div className="form-group">
+
+                <label htmlFor="confirmPassword">
+
+                  Confirm Password
+
+                </label>
+
+                <div className="input-wrapper">
+
+                  <Lock size={18} />
+
+                  <input
+                    id="confirmPassword"
+                    type={showPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    placeholder="Confirm your password"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                  />
+
+                </div>
+
+              </div>
+
+
+              {/* Create Account Button */}
+
+              <button
+                type="submit"
+                className="auth-button"
+                disabled={loading}
+              >
+
+                {loading
+                  ? "Creating account..."
+                  : "Create Account"
+                }
+
+                {!loading && <ArrowRight size={18} />}
+
+              </button>
+
+            </form>
+
+
+            {/* Login Link */}
+
+            <p className="auth-footer">
+
+              Already have an account?{" "}
+
+              <Link to="/login">
+
+                Sign In
+
+              </Link>
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </main>
 
     </div>
   );

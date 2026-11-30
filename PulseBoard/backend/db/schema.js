@@ -10,6 +10,13 @@ const {
 } = require("drizzle-orm/pg-core");
 
 
+// User Role Enum (NEW)
+const roleEnum = pgEnum("user_role", [
+  "admin",
+  "user",
+]);
+
+
 // Service Status Enum
 const serviceStatusEnum = pgEnum("service_status", [
   "operational",
@@ -66,6 +73,11 @@ const users = pgTable("users", {
     .unique(),
 
   password: text("password").notNull(),
+
+  // User Role (NEW)
+  role: roleEnum("role")
+    .default("user")
+    .notNull(),
 
   // User availability for automatic ticket assignment
   availability: availabilityEnum("availability")
@@ -152,7 +164,7 @@ const incidents = pgTable("incidents", {
       onDelete: "set null",
     }),
 
-  // Ticket automatically assigned to any available user
+  // Ticket automatically assigned to an available Admin
   assignedTo: integer("assigned_to")
     .references(() => users.id, {
       onDelete: "set null",
@@ -216,4 +228,5 @@ module.exports = {
   incidentStatusEnum,
   availabilityEnum,
   assignmentStatusEnum,
+  roleEnum,
 };

@@ -53,15 +53,28 @@ function Sidebar({ isOpen, onClose }) {
   ];
 
   return (
-    <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
+    <aside
+      className={`sidebar ${isOpen ? "sidebar-open" : ""}`}
+    >
+
+      {/* Brand */}
 
       <div className="sidebar-brand">
 
-        <Activity size={28} />
+        <div className="sidebar-brand-icon">
+          <Activity size={25} />
+        </div>
 
-        <span>PulseBoard</span>
+        <div className="sidebar-brand-text">
+
+          <span>PulseBoard</span>
+
+          <small>Engineer Console</small>
+
+        </div>
 
         <button
+          type="button"
           className="sidebar-close"
           onClick={onClose}
           aria-label="Close sidebar"
@@ -71,56 +84,104 @@ function Sidebar({ isOpen, onClose }) {
 
       </div>
 
-      <p className="sidebar-label">MENU</p>
 
-      <nav className="sidebar-nav">
+      {/* Main Navigation */}
 
-        {menuItems.map((item) => {
+      <div className="sidebar-menu-section">
 
-          const Icon = item.icon;
+        <p className="sidebar-label">
+          WORKSPACE
+        </p>
 
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === "/dashboard"}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? "active" : ""}`
-              }
-            >
+        <nav className="sidebar-nav">
 
-              <Icon size={20} />
+          {menuItems.map((item) => {
 
-              <span>{item.name}</span>
+            const Icon = item.icon;
 
-            </NavLink>
-          );
-        })}
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/dashboard"}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `sidebar-link ${isActive ? "active" : ""}`
+                }
+              >
 
-        {/* Public Status Page */}
-        <NavLink
-          to={`/status/${user?.id}`}
-          className="sidebar-link"
-          onClick={onClose}
-        >
+                <Icon size={18} />
 
-          <Globe size={20} />
+                <span>{item.name}</span>
 
-          <span>Public Status</span>
+              </NavLink>
+            );
+          })}
 
-        </NavLink>
+        </nav>
 
-      </nav>
+      </div>
+
+
+      {/* Public Status */}
+
+      <div className="sidebar-menu-section">
+
+        <p className="sidebar-label">
+          PUBLIC ACCESS
+        </p>
+
+        <nav className="sidebar-nav">
+
+          <NavLink
+            to={`/status/${user?.id}`}
+            className="sidebar-link"
+            onClick={onClose}
+          >
+
+            <Globe size={18} />
+
+            <span>Public Status</span>
+
+          </NavLink>
+
+        </nav>
+
+      </div>
+
+
+      {/* Bottom Section */}
 
       <div className="sidebar-bottom">
 
+        <div className="sidebar-account">
+
+          <div className="sidebar-avatar">
+
+            {user?.name?.charAt(0)?.toUpperCase() || "E"}
+
+          </div>
+
+          <div className="sidebar-account-info">
+
+            <strong>
+              {user?.name || "Engineer"}
+            </strong>
+
+            <small>Engineer Account</small>
+
+          </div>
+
+        </div>
+
+
         <button
+          type="button"
           className="sidebar-link logout-button"
           onClick={logout}
         >
 
-          <LogOut size={20} />
+          <LogOut size={18} />
 
           <span>Logout</span>
 

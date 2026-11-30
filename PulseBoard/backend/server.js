@@ -10,7 +10,7 @@ const authRoutes = require("./routes/authRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const incidentRoutes = require("./routes/incidentRoutes");
 const publicRoutes = require("./routes/publicRoutes");
-
+const mobileRoutes = require("./routes/mobileRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -24,7 +24,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/incidents", incidentRoutes);
 app.use("/api/public", publicRoutes);
-
+app.use("/api/mobile", mobileRoutes);
 // Home Route
 app.get("/", (req, res) => {
   res.json({

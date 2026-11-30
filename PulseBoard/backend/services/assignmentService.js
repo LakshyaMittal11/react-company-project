@@ -13,19 +13,20 @@ const {
 } = require("../db/schema");
 
 
-// 1. Prevent simultaneous assignment conflicts
+// Lock assignment queue
 async function lockAssignmentQueue(tx) {
 
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(14401)`
   );
+
 }
 
 
-// 2. Global Automatic Ticket Assignment
+// Assign newly created ticket
 async function assignTicket(tx, incidentId) {
 
-  // Find and lock pending ticket
+  // Find pending ticket
   const [ticket] = await tx
     .select()
     .from(incidents)
@@ -44,29 +45,33 @@ async function assignTicket(tx, incidentId) {
   }
 
 
-  // Find available user from ALL registered users
+  // Find available Engineer only
   const [availableUser] = await tx
     .select({
       id: users.id,
       name: users.name,
+      role: users.role,
       availability: users.availability,
     })
     .from(users)
     .where(
-      eq(users.availability, "available")
+      and(
+        eq(users.role, "admin"),
+        eq(users.availability, "available")
+      )
     )
     .orderBy(asc(users.id))
     .limit(1)
     .for("update");
 
 
-  // If all users are busy, keep ticket pending
+  // No available Engineer
   if (!availableUser) {
     return null;
   }
 
 
-  // Assign ticket to available user
+  // Assign ticket
   const [assignedTicket] = await tx
     .update(incidents)
     .set({
@@ -75,21 +80,17 @@ async function assignTicket(tx, incidentId) {
       assignedAt: new Date(),
       updatedAt: new Date(),
     })
-    .where(
-      eq(incidents.id, incidentId)
-    )
+    .where(eq(incidents.id, incidentId))
     .returning();
 
 
-  // Change user availability to busy
+  // Mark Engineer as busy
   await tx
     .update(users)
     .set({
       availability: "busy",
     })
-    .where(
-      eq(users.id, availableUser.id)
-    );
+    .where(eq(users.id, availableUser.id));
 
 
   return {
@@ -101,23 +102,26 @@ async function assignTicket(tx, incidentId) {
       availability: "busy",
     },
   };
+
 }
 
 
-// 3. Automatic Pending Ticket Assignment
+// Assign next pending ticket
 async function assignNextPendingTicket(tx, userId) {
 
-  // Check if user is available
+  // Check Engineer availability and role
   const [availableUser] = await tx
     .select({
       id: users.id,
       name: users.name,
+      role: users.role,
       availability: users.availability,
     })
     .from(users)
     .where(
       and(
         eq(users.id, userId),
+        eq(users.role, "admin"),
         eq(users.availability, "available")
       )
     )
@@ -129,7 +133,7 @@ async function assignNextPendingTicket(tx, userId) {
   }
 
 
-  // Find oldest pending ticket from ALL users
+  // Find oldest pending ticket
   const [pendingTicket] = await tx
     .select()
     .from(incidents)
@@ -148,13 +152,12 @@ async function assignNextPendingTicket(tx, userId) {
     .for("update");
 
 
-  // If no pending ticket exists
   if (!pendingTicket) {
     return null;
   }
 
 
-  // Assign pending ticket to recovered user
+  // Assign pending ticket
   const [assignedTicket] = await tx
     .update(incidents)
     .set({
@@ -163,21 +166,17 @@ async function assignNextPendingTicket(tx, userId) {
       assignedAt: new Date(),
       updatedAt: new Date(),
     })
-    .where(
-      eq(incidents.id, pendingTicket.id)
-    )
+    .where(eq(incidents.id, pendingTicket.id))
     .returning();
 
 
-  // Change user back to busy
+  // Mark Engineer as busy
   await tx
     .update(users)
     .set({
       availability: "busy",
     })
-    .where(
-      eq(users.id, userId)
-    );
+    .where(eq(users.id, userId));
 
 
   return {
@@ -189,10 +188,10 @@ async function assignNextPendingTicket(tx, userId) {
       availability: "busy",
     },
   };
+
 }
 
 
-// Export all functions
 module.exports = {
   lockAssignmentQueue,
   assignTicket,

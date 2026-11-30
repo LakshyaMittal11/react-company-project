@@ -8,6 +8,9 @@ import {
   CheckCircle,
   Send,
   AlertCircle,
+  FileText,
+  Activity,
+  Lock,
 } from "lucide-react";
 
 import api from "../api/axios";
@@ -20,6 +23,7 @@ import "../styles/incidentDetails.css";
 
 
 // Allowed incident status transitions
+
 const allowedTransitions = {
   investigating: ["investigating", "identified"],
   identified: ["identified", "monitoring"],
@@ -29,6 +33,7 @@ const allowedTransitions = {
 
 
 // Main Incident Details Component
+
 function IncidentDetails() {
 
   const { id } = useParams();
@@ -39,10 +44,12 @@ function IncidentDetails() {
       id={id}
     />
   );
+
 }
 
 
 // Incident Details Content
+
 function IncidentDetailsContent({ id }) {
 
   const { user, refreshUser } = useAuth();
@@ -62,6 +69,7 @@ function IncidentDetailsContent({ id }) {
 
 
   // Fetch incident details for manual refresh
+
   const fetchIncident = useCallback(async () => {
 
     setLoading(true);
@@ -92,7 +100,7 @@ function IncidentDetailsContent({ id }) {
 
       setError(
         err.response?.data?.error?.message ||
-          "Failed to load incident details"
+        "Failed to load incident details"
       );
 
     } finally {
@@ -105,6 +113,7 @@ function IncidentDetailsContent({ id }) {
 
 
   // Load incident details when page opens
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -112,6 +121,7 @@ function IncidentDetailsContent({ id }) {
     api.get(`/incidents/${id}`, {
       signal: controller.signal,
     })
+
       .then((response) => {
 
         if (controller.signal.aborted) return;
@@ -130,6 +140,7 @@ function IncidentDetailsContent({ id }) {
         setStatus(ticket.status);
 
       })
+
       .catch((err) => {
 
         if (controller.signal.aborted) return;
@@ -138,37 +149,81 @@ function IncidentDetailsContent({ id }) {
 
         setError(
           err.response?.data?.error?.message ||
-            "Failed to load incident details"
+          "Failed to load incident details"
         );
 
       })
+
       .finally(() => {
 
         if (!controller.signal.aborted) {
+
           setLoading(false);
+
         }
 
       });
 
     return () => {
+
       controller.abort();
+
     };
 
   }, [id]);
 
 
-  // Check update permission
-  const canUpdate =
+  // =====================================
+  // WEB AND MOBILE TICKET PERMISSIONS
+  // =====================================
+
+  const isWebTicket = Boolean(
+    incident &&
+    incident.createdBy != null &&
+    incident.createdBy === incident.userId
+  );
+
+
+  const isMobileTicket = Boolean(
+    incident &&
+    incident.createdBy != null &&
+    incident.createdBy !== incident.userId
+  );
+
+
+  const isServiceOwner = Boolean(
     incident &&
     user &&
+    incident.userId === user.id
+  );
+
+
+  const isAssignedEngineer = Boolean(
+    incident &&
+    user &&
+    incident.assignedTo === user.id
+  );
+
+
+  const canUpdate = Boolean(
+
+    incident &&
+    user &&
+    user.role === "admin" &&
+    incident.status !== "resolved" &&
+
     (
-      incident.userId === user.id ||
-      incident.assignedTo === user.id
-    ) &&
-    incident.status !== "resolved";
+      (isWebTicket && isServiceOwner) ||
+      isAssignedEngineer
+    )
+
+  );
 
 
-  // Update incident status
+  // =====================================
+  // UPDATE INCIDENT STATUS
+  // =====================================
+
   const handleSubmit = async (e) => {
 
     e.preventDefault();
@@ -179,15 +234,18 @@ function IncidentDetailsContent({ id }) {
 
 
     // Check user permission
+
     if (!canUpdate) {
 
       setError("You cannot update this ticket");
 
       return;
+
     }
 
 
-    // Validate update message
+    // Validate minimum message length
+
     if (message.trim().length < 5) {
 
       setError(
@@ -195,10 +253,25 @@ function IncidentDetailsContent({ id }) {
       );
 
       return;
+
+    }
+
+
+    // Validate maximum message length
+
+    if (message.trim().length > 2000) {
+
+      setError(
+        "Update message cannot exceed 2000 characters"
+      );
+
+      return;
+
     }
 
 
     // Validate status transition
+
     if (
       !allowedTransitions[incident.status]?.includes(status)
     ) {
@@ -206,6 +279,7 @@ function IncidentDetailsContent({ id }) {
       setError("Invalid status transition");
 
       return;
+
     }
 
 
@@ -223,10 +297,12 @@ function IncidentDetailsContent({ id }) {
 
 
       // Save automatic recovery result
+
       setResult(response.data);
 
 
       // Success message
+
       setSuccess(
         status === "resolved"
           ? "Ticket resolved successfully"
@@ -235,14 +311,17 @@ function IncidentDetailsContent({ id }) {
 
 
       // Clear message
+
       setMessage("");
 
 
       // Refresh incident details
+
       await fetchIncident();
 
 
-      // Refresh logged-in user's availability
+      // Refresh engineer availability
+
       try {
 
         await refreshUser();
@@ -260,7 +339,7 @@ function IncidentDetailsContent({ id }) {
 
       setError(
         err.response?.data?.error?.message ||
-          "Failed to update incident"
+        "Failed to update incident"
       );
 
     } finally {
@@ -268,49 +347,96 @@ function IncidentDetailsContent({ id }) {
       setSaving(false);
 
     }
+
+  };
+
+
+  // Format date for display
+
+  const formatDate = (value, fallback = "—") => {
+
+    if (!value) return fallback;
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return fallback;
+    }
+
+    return date.toLocaleString();
+
   };
 
 
   // Loading State
+
   if (loading) {
+
     return <Loader />;
+
   }
 
 
   // Incident Not Found
+
   if (!incident) {
 
     return (
-      <div className="incidents-page">
 
-        <div className="incident-error">
+      <div className="incident-details-page">
 
-          {error || "Incident not found"}
+        <div className="incident-error" role="alert">
+
+          <AlertCircle size={18} />
+
+          <span>
+            {error || "Incident not found"}
+          </span>
 
         </div>
 
-        <Link
-          to="/dashboard/incidents"
-          className="incident-secondary"
-        >
+        <div className="detail-header-actions">
 
-          <ArrowLeft size={18} />
+          <Link
+            to="/dashboard/incidents"
+            className="incident-secondary"
+          >
 
-          Back to Incidents
+            <ArrowLeft size={17} />
 
-        </Link>
+            Back to Incidents
+
+          </Link>
+
+          <button
+            type="button"
+            className="incident-secondary"
+            onClick={fetchIncident}
+          >
+
+            <RefreshCw size={16} />
+
+            Retry
+
+          </button>
+
+        </div>
 
       </div>
+
     );
+
   }
 
 
   // Available status transitions
+
   const currentTransitions =
     allowedTransitions[incident.status] || [];
 
 
   // Incident Lifecycle
+
   const lifecycle = [
     "investigating",
     "identified",
@@ -318,19 +444,26 @@ function IncidentDetailsContent({ id }) {
     "resolved",
   ];
 
-
   const currentStep = lifecycle.indexOf(
     incident.status
   );
 
 
   return (
-    <div className="incidents-page">
+
+    <div className="incident-details-page">
 
       {/* Page Header */}
-      <div className="incidents-header">
+
+      <header className="detail-page-header">
 
         <div>
+
+          <span className="detail-page-label">
+
+            INCIDENT MANAGEMENT / TICKET DETAILS
+
+          </span>
 
           <h1>Ticket #{incident.id}</h1>
 
@@ -340,28 +473,27 @@ function IncidentDetailsContent({ id }) {
 
         </div>
 
-
-        <div className="incident-header-actions">
+        <div className="detail-header-actions">
 
           <Link
             to="/dashboard/incidents"
             className="incident-secondary"
           >
 
-            <ArrowLeft size={17} />
+            <ArrowLeft size={16} />
 
-            Back
+            Back to Incidents
 
           </Link>
 
-
           <button
+            type="button"
             className="incident-secondary"
             onClick={fetchIncident}
             disabled={saving}
           >
 
-            <RefreshCw size={17} />
+            <RefreshCw size={16} />
 
             Refresh
 
@@ -369,15 +501,18 @@ function IncidentDetailsContent({ id }) {
 
         </div>
 
-      </div>
+      </header>
 
 
       {/* Error Message */}
+
       {error && (
 
-        <div className="incident-error">
+        <div className="incident-error" role="alert">
 
-          {error}
+          <AlertCircle size={18} />
+
+          <span>{error}</span>
 
         </div>
 
@@ -385,13 +520,14 @@ function IncidentDetailsContent({ id }) {
 
 
       {/* Success Message */}
+
       {success && (
 
-        <div className="incident-success">
+        <div className="incident-success" role="status">
 
           <CheckCircle size={20} />
 
-          {success}
+          <span>{success}</span>
 
         </div>
 
@@ -399,54 +535,110 @@ function IncidentDetailsContent({ id }) {
 
 
       {/* Ticket Information */}
-      <div className="incident-panel detail-panel">
 
-        <div className="detail-heading">
+      <section className="detail-section">
 
-          <h2>{incident.title}</h2>
+        <div className="detail-section-header">
+
+          <div className="detail-section-title">
+
+            <FileText size={18} />
+
+            <h2>Ticket Information</h2>
+
+          </div>
+
+          <span className="detail-reference">
+
+            #{incident.id}
+
+          </span>
+
+        </div>
 
 
-          <div className="detail-badges">
+        <div className="detail-ticket-body">
 
-            <StatusBadge
-              status={incident.severity}
-            />
+          <div className="detail-heading">
 
-            <StatusBadge
-              status={incident.status}
-            />
+            <h2>{incident.title}</h2>
 
-            <StatusBadge
-              status={incident.assignmentStatus}
-            />
+            <div className="detail-badges">
+
+              <StatusBadge
+                status={incident.severity}
+              />
+
+              <StatusBadge
+                status={incident.status}
+              />
+
+              <StatusBadge
+                status={incident.assignmentStatus}
+              />
+
+            </div>
+
+          </div>
+
+
+          {/* Ticket Source */}
+
+          <div className="ticket-source">
+
+            <span>Ticket Source</span>
+
+            <span
+              className={
+                isMobileTicket
+                  ? "source-mobile"
+                  : isWebTicket
+                    ? "source-web"
+                    : "source-unknown"
+              }
+            >
+
+              {isMobileTicket
+                ? "Mobile App"
+                : isWebTicket
+                  ? "Web Dashboard"
+                  : "Unknown"}
+
+            </span>
+
+          </div>
+
+
+          {/* Description */}
+
+          <div className="detail-description-block">
+
+            <h3>Problem Description</h3>
+
+            <p className="detail-description">
+
+              {incident.description}
+
+            </p>
 
           </div>
 
         </div>
 
 
-        <p className="detail-description">
-
-          {incident.description}
-
-        </p>
-
+        {/* Ticket Metadata */}
 
         <div className="detail-meta-grid">
 
-          {/* Service ID */}
           <div>
 
             <span>Service ID</span>
 
-            <strong>
-              #{incident.serviceId}
-            </strong>
+            <strong>#{incident.serviceId}</strong>
 
           </div>
 
 
-          {/* Created By */}
           <div>
 
             <span>Created By</span>
@@ -456,15 +648,18 @@ function IncidentDetailsContent({ id }) {
               {incident.createdBy === user?.id
                 ? "You"
                 : incident.createdBy
-                ? `User #${incident.createdBy}`
-                : "Unknown"}
+                  ? isMobileTicket
+                    ? `Mobile User #${incident.createdBy}`
+                    : isWebTicket
+                      ? `Engineer #${incident.createdBy}`
+                      : `User #${incident.createdBy}`
+                  : "Unknown"}
 
             </strong>
 
           </div>
 
 
-          {/* Assigned To */}
           <div>
 
             <span>Assigned To</span>
@@ -474,60 +669,53 @@ function IncidentDetailsContent({ id }) {
               {incident.assignedTo === user?.id
                 ? "You"
                 : incident.assignedTo
-                ? `User #${incident.assignedTo}`
-                : "Pending Assignment"}
+                  ? `Engineer #${incident.assignedTo}`
+                  : "Pending Assignment"}
 
             </strong>
 
           </div>
 
 
-          {/* Created At */}
           <div>
 
             <span>Created At</span>
 
             <strong>
 
-              {new Date(
-                incident.createdAt
-              ).toLocaleString()}
+              {formatDate(incident.createdAt)}
 
             </strong>
 
           </div>
 
 
-          {/* Assigned At */}
           <div>
 
             <span>Assigned At</span>
 
             <strong>
 
-              {incident.assignedAt
-                ? new Date(
-                    incident.assignedAt
-                  ).toLocaleString()
-                : "Not assigned"}
+              {formatDate(
+                incident.assignedAt,
+                "Not assigned"
+              )}
 
             </strong>
 
           </div>
 
 
-          {/* Resolved At */}
           <div>
 
             <span>Resolved At</span>
 
             <strong>
 
-              {incident.resolvedAt
-                ? new Date(
-                    incident.resolvedAt
-                  ).toLocaleString()
-                : "Not resolved"}
+              {formatDate(
+                incident.resolvedAt,
+                "Not resolved"
+              )}
 
             </strong>
 
@@ -535,194 +723,404 @@ function IncidentDetailsContent({ id }) {
 
         </div>
 
-      </div>
+      </section>
 
 
       {/* Incident Lifecycle */}
-      <div className="incident-panel detail-panel">
 
-        <h2>Incident Progress</h2>
+      <section className="detail-section">
 
-        <div className="lifecycle-container">
+        <div className="detail-section-header">
 
-          {lifecycle.map((item, index) => (
+          <div className="detail-section-title">
 
-            <div
-              key={item}
-              className={`lifecycle-step ${
-                index < currentStep ||
-                incident.status === "resolved"
-                  ? "completed"
-                  : index === currentStep
-                  ? "current"
-                  : ""
-              }`}
-            >
+            <Activity size={18} />
 
-              <div className="lifecycle-circle">
+            <h2>Incident Progress</h2>
 
-                {index < currentStep ||
-                incident.status === "resolved" ? (
+          </div>
 
-                  <CheckCircle size={22} />
+          <StatusBadge status={incident.status} />
 
-                ) : (
+        </div>
 
-                  index + 1
 
-                )}
+        <div className="detail-progress-body">
+
+          <div className="lifecycle-container">
+
+            {lifecycle.map((item, index) => (
+
+              <div
+                key={item}
+                className={`lifecycle-step ${
+                  index < currentStep ||
+                  incident.status === "resolved"
+                    ? "completed"
+                    : index === currentStep
+                      ? "current"
+                      : ""
+                }`}
+              >
+
+                <div className="lifecycle-circle">
+
+                  {index < currentStep ||
+                  incident.status === "resolved" ? (
+
+                    <CheckCircle size={19} />
+
+                  ) : (
+
+                    index + 1
+
+                  )}
+
+                </div>
+
+                <span>{item}</span>
+
+                <small>
+
+                  {index < currentStep ||
+                  incident.status === "resolved"
+                    ? "Completed"
+                    : index === currentStep
+                      ? "In progress"
+                      : "Pending"}
+
+                </small>
 
               </div>
 
-              <span>{item}</span>
+            ))}
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      {/* Update Form and Timeline Layout */}
+
+      <div
+        className={`detail-workspace ${
+          canUpdate ? "" : "detail-single-column"
+        }`}
+      >
+
+        {/* Update Incident Form */}
+
+        {canUpdate && (
+
+          <section className="detail-section">
+
+            <div className="detail-section-header">
+
+              <div className="detail-section-title">
+
+                <Send size={17} />
+
+                <h2>Update Incident</h2>
+
+              </div>
 
             </div>
 
-          ))}
 
-        </div>
+            <div className="detail-update-body">
+
+              <p className="detail-section-description">
+
+                Record the current progress or submit
+                a resolution for this ticket.
+
+              </p>
+
+
+              {/* Mobile Ticket Information */}
+
+              {isMobileTicket && (
+
+                <div className="detail-notice">
+
+                  <AlertCircle size={18} />
+
+                  <p>
+
+                    This ticket was submitted by a Mobile User.
+                    Only the assigned Engineer can update
+                    and resolve this ticket.
+
+                  </p>
+
+                </div>
+
+              )}
+
+
+              <form
+                className="detail-update-form"
+                onSubmit={handleSubmit}
+              >
+
+                {/* Status Selection */}
+
+                <div className="incident-form-group">
+
+                  <label htmlFor="status">
+
+                    Select Status
+
+                  </label>
+
+                  <select
+                    id="status"
+                    value={status}
+                    onChange={(e) =>
+                      setStatus(e.target.value)
+                    }
+                    disabled={saving}
+                    required
+                  >
+
+                    {currentTransitions.map((item) => (
+
+                      <option
+                        key={item}
+                        value={item}
+                      >
+
+                        {item.charAt(0).toUpperCase() +
+                          item.slice(1)}
+
+                      </option>
+
+                    ))}
+
+                  </select>
+
+                </div>
+
+
+                {/* Update Message */}
+
+                <div className="incident-form-group">
+
+                  <label htmlFor="message">
+
+                    {status === "resolved"
+                      ? "Resolution Message"
+                      : "Update Message"}
+
+                  </label>
+
+                  <textarea
+                    id="message"
+                    value={message}
+                    onChange={(e) =>
+                      setMessage(e.target.value)
+                    }
+                    placeholder={
+                      status === "resolved"
+                        ? "Explain how the problem was fixed..."
+                        : "Describe the current progress..."
+                    }
+                    rows={6}
+                    minLength={5}
+                    maxLength={2000}
+                    disabled={saving}
+                    required
+                  />
+
+                  <div className="detail-message-footer">
+
+                    <small>
+                      Minimum 5 characters
+                    </small>
+
+                    <small>
+                      {message.length}/2000
+                    </small>
+
+                  </div>
+
+                </div>
+
+
+                {/* Resolution Information */}
+
+                {status === "resolved" && (
+
+                  <div className="detail-notice">
+
+                    <AlertCircle size={18} />
+
+                    <p>
+
+                      Resolving this ticket will complete
+                      its assignment and recalculate the
+                      service status automatically.
+
+                    </p>
+
+                  </div>
+
+                )}
+
+
+                {/* Submit Button */}
+
+                <div className="detail-form-actions">
+
+                  <button
+                    type="submit"
+                    className="incident-primary"
+                    disabled={saving}
+                  >
+
+                    <Send size={16} />
+
+                    {saving
+                      ? "Submitting..."
+                      : status === "resolved"
+                        ? "Submit Resolution"
+                        : "Update Status"}
+
+                  </button>
+
+                </div>
+
+              </form>
+
+            </div>
+
+          </section>
+
+        )}
+
+
+        {/* Incident Timeline */}
+
+        <section className="detail-section">
+
+          <div className="detail-section-header">
+
+            <div className="detail-section-title">
+
+              <Clock size={18} />
+
+              <h2>Incident Timeline</h2>
+
+            </div>
+
+            <span className="detail-reference">
+
+              {timeline.length} Updates
+
+            </span>
+
+          </div>
+
+
+          {timeline.length === 0 ? (
+
+            <div className="detail-timeline-empty">
+
+              <Clock size={30} />
+
+              <h3>No updates available</h3>
+
+              <p>
+                Incident updates will appear here.
+              </p>
+
+            </div>
+
+          ) : (
+
+            <div className="incident-timeline">
+
+              {timeline.map((update, index) => (
+
+                <div
+                  className={`timeline-item ${
+                    update.status === "resolved"
+                      ? "timeline-resolved"
+                      : ""
+                  }`}
+                  key={update.id || index}
+                >
+
+                  <div className="timeline-dot">
+
+                    {update.status === "resolved" ? (
+
+                      <CheckCircle size={16} />
+
+                    ) : (
+
+                      <Clock size={15} />
+
+                    )}
+
+                  </div>
+
+
+                  <div className="timeline-content">
+
+                    <div className="timeline-header">
+
+                      <StatusBadge
+                        status={update.status}
+                      />
+
+                      <time>
+
+                        {formatDate(update.createdAt)}
+
+                      </time>
+
+                    </div>
+
+                    <p>{update.message}</p>
+
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          )}
+
+        </section>
 
       </div>
 
 
-      {/* Update Incident Form */}
-      {canUpdate && (
-
-        <div className="incident-panel detail-panel">
-
-          <h2>Update Incident Status</h2>
-
-          <form
-            className="detail-update-form"
-            onSubmit={handleSubmit}
-          >
-
-            {/* Status Selection */}
-            <div className="incident-form-group">
-
-              <label htmlFor="status">
-
-                Select Status
-
-              </label>
-
-              <select
-                id="status"
-                value={status}
-                onChange={(e) =>
-                  setStatus(e.target.value)
-                }
-                disabled={saving}
-                required
-              >
-
-                {currentTransitions.map((item) => (
-
-                  <option
-                    key={item}
-                    value={item}
-                  >
-
-                    {item.charAt(0).toUpperCase() +
-                      item.slice(1)}
-
-                  </option>
-
-                ))}
-
-              </select>
-
-            </div>
-
-
-            {/* Update Message */}
-            <div className="incident-form-group">
-
-              <label htmlFor="message">
-
-                {status === "resolved"
-                  ? "Resolution Message"
-                  : "Update Message"}
-
-              </label>
-
-
-              <textarea
-                id="message"
-                value={message}
-                onChange={(e) =>
-                  setMessage(e.target.value)
-                }
-                placeholder={
-                  status === "resolved"
-                    ? "Explain how the problem was fixed..."
-                    : "Describe the current progress..."
-                }
-                rows={5}
-                minLength={5}
-                maxLength={2000}
-                disabled={saving}
-                required
-              />
-
-            </div>
-
-
-            {/* Resolution Information */}
-            {status === "resolved" && (
-
-              <div className="incident-info">
-
-                <AlertCircle size={20} />
-
-                <p>
-                  Resolving this ticket will complete
-                  its assignment and recalculate the
-                  service status automatically.
-                </p>
-
-              </div>
-
-            )}
-
-
-            {/* Submit Button */}
-            <div className="incident-form-actions">
-
-              <button
-                type="submit"
-                className="incident-primary"
-                disabled={saving}
-              >
-
-                <Send size={18} />
-
-                {saving
-                  ? "Submitting..."
-                  : status === "resolved"
-                  ? "Submit Resolution"
-                  : "Update Status"}
-
-              </button>
-
-            </div>
-
-          </form>
-
-        </div>
-
-      )}
-
-
       {/* Resolved Ticket Message */}
+
       {incident.status === "resolved" && (
 
-        <div className="incident-success">
+        <div className="detail-resolved-panel">
 
-          <CheckCircle size={23} />
+          <CheckCircle size={25} />
 
-          This ticket has been resolved successfully.
-          No further updates are allowed.
+          <div>
+
+            <h3>Ticket Resolved</h3>
+
+            <p>
+
+              This ticket has been resolved successfully.
+              No further updates are allowed.
+
+            </p>
+
+          </div>
 
         </div>
 
@@ -730,32 +1128,54 @@ function IncidentDetailsContent({ id }) {
 
 
       {/* Read Only Permission */}
-      {!canUpdate && incident.status !== "resolved" && (
 
-        <div className="incident-info">
+      {!canUpdate &&
+        incident.status !== "resolved" && (
 
-          <AlertCircle size={20} />
+          <div className="detail-readonly-panel">
 
-          <p>
-            You do not have permission to update
-            this ticket.
-          </p>
+            <Lock size={21} />
 
-        </div>
+            <div>
 
-      )}
+              <h3>Read-only Access</h3>
+
+              <p>
+
+                {isMobileTicket
+                  ? "Only the assigned Engineer can update or resolve this Mobile User ticket."
+                  : "You do not have permission to update this ticket."}
+
+              </p>
+
+            </div>
+
+          </div>
+
+        )}
 
 
       {/* Automatic Recovery Result */}
+
       {result && (
 
-        <div className="incident-panel detail-panel">
+        <section className="detail-section">
 
-          <h2>Automatic Status Update</h2>
+          <div className="detail-section-header">
 
-          <div className="detail-meta-grid">
+            <div className="detail-section-title">
 
-            {/* Updated Service Status */}
+              <RefreshCw size={18} />
+
+              <h2>Automatic Status Update</h2>
+
+            </div>
+
+          </div>
+
+
+          <div className="detail-meta-grid detail-recovery-grid">
+
             <div>
 
               <span>Service Status</span>
@@ -767,7 +1187,6 @@ function IncidentDetailsContent({ id }) {
             </div>
 
 
-            {/* Assignment Status */}
             <div>
 
               <span>Assignment Status</span>
@@ -779,12 +1198,13 @@ function IncidentDetailsContent({ id }) {
             </div>
 
 
-            {/* Updated User Availability */}
             {result.recoveredUser && (
 
               <div>
 
-                <span>Assigned User Availability</span>
+                <span>
+                  Assigned Engineer Availability
+                </span>
 
                 <StatusBadge
                   status={result.recoveredUser.availability}
@@ -798,22 +1218,26 @@ function IncidentDetailsContent({ id }) {
 
 
           {/* Next Pending Ticket Assignment */}
+
           {result.nextAssignment?.ticket && (
 
             <div className="next-assignment">
 
-              <h3>Next Pending Ticket Assigned</h3>
+              <div>
 
-              <p>
+                <h3>Next Pending Ticket Assigned</h3>
 
-                Ticket #{result.nextAssignment.ticket.id}
+                <p>
 
-                {" — "}
+                  Ticket #{result.nextAssignment.ticket.id}
 
-                {result.nextAssignment.ticket.title}
+                  {" — "}
 
-              </p>
+                  {result.nextAssignment.ticket.title}
 
+                </p>
+
+              </div>
 
               <Link
                 to={`/dashboard/incidents/${result.nextAssignment.ticket.id}`}
@@ -828,76 +1252,14 @@ function IncidentDetailsContent({ id }) {
 
           )}
 
-        </div>
+        </section>
 
       )}
 
-
-      {/* Incident Timeline */}
-      <div className="incident-panel detail-panel">
-
-        <h2>Incident Timeline</h2>
-
-        {timeline.length === 0 ? (
-
-          <p className="detail-description">
-
-            No timeline updates available.
-
-          </p>
-
-        ) : (
-
-          <div className="incident-timeline">
-
-            {timeline.map((update, index) => (
-
-              <div
-                className="timeline-item"
-                key={update.id || index}
-              >
-
-                <div className="timeline-dot">
-
-                  <Clock size={17} />
-
-                </div>
-
-
-                <div className="timeline-content">
-
-                  <div className="timeline-header">
-
-                    <StatusBadge
-                      status={update.status}
-                    />
-
-                    <span>
-
-                      {new Date(
-                        update.createdAt
-                      ).toLocaleString()}
-
-                    </span>
-
-                  </div>
-
-                  <p>{update.message}</p>
-
-                </div>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        )}
-
-      </div>
-
     </div>
+
   );
+
 }
 
 export default IncidentDetails;
