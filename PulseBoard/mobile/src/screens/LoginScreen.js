@@ -1,8 +1,5 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-} from "react";
+
+import React, { useState, useRef } from "react";
 
 import {
   View,
@@ -11,169 +8,34 @@ import {
   StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
-  Animated,
-  Easing,
   StatusBar,
-  AccessibilityInfo,
 } from "react-native";
 
-import {
-  SafeAreaView,
-} from "react-native-safe-area-context";
-
+import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useAuth } from "../context/AuthContext";
 
-// Reusable Components
-
 import Button from "../components/Button";
 import ErrorMessage from "../components/ErrorMessage";
 
-
-// ==========================================
-// LOGIN SCREEN
-// ==========================================
-
-export default function LoginScreen({
-  navigation,
-  route,
-}) {
+export default function LoginScreen({ navigation, route }) {
 
   const { login } = useAuth();
 
-
-  // ==========================================
-  // FORM STATES
-  // ==========================================
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  const [showPassword, setShowPassword] =
-    useState(false);
-
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const [focusedField, setFocusedField] =
-    useState("");
+  const [focusedField, setFocusedField] = useState("");
 
   const successMessage = route.params?.message;
 
-
-  // ==========================================
-  // AURORA ANIMATION
-  // ==========================================
-
-  const auroraAnimation = useRef(
-    new Animated.Value(0)
-  ).current;
-
-  const entranceAnimation = useRef(
-    new Animated.Value(0)
-  ).current;
-
   const passwordRef = useRef(null);
-
-
-  useEffect(() => {
-
-    let mounted = true;
-    let auroraLoop;
-    let entrance;
-
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((reduceMotion) => {
-
-        if (!mounted) return;
-
-        if (reduceMotion) {
-
-          entranceAnimation.setValue(1);
-
-          return;
-
-        }
-
-        entrance = Animated.timing(
-          entranceAnimation,
-          {
-            toValue: 1,
-            duration: 650,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }
-        );
-
-        entrance.start();
-
-        auroraLoop = Animated.loop(
-
-          Animated.sequence([
-
-            Animated.timing(auroraAnimation, {
-              toValue: 1,
-              duration: 6500,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver: true,
-            }),
-
-            Animated.timing(auroraAnimation, {
-              toValue: 0,
-              duration: 6500,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver: true,
-            }),
-
-          ])
-
-        );
-
-        auroraLoop.start();
-
-      })
-      .catch(() => {
-
-        if (mounted) {
-          entranceAnimation.setValue(1);
-        }
-
-      });
-
-    return () => {
-
-      mounted = false;
-
-      entrance?.stop();
-      auroraLoop?.stop();
-
-    };
-
-  }, [auroraAnimation, entranceAnimation]);
-
-
-  const auroraTranslateY =
-    auroraAnimation.interpolate({
-      inputRange: [0, 1],
-      outputRange: [0, 55],
-    });
-
-  const auroraTranslateX =
-    auroraAnimation.interpolate({
-      inputRange: [0, 1],
-      outputRange: [0, -35],
-    });
-
-  const entranceTranslateY =
-    entranceAnimation.interpolate({
-      inputRange: [0, 1],
-      outputRange: [22, 0],
-    });
-
 
   // ==========================================
   // LOGIN FUNCTION
@@ -189,45 +51,29 @@ export default function LoginScreen({
       message: undefined,
     });
 
-
-    // Email Validation
-
     const emailPattern =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(email.trim())) {
-
-      setError(
-        "Please enter a valid email address."
-      );
-
+      setError("Please enter a valid email address.");
       return;
-
     }
-
-
-    // Password Validation
 
     if (!password) {
-
       setError("Please enter your password.");
-
       return;
-
     }
-
 
     try {
 
       setLoading(true);
 
+      Keyboard.dismiss();
+
       await login(
         email.trim().toLowerCase(),
         password
       );
-
-      // Home Screen opens automatically
-      // through AuthContext and AppNavigator
 
     } catch (err) {
 
@@ -246,7 +92,6 @@ export default function LoginScreen({
 
   }
 
-
   // ==========================================
   // LOGIN SCREEN UI
   // ==========================================
@@ -260,12 +105,10 @@ export default function LoginScreen({
         backgroundColor="#080b19"
       />
 
-
-      {/* =====================================
-          AURORA BACKGROUND
-      ===================================== */}
+      {/* STATIC BACKGROUND */}
 
       <LinearGradient
+        pointerEvents="none"
         colors={[
           "#080b19",
           "#101329",
@@ -275,67 +118,45 @@ export default function LoginScreen({
         style={StyleSheet.absoluteFillObject}
       />
 
+      {/* PURPLE AURORA */}
 
-      {/* Purple Aurora */}
-
-      <Animated.View
+      <View
         pointerEvents="none"
-        style={[
-          styles.purpleAurora,
-          {
-            transform: [
-              {
-                translateY: auroraTranslateY,
-              },
-              {
-                translateX: auroraTranslateX,
-              },
-            ],
-          },
-        ]}
+        style={styles.purpleAurora}
       >
 
         <LinearGradient
+          pointerEvents="none"
           colors={[
-            "rgba(139, 92, 246, 0.35)",
-            "rgba(109, 40, 217, 0.12)",
-            "rgba(109, 40, 217, 0)",
+            "rgba(139,92,246,0.35)",
+            "rgba(109,40,217,0.12)",
+            "rgba(109,40,217,0)",
           ]}
           style={styles.auroraGradient}
         />
 
-      </Animated.View>
+      </View>
 
+      {/* CYAN AURORA */}
 
-      {/* Cyan Aurora */}
-
-      <Animated.View
+      <View
         pointerEvents="none"
-        style={[
-          styles.cyanAurora,
-          {
-            transform: [
-              {
-                translateY: auroraTranslateY,
-              },
-            ],
-          },
-        ]}
+        style={styles.cyanAurora}
       >
 
         <LinearGradient
+          pointerEvents="none"
           colors={[
-            "rgba(6, 182, 212, 0)",
-            "rgba(6, 182, 212, 0.12)",
-            "rgba(6, 182, 212, 0.25)",
+            "rgba(6,182,212,0)",
+            "rgba(6,182,212,0.12)",
+            "rgba(6,182,212,0.25)",
           ]}
           style={styles.auroraGradient}
         />
 
-      </Animated.View>
+      </View>
 
-
-      {/* Decorative Rings */}
+      {/* DECORATIVE RINGS */}
 
       <View
         pointerEvents="none"
@@ -347,11 +168,11 @@ export default function LoginScreen({
         style={styles.decorativeRingTwo}
       />
 
-
       <SafeAreaView style={styles.safeArea}>
 
         <KeyboardAvoidingView
           style={styles.container}
+          enabled={Platform.OS === "ios"}
           behavior={
             Platform.OS === "ios"
               ? "padding"
@@ -360,29 +181,16 @@ export default function LoginScreen({
         >
 
           <ScrollView
-            contentContainerStyle={
-              styles.scrollContent
-            }
-            keyboardShouldPersistTaps="handled"
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="always"
+            keyboardDismissMode="none"
+            automaticallyAdjustKeyboardInsets={false}
             showsVerticalScrollIndicator={false}
+            removeClippedSubviews={false}
           >
 
-            <Animated.View
-              style={[
-                styles.screenContent,
-                {
-                  opacity: entranceAnimation,
-
-                  transform: [
-                    {
-                      translateY:
-                        entranceTranslateY,
-                    },
-                  ],
-                },
-              ]}
-            >
-
+            <View style={styles.screenContent}>
 
               {/* =================================
                   APP BRANDING
@@ -413,7 +221,6 @@ export default function LoginScreen({
 
                 </View>
 
-
                 <Text style={styles.brandName}>
                   PulseBoard
                 </Text>
@@ -422,32 +229,23 @@ export default function LoginScreen({
                   CUSTOMER SUPPORT
                 </Text>
 
-
-                {/* Brand Heading */}
-
                 <View style={styles.brandHeadingBox}>
 
                   <Text style={styles.brandHeading}>
                     Report. Track.
                   </Text>
 
-                  <Text
-                    style={styles.brandHeadingAccent}
-                  >
+                  <Text style={styles.brandHeadingAccent}>
                     Resolve.
                   </Text>
 
                 </View>
-
 
                 <Text style={styles.brandDescription}>
                   Your support journey, simplified.
                   Report service issues and track
                   your tickets in one place.
                 </Text>
-
-
-                {/* Portal Indicator */}
 
                 <View style={styles.portalBadge}>
 
@@ -461,40 +259,29 @@ export default function LoginScreen({
 
               </View>
 
-
               {/* =================================
-                  GLASS LOGIN CARD
+                  LOGIN CARD
               ================================= */}
 
               <View style={styles.cardWrapper}>
 
-                <BlurView
-                  intensity={
-                    Platform.OS === "ios" ? 30 : 0
-                  }
-                  tint="dark"
-                  style={styles.glassCard}
-                >
+                <View style={styles.glassCard}>
 
                   <LinearGradient
                     pointerEvents="none"
                     colors={[
-                      "rgba(255, 255, 255, 0.07)",
-                      "rgba(255, 255, 255, 0.015)",
+                      "rgba(255,255,255,0.07)",
+                      "rgba(255,255,255,0.015)",
                     ]}
-                    style={
-                      StyleSheet.absoluteFillObject
-                    }
+                    style={StyleSheet.absoluteFillObject}
                   />
 
-
-                  {/* Card Top Highlight */}
-
                   <LinearGradient
+                    pointerEvents="none"
                     colors={[
                       "transparent",
                       "#a78bfa",
-                      "#67e8f9",
+                      "#22d3ee",
                       "transparent",
                     ]}
                     start={{ x: 0, y: 0 }}
@@ -502,8 +289,7 @@ export default function LoginScreen({
                     style={styles.cardHighlight}
                   />
 
-
-                  {/* Login Heading */}
+                  {/* FORM HEADER */}
 
                   <View style={styles.formHeader}>
 
@@ -516,16 +302,12 @@ export default function LoginScreen({
                     </Text>
 
                     <Text style={styles.subtitle}>
-                      Sign in to manage your
-                      support tickets.
+                      Sign in to access your customer account.
                     </Text>
 
                   </View>
 
-
-                  {/* =============================
-                      SIGNUP SUCCESS MESSAGE
-                  ============================= */}
+                  {/* SUCCESS MESSAGE */}
 
                   {successMessage ? (
 
@@ -537,19 +319,13 @@ export default function LoginScreen({
                         color="#4ade80"
                       />
 
-                      <View
-                        style={styles.messageContent}
-                      >
+                      <View style={styles.messageContent}>
 
-                        <Text
-                          style={styles.successHeading}
-                        >
-                          Account Created
+                        <Text style={styles.successHeading}>
+                          Account created successfully
                         </Text>
 
-                        <Text
-                          style={styles.successText}
-                        >
+                        <Text style={styles.successText}>
                           {successMessage}
                         </Text>
 
@@ -559,10 +335,7 @@ export default function LoginScreen({
 
                   ) : null}
 
-
-                  {/* =============================
-                      ERROR MESSAGE
-                  ============================= */}
+                  {/* ERROR MESSAGE */}
 
                   <ErrorMessage
                     message={error}
@@ -572,10 +345,9 @@ export default function LoginScreen({
                     textStyle={styles.errorText}
                   />
 
-
-                  {/* =============================
-                      EMAIL ADDRESS
-                  ============================= */}
+                  {/* =================================
+                      EMAIL INPUT
+                  ================================= */}
 
                   <View style={styles.formGroup}>
 
@@ -590,21 +362,24 @@ export default function LoginScreen({
                         focusedField === "email" &&
                           styles.focusedInput,
 
-                        loading &&
-                          styles.disabledInput,
+                        loading && styles.disabledInput,
                       ]}
                     >
 
-                      <Ionicons
-                        name="mail-outline"
-                        size={21}
-                        color={
-                          focusedField === "email"
-                            ? "#c4b5fd"
-                            : "#94a3b8"
-                        }
-                        style={styles.inputIcon}
-                      />
+                      <View pointerEvents="none">
+
+                        <Ionicons
+                          name="mail-outline"
+                          size={21}
+                          color={
+                            focusedField === "email"
+                              ? "#c4b5fd"
+                              : "#94a3b8"
+                          }
+                          style={styles.inputIcon}
+                        />
+
+                      </View>
 
                       <TextInput
                         style={styles.input}
@@ -612,22 +387,38 @@ export default function LoginScreen({
                         placeholderTextColor="#78869e"
                         value={email}
                         onChangeText={setEmail}
+
                         keyboardType="email-address"
                         autoCapitalize="none"
                         autoCorrect={false}
-                        autoComplete="email"
+
+                        autoFocus={false}
+                        autoComplete="off"
+                        importantForAutofill="no"
+
                         maxLength={255}
                         editable={!loading}
+                        showSoftInputOnFocus={true}
+
                         returnKeyType="next"
+                        blurOnSubmit={false}
+
                         onSubmitEditing={() =>
                           passwordRef.current?.focus()
                         }
+
                         onFocus={() =>
                           setFocusedField("email")
                         }
+
                         onBlur={() =>
-                          setFocusedField("")
+                          setFocusedField((current) =>
+                            current === "email"
+                              ? ""
+                              : current
+                          )
                         }
+
                         selectionColor="#a78bfa"
                         accessibilityLabel="Email Address"
                       />
@@ -636,10 +427,9 @@ export default function LoginScreen({
 
                   </View>
 
-
-                  {/* =============================
-                      PASSWORD
-                  ============================= */}
+                  {/* =================================
+                      PASSWORD INPUT
+                  ================================= */}
 
                   <View style={styles.formGroup}>
 
@@ -654,21 +444,24 @@ export default function LoginScreen({
                         focusedField === "password" &&
                           styles.focusedInput,
 
-                        loading &&
-                          styles.disabledInput,
+                        loading && styles.disabledInput,
                       ]}
                     >
 
-                      <Ionicons
-                        name="lock-closed-outline"
-                        size={21}
-                        color={
-                          focusedField === "password"
-                            ? "#c4b5fd"
-                            : "#94a3b8"
-                        }
-                        style={styles.inputIcon}
-                      />
+                      <View pointerEvents="none">
+
+                        <Ionicons
+                          name="lock-closed-outline"
+                          size={21}
+                          color={
+                            focusedField === "password"
+                              ? "#c4b5fd"
+                              : "#94a3b8"
+                          }
+                          style={styles.inputIcon}
+                        />
+
+                      </View>
 
                       <TextInput
                         ref={passwordRef}
@@ -677,36 +470,49 @@ export default function LoginScreen({
                         placeholderTextColor="#78869e"
                         value={password}
                         onChangeText={setPassword}
+
                         secureTextEntry={!showPassword}
                         autoCapitalize="none"
                         autoCorrect={false}
-                        autoComplete="current-password"
+
+                        autoFocus={false}
+                        autoComplete="off"
+                        importantForAutofill="no"
+
                         maxLength={72}
                         editable={!loading}
+                        showSoftInputOnFocus={true}
+
                         returnKeyType="done"
+
                         onSubmitEditing={handleLogin}
+
                         onFocus={() =>
                           setFocusedField("password")
                         }
+
                         onBlur={() =>
-                          setFocusedField("")
+                          setFocusedField((current) =>
+                            current === "password"
+                              ? ""
+                              : current
+                          )
                         }
+
                         selectionColor="#a78bfa"
                         accessibilityLabel="Password"
                       />
 
-
-                      {/* Show / Hide Password */}
+                      {/* SHOW / HIDE PASSWORD */}
 
                       <Button
+                        style={styles.passwordToggle}
                         onPress={() =>
                           setShowPassword(
                             (previous) => !previous
                           )
                         }
-                        style={styles.passwordToggle}
-                        activeOpacity={0.7}
-                        accessibilityRole="button"
+                        disabled={loading}
                         accessibilityLabel={
                           showPassword
                             ? "Hide password"
@@ -721,7 +527,7 @@ export default function LoginScreen({
                               : "eye-outline"
                           }
                           size={21}
-                          color="#a5b4c9"
+                          color="#94a3b8"
                         />
 
                       </Button>
@@ -730,19 +536,11 @@ export default function LoginScreen({
 
                   </View>
 
+                  {/* =================================
+                      SIGN IN BUTTON
+                  ================================= */}
 
-                  {/* =============================
-                      GRADIENT LOGIN BUTTON
-                  ============================= */}
-
-                  <View
-                    style={[
-                      styles.buttonWrapper,
-
-                      loading &&
-                        styles.disabledButton,
-                    ]}
-                  >
+                  <View style={styles.buttonWrapper}>
 
                     <LinearGradient
                       colors={[
@@ -758,35 +556,21 @@ export default function LoginScreen({
                       <Button
                         title="Sign In"
                         onPress={handleLogin}
-                        disabled={loading}
                         loading={loading}
                         loadingText="Signing in..."
-                        loadingStyle={
-                          styles.loadingContent
-                        }
-                        indicatorColor="#ffffff"
-                        activeOpacity={0.8}
+                        disabled={loading}
                         style={styles.button}
                         textStyle={styles.buttonText}
-                        accessibilityState={{
-                          disabled: loading,
-                          busy: loading,
-                        }}
+                        loadingStyle={styles.loadingContent}
+                        indicatorColor="#ffffff"
+                        activeOpacity={0.8}
                       >
 
-                        <View
-                          style={styles.buttonContent}
-                        >
+                        <View style={styles.buttonContent}>
 
-                          <View
-                            style={
-                              styles.buttonIconSpacer
-                            }
-                          />
+                          <View style={styles.buttonIconSpacer} />
 
-                          <Text
-                            style={styles.buttonText}
-                          >
+                          <Text style={styles.buttonText}>
                             Sign In
                           </Text>
 
@@ -804,10 +588,9 @@ export default function LoginScreen({
 
                   </View>
 
-
-                  {/* =============================
+                  {/* =================================
                       SIGNUP LINK
-                  ============================= */}
+                  ================================= */}
 
                   <View style={styles.footer}>
 
@@ -817,21 +600,20 @@ export default function LoginScreen({
 
                     <Button
                       title="Create Account"
-                      onPress={() =>
-                        navigation.navigate("Signup")
-                      }
-                      disabled={loading}
                       style={styles.signupButton}
                       textStyle={styles.signupLink}
-                      activeOpacity={0.7}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        navigation.navigate("Signup");
+                      }}
+                      disabled={loading}
                     />
 
                   </View>
 
-                </BlurView>
+                </View>
 
               </View>
-
 
               {/* =================================
                   CUSTOMER ACCESS INFORMATION
@@ -856,23 +638,20 @@ export default function LoginScreen({
                   </Text>
 
                   <Text style={styles.infoText}>
-                    Use your customer account to
-                    submit service issues and
-                    view ticket updates.
+                    This portal is for customers to
+                    report issues and track their
+                    support tickets.
                   </Text>
 
                 </View>
 
               </View>
 
-
               {/* =================================
                   APP FOOTER
               ================================= */}
 
-              <View
-                style={styles.appFooterContainer}
-              >
+              <View style={styles.appFooterContainer}>
 
                 <View style={styles.footerBrand}>
 
@@ -900,7 +679,7 @@ export default function LoginScreen({
 
               </View>
 
-            </Animated.View>
+            </View>
 
           </ScrollView>
 
@@ -914,20 +693,16 @@ export default function LoginScreen({
 
 }
 
-
 // ==========================================
-// STYLES
+// DARK AURORA STYLES
 // ==========================================
 
 const styles = StyleSheet.create({
 
-  // ========================================
-  // ROOT BACKGROUND
-  // ========================================
-
   root: {
     flex: 1,
     backgroundColor: "#080b19",
+    overflow: "hidden",
   },
 
   safeArea: {
@@ -936,6 +711,10 @@ const styles = StyleSheet.create({
   },
 
   container: {
+    flex: 1,
+  },
+
+  scrollView: {
     flex: 1,
   },
 
@@ -951,7 +730,6 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 460,
   },
-
 
   // ========================================
   // AURORA BACKGROUND
@@ -982,62 +760,44 @@ const styles = StyleSheet.create({
     borderRadius: 220,
   },
 
-
-  // ========================================
-  // DECORATIVE BACKGROUND RINGS
-  // ========================================
-
   decorativeRingOne: {
     position: "absolute",
-    top: 80,
-    right: -120,
-    width: 290,
-    height: 290,
-    borderRadius: 145,
+    top: -90,
+    right: -100,
+    width: 310,
+    height: 310,
+    borderRadius: 155,
     borderWidth: 1,
-    borderColor: "rgba(167, 139, 250, 0.09)",
+    borderColor: "rgba(167,139,250,0.10)",
   },
 
   decorativeRingTwo: {
     position: "absolute",
-    top: 110,
-    right: -90,
-    width: 230,
-    height: 230,
-    borderRadius: 115,
+    bottom: -90,
+    left: -100,
+    width: 290,
+    height: 290,
+    borderRadius: 145,
     borderWidth: 1,
-    borderColor: "rgba(167, 139, 250, 0.06)",
+    borderColor: "rgba(34,211,238,0.08)",
   },
 
-
   // ========================================
-  // BRAND SECTION
+  // APP BRANDING
   // ========================================
 
   brandContainer: {
     alignItems: "center",
-    paddingHorizontal: 12,
     paddingTop: 14,
     paddingBottom: 28,
   },
 
-
-  // ========================================
-  // GRADIENT LOGO
-  // ========================================
-
   logoOuter: {
     padding: 5,
     borderRadius: 24,
-
-    backgroundColor:
-      "rgba(139, 92, 246, 0.10)",
-
+    backgroundColor: "rgba(139,92,246,0.10)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167, 139, 250, 0.22)",
-
+    borderColor: "rgba(167,139,250,0.22)",
     shadowColor: "#8b5cf6",
     shadowOffset: {
       width: 0,
@@ -1046,7 +806,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 22,
     elevation: 8,
-
     marginBottom: 17,
   },
 
@@ -1056,17 +815,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255, 255, 255, 0.25)",
+    borderColor: "rgba(255,255,255,0.25)",
   },
-
-
-  // ========================================
-  // BRAND NAME
-  // ========================================
 
   brandName: {
     color: "#f8fafc",
@@ -1082,11 +833,6 @@ const styles = StyleSheet.create({
     letterSpacing: 2.6,
     marginTop: 7,
   },
-
-
-  // ========================================
-  // BRAND HEADING
-  // ========================================
 
   brandHeadingBox: {
     marginTop: 26,
@@ -1109,15 +855,11 @@ const styles = StyleSheet.create({
     letterSpacing: -1.3,
     lineHeight: 41,
     textAlign: "center",
-
-    textShadowColor:
-      "rgba(139, 92, 246, 0.35)",
-
+    textShadowColor: "rgba(139,92,246,0.35)",
     textShadowOffset: {
       width: 0,
       height: 0,
     },
-
     textShadowRadius: 16,
   },
 
@@ -1130,7 +872,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 
-
   // ========================================
   // CUSTOMER PORTAL BADGE
   // ========================================
@@ -1139,19 +880,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-
     paddingHorizontal: 13,
     paddingVertical: 8,
-
     borderRadius: 20,
     borderWidth: 1,
-
-    borderColor:
-      "rgba(74, 222, 128, 0.20)",
-
-    backgroundColor:
-      "rgba(74, 222, 128, 0.065)",
-
+    borderColor: "rgba(74,222,128,0.20)",
+    backgroundColor: "rgba(74,222,128,0.065)",
     marginTop: 19,
   },
 
@@ -1160,7 +894,6 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
     backgroundColor: "#4ade80",
-
     shadowColor: "#4ade80",
     shadowOffset: {
       width: 0,
@@ -1178,48 +911,30 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
 
-
   // ========================================
-  // GLASS CARD WRAPPER
+  // LOGIN CARD
   // ========================================
 
   cardWrapper: {
     borderRadius: 26,
-
     shadowColor: "#000000",
-
     shadowOffset: {
       width: 0,
       height: 15,
     },
-
     shadowOpacity: 0.35,
     shadowRadius: 28,
     elevation: 8,
   },
 
-
-  // ========================================
-  // GLASS LOGIN CARD
-  // ========================================
-
   glassCard: {
     position: "relative",
-
     paddingHorizontal: 23,
     paddingTop: 28,
     paddingBottom: 23,
-
-    backgroundColor:
-      Platform.OS === "ios"
-        ? "rgba(21, 27, 48, 0.48)"
-        : "rgba(21, 27, 48, 0.92)",
-
+    backgroundColor: "rgba(21,27,48,0.92)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255, 255, 255, 0.15)",
-
+    borderColor: "rgba(255,255,255,0.15)",
     borderRadius: 26,
     overflow: "hidden",
   },
@@ -1231,7 +946,6 @@ const styles = StyleSheet.create({
     right: "12%",
     height: 1,
   },
-
 
   // ========================================
   // FORM HEADER
@@ -1263,9 +977,8 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
 
-
   // ========================================
-  // FORM GROUP
+  // FORM INPUTS
   // ========================================
 
   formGroup: {
@@ -1279,43 +992,19 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
-
-  // ========================================
-  // GLASS INPUT CONTAINER
-  // ========================================
-
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-
-    minHeight: 58,
-
-    backgroundColor:
-      "rgba(5, 10, 24, 0.45)",
-
+    height: 58,
+    backgroundColor: "rgba(5,10,24,0.45)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255, 255, 255, 0.12)",
-
+    borderColor: "rgba(255,255,255,0.12)",
     borderRadius: 14,
   },
 
   focusedInput: {
     borderColor: "#a78bfa",
-
-    backgroundColor:
-      "rgba(139, 92, 246, 0.065)",
-
-    shadowColor: "#8b5cf6",
-
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
+    backgroundColor: "rgba(139,92,246,0.065)",
   },
 
   disabledInput: {
@@ -1327,35 +1016,21 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
 
-
-  // ========================================
-  // EMAIL INPUT
-  // ========================================
-
   input: {
     flex: 1,
     minWidth: 0,
-    minHeight: 56,
-
-    paddingVertical: 13,
+    height: 56,
+    paddingVertical: 0,
     paddingRight: 15,
-
     fontSize: 14,
     color: "#f1f5f9",
   },
 
-
-  // ========================================
-  // PASSWORD INPUT
-  // ========================================
-
   passwordInput: {
     flex: 1,
     minWidth: 0,
-    minHeight: 56,
-
-    paddingVertical: 13,
-
+    height: 56,
+    paddingVertical: 0,
     fontSize: 14,
     color: "#f1f5f9",
   },
@@ -1369,22 +1044,18 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
   },
 
-
   // ========================================
-  // GRADIENT BUTTON
+  // SIGN IN BUTTON
   // ========================================
 
   buttonWrapper: {
     marginTop: 7,
     borderRadius: 15,
-
     shadowColor: "#7c3aed",
-
     shadowOffset: {
       width: 0,
       height: 8,
     },
-
     shadowOpacity: 0.4,
     shadowRadius: 18,
     elevation: 7,
@@ -1393,11 +1064,8 @@ const styles = StyleSheet.create({
   buttonGradient: {
     borderRadius: 15,
     overflow: "hidden",
-
     borderWidth: 1,
-
-    borderColor:
-      "rgba(196, 181, 253, 0.30)",
+    borderColor: "rgba(196,181,253,0.30)",
   },
 
   button: {
@@ -1426,10 +1094,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
-  disabledButton: {
-    opacity: 0.6,
-  },
-
   loadingContent: {
     flexDirection: "row",
     alignItems: "center",
@@ -1437,23 +1101,16 @@ const styles = StyleSheet.create({
     gap: 11,
   },
 
-
   // ========================================
   // ERROR MESSAGE
   // ========================================
 
   errorBox: {
-    backgroundColor:
-      "rgba(244, 63, 94, 0.09)",
-
+    backgroundColor: "rgba(244,63,94,0.09)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(244, 63, 94, 0.24)",
-
+    borderColor: "rgba(244,63,94,0.24)",
     borderLeftWidth: 3,
     borderLeftColor: "#fb7185",
-
     borderRadius: 12,
     padding: 14,
     marginBottom: 22,
@@ -1472,24 +1129,17 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
-
   // ========================================
-  // SIGNUP SUCCESS MESSAGE
+  // SUCCESS MESSAGE
   // ========================================
 
   successBox: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 12,
-
-    backgroundColor:
-      "rgba(34, 197, 94, 0.08)",
-
+    backgroundColor: "rgba(34,197,94,0.08)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(34, 197, 94, 0.23)",
-
+    borderColor: "rgba(34,197,94,0.23)",
     borderRadius: 12,
     padding: 14,
     marginBottom: 22,
@@ -1513,7 +1163,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
-
   // ========================================
   // SIGNUP LINK
   // ========================================
@@ -1523,16 +1172,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     flexWrap: "wrap",
-
     gap: 7,
-
     marginTop: 23,
     paddingTop: 20,
-
     borderTopWidth: 1,
-
-    borderTopColor:
-      "rgba(255, 255, 255, 0.08)",
+    borderTopColor: "rgba(255,255,255,0.08)",
   },
 
   footerText: {
@@ -1553,7 +1197,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-
   // ========================================
   // CUSTOMER ACCESS INFORMATION
   // ========================================
@@ -1562,18 +1205,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 13,
-
     marginTop: 19,
     padding: 16,
-
-    backgroundColor:
-      "rgba(34, 211, 238, 0.045)",
-
+    backgroundColor: "rgba(34,211,238,0.045)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(34, 211, 238, 0.16)",
-
+    borderColor: "rgba(34,211,238,0.16)",
     borderRadius: 17,
   },
 
@@ -1581,15 +1217,9 @@ const styles = StyleSheet.create({
     width: 45,
     height: 45,
     borderRadius: 13,
-
-    backgroundColor:
-      "rgba(34, 211, 238, 0.08)",
-
+    backgroundColor: "rgba(34,211,238,0.08)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(34, 211, 238, 0.15)",
-
+    borderColor: "rgba(34,211,238,0.15)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1611,7 +1241,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 19,
   },
-
 
   // ========================================
   // APP FOOTER
