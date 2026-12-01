@@ -8,9 +8,21 @@ body {
   font-family: Arial, sans-serif;
   background: #101612;
   color: white;
+  min-width: 320px;
 }
 
 button,
 input {
   font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #b5ed78;
+  outline-offset: 5px;
 }

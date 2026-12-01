@@ -1,23 +1,29 @@
-import { useState } from "react";
 import Navbar from "./components/Navbar";
-import IntroCard from "./components/IntroCard";
+import Hero from "./components/Hero";
+import Features from "./components/Features";
+import About from "./components/About";
+import Footer from "./components/Footer";
+
+import useReducedMotion from "./hooks/useReducedMotion";
+
 import "./App.css";
 
 function App() {
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-  );
+  const reducedMotion = useReducedMotion();
 
   return (
     <div className="app">
-      <Navbar
-        reducedMotion={reducedMotion}
-        setReducedMotion={setReducedMotion}
-      />
+      <Navbar />
 
-      <IntroCard reducedMotion={reducedMotion} />
+      <main>
+        <Hero reducedMotion={reducedMotion} />
+
+        <Features />
+
+        <About reducedMotion={reducedMotion} />
+      </main>
+
+      <Footer />
     </div>
   );
 }

@@ -1,19 +1,15 @@
-function Navbar({ reducedMotion, setReducedMotion }) {
+function Navbar() {
   return (
     <nav className="navbar">
-      <h2 className="logo">Motion.</h2>
+      <a href="#home" className="logo">
+        Motion.
+      </a>
 
-      <label className="motion-toggle">
-        <input
-          type="checkbox"
-          checked={reducedMotion}
-          onChange={(e) =>
-            setReducedMotion(e.target.checked)
-          }
-        />
-
-        Reduce Motion
-      </label>
+      <div className="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+      </div>
     </nav>
   );
 }

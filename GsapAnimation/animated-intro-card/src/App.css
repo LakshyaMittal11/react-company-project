@@ -10,139 +10,238 @@
   justify-content: space-between;
   align-items: center;
   padding: 25px 8%;
-  gap: 15px;
+  gap: 20px;
 }
 
 .logo {
-  color: #b5ed78;
   font-size: 28px;
+  font-weight: bold;
+  color: #b5ed78;
 }
 
-.motion-toggle {
+.nav-links {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  cursor: pointer;
+  flex-wrap: wrap;
+  gap: 30px;
 }
 
-.motion-toggle input {
-  accent-color: #b5ed78;
+.nav-links a:hover {
+  color: #b5ed78;
 }
 
 /* Hero Section */
 
 .hero {
   min-height: 80vh;
-  display: grid;
-  place-items: center;
-  padding: 30px 20px;
-}
-
-/* Intro Card */
-
-.intro-card {
-  width: 100%;
-  max-width: 650px;
-  padding: 60px 40px;
-  background: #1c251e;
-  border: 1px solid #354638;
-  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
+  padding: 60px 20px;
+  gap: 25px;
 }
 
-.subtitle {
-  display: inline-block;
+.hero-tag {
   color: #b5ed78;
   font-size: 13px;
   letter-spacing: 3px;
 }
 
-.intro-card h1 {
-  font-size: clamp(32px, 6vw, 64px);
-  line-height: 1.15;
-  margin: 25px 0;
+.hero-heading {
+  font-size: clamp(36px, 7vw, 85px);
+  line-height: 1.1;
 }
 
-.intro-card h1 span {
+.hero-heading span {
   color: #b5ed78;
 }
 
-.intro-card p {
-  color: #b8c5ba;
+.hero-description {
+  max-width: 600px;
   font-size: 18px;
-  line-height: 1.6;
-  margin-bottom: 30px;
+  line-height: 1.7;
+  color: #b8c5ba;
 }
 
-/* Button */
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
 
-.hero-btn {
-  background: #b5ed78;
-  color: #101612;
-  border: none;
+/* Reusable Button */
+
+.btn {
+  padding: 15px 30px;
   border-radius: 10px;
-  padding: 15px 32px;
+  font-size: 16px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.hero-btn:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 5px;
+.btn-primary {
+  background: #b5ed78;
+  color: #101612;
+  border: 1px solid #b5ed78;
 }
 
-/* Technology Tags */
-
-.tags {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 30px;
+.btn-secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid #657568;
 }
 
-.tag {
-  background: #ffffff0d;
-  border: 1px solid #ffffff15;
-  padding: 10px 16px;
-  border-radius: 30px;
-  font-size: 13px;
+/* Features Section */
+
+.features {
+  padding: 80px 8%;
 }
 
-/* Responsive Design */
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.feature-card {
+  background: #1c251e;
+  border: 1px solid #354638;
+  padding: 30px;
+  border-radius: 18px;
+  transition: transform 0.3s ease,
+              border-color 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  border-color: #b5ed78;
+}
+
+.feature-icon {
+  display: inline-block;
+  color: #b5ed78;
+  font-size: 35px;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-size: 21px;
+  margin-bottom: 15px;
+}
+
+.feature-card p {
+  color: #b8c5ba;
+  line-height: 1.6;
+}
+
+/* About Section */
+
+.about {
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.about h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  margin-bottom: 20px;
+}
+
+.about p {
+  max-width: 650px;
+  margin: 0 auto 30px;
+  color: #b8c5ba;
+  line-height: 1.8;
+}
+
+/* Footer */
+
+.footer {
+  padding: 25px 20px;
+  text-align: center;
+  border-top: 1px solid #354638;
+  color: #b8c5ba;
+  font-size: 14px;
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 1024px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .features {
+    padding: 60px 5%;
+  }
+}
+
+/* Mobile Responsive */
 
 @media (max-width: 600px) {
   .navbar {
+    flex-direction: column;
     padding: 20px;
   }
 
-  .logo {
-    font-size: 22px;
+  .nav-links {
+    justify-content: center;
+    gap: 20px;
+    font-size: 14px;
   }
 
-  .motion-toggle {
-    font-size: 12px;
+  .hero {
+    min-height: 70vh;
+    padding: 45px 20px;
   }
 
-  .intro-card {
-    padding: 35px 20px;
+  .hero-tag {
+    font-size: 11px;
   }
 
-  .intro-card p {
+  .hero-description {
     font-size: 16px;
   }
 
-  .subtitle {
-    font-size: 10px;
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+    gap: 15px;
   }
 
-  .hero-btn {
+  .hero-buttons .btn {
     width: 100%;
   }
 
-  .tag {
-    font-size: 11px;
-    padding: 8px 12px;
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-card {
+    padding: 25px;
+  }
+
+  .about {
+    padding: 50px 20px;
+  }
+}
+
+/* Reduced Motion Support */
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-card {
+    transition: none;
+  }
+
+  .feature-card:hover {
+    transform: none;
   }
 }
