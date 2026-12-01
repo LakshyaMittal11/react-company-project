@@ -1,0 +1,148 @@
+
+.app {
+  min-height: 100vh;
+}
+
+/* Navbar */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 8%;
+  gap: 15px;
+}
+
+.logo {
+  color: #b5ed78;
+  font-size: 28px;
+}
+
+.motion-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.motion-toggle input {
+  accent-color: #b5ed78;
+}
+
+/* Hero Section */
+
+.hero {
+  min-height: 80vh;
+  display: grid;
+  place-items: center;
+  padding: 30px 20px;
+}
+
+/* Intro Card */
+
+.intro-card {
+  width: 100%;
+  max-width: 650px;
+  padding: 60px 40px;
+  background: #1c251e;
+  border: 1px solid #354638;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.subtitle {
+  display: inline-block;
+  color: #b5ed78;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.intro-card h1 {
+  font-size: clamp(32px, 6vw, 64px);
+  line-height: 1.15;
+  margin: 25px 0;
+}
+
+.intro-card h1 span {
+  color: #b5ed78;
+}
+
+.intro-card p {
+  color: #b8c5ba;
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+/* Button */
+
+.hero-btn {
+  background: #b5ed78;
+  color: #101612;
+  border: none;
+  border-radius: 10px;
+  padding: 15px 32px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hero-btn:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 5px;
+}
+
+/* Technology Tags */
+
+.tags {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.tag {
+  background: #ffffff0d;
+  border: 1px solid #ffffff15;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 20px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .motion-toggle {
+    font-size: 12px;
+  }
+
+  .intro-card {
+    padding: 35px 20px;
+  }
+
+  .intro-card p {
+    font-size: 16px;
+  }
+
+  .subtitle {
+    font-size: 10px;
+  }
+
+  .hero-btn {
+    width: 100%;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+}
