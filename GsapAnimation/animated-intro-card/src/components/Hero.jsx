@@ -1,18 +1,15 @@
-
-import { useRef } from "react";
+import { useRef, useLayoutEffect } from "react";
 import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import Button from "./Button";
-
-gsap.registerPlugin(useGSAP);
+import Portrait from "./Portrait";
 
 function Hero({ reducedMotion }) {
   const container = useRef(null);
 
-  useGSAP(
-    () => {
-      if (reducedMotion) return;
+  useLayoutEffect(() => {
+    if (reducedMotion) return;
 
+    const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: {
           duration: 0.8,
@@ -20,87 +17,75 @@ function Hero({ reducedMotion }) {
         },
       });
 
-      // Tag animation
       tl.from(".hero-tag", {
         y: 30,
         opacity: 0,
       });
 
-      // Heading animation
-      tl.from(
-        ".hero-heading",
-        {
-          y: 50,
-          opacity: 0,
-        },
-        "-=0.4"
-      );
+      tl.from(".hero-heading", {
+        y: 50,
+        opacity: 0,
+      }, "-=0.4");
 
-      // Description animation
-      tl.from(
-        ".hero-description",
-        {
-          y: 30,
-          opacity: 0,
-        },
-        "-=0.4"
-      );
+      tl.from(".hero-description", {
+        y: 30,
+        opacity: 0,
+      }, "-=0.4");
 
-      // Buttons animation
-      tl.from(
-        ".hero-buttons",
-        {
-          y: 20,
-          opacity: 0,
-        },
-        "-=0.3"
-      );
-    },
-    {
-      scope: container,
-      dependencies: [reducedMotion],
-      revertOnUpdate: true,
-    }
-  );
+      tl.from(".hero-buttons", {
+        y: 20,
+        opacity: 0,
+      }, "-=0.3");
 
-  function scrollToSection(id) {
-    document.getElementById(id)?.scrollIntoView({
+      tl.from(".portrait-wrapper", {
+        scale: 0.85,
+        opacity: 0,
+        rotateY: -15,
+      }, "-=0.5");
+
+    }, container);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
+  function exploreProjects() {
+    document.getElementById("projects")?.scrollIntoView({
       behavior: reducedMotion ? "instant" : "smooth",
     });
   }
 
   return (
-    <section className="hero" id="home" ref={container}>
-      <span className="hero-tag">
-        DESIGN WITHOUT LIMITS
-      </span>
+    <section
+      className="hero"
+      id="home"
+      ref={container}
+    >
+      <div className="hero-content">
+        <span className="hero-tag">
+          HELLO, I'M LAKSHYA MITTAL
+        </span>
 
-      <h1 className="hero-heading">
-        Every Scroll
-        <br />
-        <span>Tell a story</span>
-      </h1>
+        <h1 className="hero-heading">
+          Creative Developer
+          <span> & Designer.</span>
+        </h1>
 
-      <p className="hero-description">
-        Explore intractive scroll experiences with React and gsap.
-              </p>
+        <p className="hero-description">
+          Building interactive digital experiences
+          using React.js, GSAP and modern web technologies.
+        </p>
 
-      <div className="hero-buttons">
-        <Button
-          reducedMotion={reducedMotion}
-          onClick={() => scrollToSection("discover")}
-        >
-          Start Exploring 
-        </Button>
-
-        <Button
-          variant="secondary"
-          reducedMotion={reducedMotion}
-          onClick={() => scrollToSection("create")}
-        >
-          Get Started
-        </Button>
+        <div className="hero-buttons">
+          <Button
+            reducedMotion={reducedMotion}
+            onClick={exploreProjects}
+          >
+            Explore My Work ↓
+          </Button>
+        </div>
       </div>
+
+      <Portrait />
     </section>
   );
 }

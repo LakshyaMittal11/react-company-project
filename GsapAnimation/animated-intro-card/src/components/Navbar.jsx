@@ -1,16 +1,21 @@
-function Navbar() {
+function Navbar({ onOpen }) {
   return (
     <nav className="navbar">
       <a href="#home" className="logo">
-        Motion.
+        Portfolio.
       </a>
 
       <div className="nav-links">
         <a href="#home">Home</a>
-        <a href="#discover">Discover</a>
-        <a href="#motion">Motion</a>
-        <a href="#create">Create</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
 
+        <button
+          className="nav-contact"
+          onClick={onOpen}
+        >
+          Contact
+        </button>
       </div>
     </nav>
   );

@@ -2,9 +2,9 @@ import { useState } from "react";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import SceneOne from "./components/SceneOne";
-import SceneTwo from "./components/SceneTwo";
-import SceneThree from "./components/SceneThree";
+import Projects from "./components/Projects";
+import WowSection from "./components/WowSection";
+import About from "./components/About";
 import Modal from "./components/Modal";
 import Footer from "./components/Footer";
 
@@ -17,26 +17,34 @@ function App() {
 
   const reducedMotion = useReducedMotion();
 
+  function openModal() {
+    setIsOpen(true);
+  }
+
+  function closeModal() {
+    setIsOpen(false);
+  }
+
   return (
     <div className="app">
-      <Navbar />
+      <Navbar onOpen={openModal} />
 
       <main>
         <Hero reducedMotion={reducedMotion} />
 
-        <SceneOne reducedMotion={reducedMotion} />
+        <Projects reducedMotion={reducedMotion} />
 
-        <SceneTwo reducedMotion={reducedMotion} />
+        <WowSection reducedMotion={reducedMotion} />
 
-        <SceneThree
+        <About
           reducedMotion={reducedMotion}
-          onOpen={() => setIsOpen(true)}
+          onOpen={openModal}
         />
       </main>
 
       <Modal
         isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        onClose={closeModal}
         reducedMotion={reducedMotion}
       />
 

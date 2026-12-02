@@ -1,27 +1,25 @@
 import Button from "./Button";
 
-function About({ reducedMotion }) {
-  function goToHome() {
-    document.getElementById("home")?.scrollIntoView({
-      behavior: reducedMotion ? "instant" : "smooth",
-    });
-  }
-
+function About({ reducedMotion, onOpen }) {
   return (
     <section className="about" id="about">
-      <h2>Built for Modern Experiences</h2>
+      <span className="section-label">
+        ABOUT ME
+      </span>
+
+      <h2>Let's Build Something Amazing.</h2>
 
       <p>
-        We combine reusable React components,
-        responsive design and smooth GSAP animations
-        to create better web experiences.
+        I am a developer passionate about building
+        responsive, interactive and user-friendly
+        web applications.
       </p>
 
       <Button
         reducedMotion={reducedMotion}
-        onClick={goToHome}
+        onClick={onOpen}
       >
-        Back to Top ↑
+        Contact Me ↗
       </Button>
     </section>
   );

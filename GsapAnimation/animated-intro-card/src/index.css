@@ -8,7 +8,6 @@ body {
   font-family: Arial, sans-serif;
   background: #101612;
   color: white;
-  min-width: 320px;
 }
 
 button,
@@ -16,13 +15,35 @@ input {
   font: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
 a {
-  color: inherit;
   text-decoration: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid #b5ed78;
-  outline-offset: 5px;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
