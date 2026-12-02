@@ -76,30 +76,29 @@ function Hero({ reducedMotion }) {
       </span>
 
       <h1 className="hero-heading">
-        Build Experiences
+        Every Scroll
         <br />
-        <span>That Move.</span>
+        <span>Tell a story</span>
       </h1>
 
       <p className="hero-description">
-        Create beautiful, responsive and interactive
-        web experiences with React and GSAP.
-      </p>
+        Explore intractive scroll experiences with React and gsap.
+              </p>
 
       <div className="hero-buttons">
         <Button
           reducedMotion={reducedMotion}
-          onClick={() => scrollToSection("features")}
+          onClick={() => scrollToSection("discover")}
         >
-          Get Started →
+          Start Exploring 
         </Button>
 
         <Button
           variant="secondary"
           reducedMotion={reducedMotion}
-          onClick={() => scrollToSection("about")}
+          onClick={() => scrollToSection("create")}
         >
-          Learn More
+          Get Started
         </Button>
       </div>
     </section>

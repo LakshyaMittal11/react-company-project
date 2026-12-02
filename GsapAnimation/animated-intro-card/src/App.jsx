@@ -1,7 +1,11 @@
+import { useState } from "react";
+
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Features from "./components/Features";
-import About from "./components/About";
+import SceneOne from "./components/SceneOne";
+import SceneTwo from "./components/SceneTwo";
+import SceneThree from "./components/SceneThree";
+import Modal from "./components/Modal";
 import Footer from "./components/Footer";
 
 import useReducedMotion from "./hooks/useReducedMotion";
@@ -9,6 +13,8 @@ import useReducedMotion from "./hooks/useReducedMotion";
 import "./App.css";
 
 function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
   const reducedMotion = useReducedMotion();
 
   return (
@@ -18,10 +24,21 @@ function App() {
       <main>
         <Hero reducedMotion={reducedMotion} />
 
-        <Features />
+        <SceneOne reducedMotion={reducedMotion} />
 
-        <About reducedMotion={reducedMotion} />
+        <SceneTwo reducedMotion={reducedMotion} />
+
+        <SceneThree
+          reducedMotion={reducedMotion}
+          onOpen={() => setIsOpen(true)}
+        />
       </main>
+
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        reducedMotion={reducedMotion}
+      />
 
       <Footer />
     </div>

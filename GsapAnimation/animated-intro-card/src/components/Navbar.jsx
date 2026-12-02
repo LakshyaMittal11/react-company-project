@@ -7,8 +7,10 @@ function Navbar() {
 
       <div className="nav-links">
         <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#about">About</a>
+        <a href="#discover">Discover</a>
+        <a href="#motion">Motion</a>
+        <a href="#create">Create</a>
+
       </div>
     </nav>
   );
