@@ -3,6 +3,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
 } from "react";
 
 import * as SecureStore from "expo-secure-store";
@@ -10,11 +11,17 @@ import * as SecureStore from "expo-secure-store";
 import api from "../api/axios";
 
 
-// Create Authentication Context
+// ==========================================
+// CREATE AUTHENTICATION CONTEXT
+// ==========================================
+
 const AuthContext = createContext(null);
 
 
-// Authentication Provider
+// ==========================================
+// AUTHENTICATION PROVIDER
+// ==========================================
+
 export function AuthProvider({ children }) {
 
   const [user, setUser] = useState(null);
@@ -47,7 +54,7 @@ export function AuthProvider({ children }) {
         }
 
 
-        // Verify token and get user profile
+        // Verify token and get user information
         const response = await api.get(
           "/auth/mobile/me"
         );
@@ -56,7 +63,7 @@ export function AuthProvider({ children }) {
         const currentUser = response.data.user;
 
 
-        // Only Mobile Users are allowed
+        // Only mobile users are allowed
         if (currentUser?.role !== "user") {
 
           await SecureStore.deleteItemAsync("token");
@@ -68,6 +75,7 @@ export function AuthProvider({ children }) {
         }
 
 
+        // Save authenticated user
         setUser(currentUser);
 
 
@@ -163,7 +171,7 @@ export function AuthProvider({ children }) {
     }
 
 
-    // Validate token
+    // Validate authentication token
     if (!token) {
 
       throw new Error(
@@ -192,21 +200,56 @@ export function AuthProvider({ children }) {
 
 
   // ==========================================
-  // 4. REFRESH USER PROFILE
+  // 4. MOBILE USER LOGOUT
   // ==========================================
 
-  async function refreshUser() {
+  const logout = useCallback(async () => {
+
+    // Remove JWT Token
+    await SecureStore.deleteItemAsync("token");
+
+
+    // Clear logged-in user
+    setUser(null);
+
+  }, []);
+
+
+
+
+  // ==========================================
+  // 5. REFRESH USER PROFILE
+  // ==========================================
+
+  const refreshUser = useCallback(async () => {
 
     try {
 
+      // Check existing authentication token
+      const token = await SecureStore.getItemAsync(
+        "token"
+      );
+
+
+      if (!token) {
+
+        setUser(null);
+
+        return null;
+
+      }
+
+
+      // Fetch latest profile information
       const response = await api.get(
-        "/auth/mobile/me"
+        "/mobile/profile"
       );
 
 
       const currentUser = response.data.user;
 
 
+      // Validate mobile user
       if (currentUser?.role !== "user") {
 
         await logout();
@@ -216,7 +259,40 @@ export function AuthProvider({ children }) {
       }
 
 
-      setUser(currentUser);
+      // Check that login session has not changed
+      const currentToken =
+        await SecureStore.getItemAsync("token");
+
+
+      if (currentToken !== token) {
+
+        return null;
+
+      }
+
+
+      // Update latest user information
+      setUser((previousUser) => {
+
+        if (
+          !previousUser ||
+          previousUser.id !== currentUser.id
+        ) {
+
+          return previousUser;
+
+        }
+
+
+        return {
+
+          ...previousUser,
+
+          ...currentUser,
+
+        };
+
+      });
 
 
       return currentUser;
@@ -227,6 +303,7 @@ export function AuthProvider({ children }) {
       const status = error.response?.status;
 
 
+      // Logout if authentication is invalid
       if (status === 401 || status === 403) {
 
         await logout();
@@ -234,35 +311,106 @@ export function AuthProvider({ children }) {
       }
 
 
+      console.error(
+        "Profile refresh failed:",
+        error.message
+      );
+
+
       throw error;
 
     }
 
-  }
+  }, [logout]);
 
 
 
 
   // ==========================================
-  // 5. MOBILE USER LOGOUT
+  // 6. UPDATE USER INFORMATION
   // ==========================================
 
-  async function logout() {
+  const updateUser = useCallback((updatedUser) => {
 
-    // Remove JWT Token
-    await SecureStore.deleteItemAsync("token");
+    if (!updatedUser) {
+
+      return;
+
+    }
 
 
-    // Clear logged-in user
-    setUser(null);
+    setUser((previousUser) => {
 
-  }
+      // User must be logged in
+      if (!previousUser) {
+
+        return previousUser;
+
+      }
+
+
+      // Prevent updating another user's profile
+      if (updatedUser.id !== previousUser.id) {
+
+        return previousUser;
+
+      }
+
+
+      return {
+
+        ...previousUser,
+
+
+        // Update customer name
+        name:
+          updatedUser.name ??
+          previousUser.name,
+
+
+        // Update phone number
+        phone:
+          updatedUser.phone !== undefined
+            ? updatedUser.phone
+            : previousUser.phone,
+
+
+        // Update address
+        address:
+          updatedUser.address !== undefined
+            ? updatedUser.address
+            : previousUser.address,
+
+
+        // Update profile photo
+        profilePhoto:
+          updatedUser.profilePhoto !== undefined
+            ? updatedUser.profilePhoto
+            : previousUser.profilePhoto,
+
+
+        // Registered email remains unchanged
+        email: previousUser.email,
+
+
+        // User role remains unchanged
+        role: previousUser.role,
+
+
+        // User ID remains unchanged
+        id: previousUser.id,
+
+      };
+
+    });
+
+  }, []);
 
 
 
 
   // ==========================================
-  // 6. CONTEXT PROVIDER
+  // 7. CONTEXT PROVIDER
   // ==========================================
 
   return (
@@ -283,6 +431,8 @@ export function AuthProvider({ children }) {
         logout,
 
         refreshUser,
+
+        updateUser,
 
       }}
     >

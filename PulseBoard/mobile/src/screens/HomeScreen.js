@@ -1,7 +1,4 @@
-import React, {
-  useState,
-  useCallback,
-} from "react";
+import React, { useState, useCallback } from "react";
 
 import {
   View,
@@ -12,19 +9,19 @@ import {
   Alert,
   StatusBar,
   Platform,
+  TouchableOpacity,
+  Image,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
-
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
+import * as SecureStore from "expo-secure-store";
 
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
-
-// Reusable Components
 
 import Button from "../components/Button";
 import Loader from "../components/Loader";
@@ -37,30 +34,25 @@ import EmptyState from "../components/EmptyState";
 // ==========================================
 
 function ResolutionRing({ percentage }) {
-
   const segments = 60;
+
   const completedSegments = Math.round(
     (percentage / 100) * segments
   );
 
   return (
-
     <View
       style={styles.ringContainer}
       accessible
       accessibilityLabel={`Resolution progress ${percentage} percent`}
     >
-
       {Array.from({ length: segments }, (_, index) => {
-
-        const angle =
-          (index / segments) * 2 * Math.PI;
+        const angle = (index / segments) * 2 * Math.PI;
 
         const x = 65 + 55 * Math.sin(angle);
         const y = 65 - 55 * Math.cos(angle);
 
         return (
-
           <View
             key={index}
             style={[
@@ -68,13 +60,11 @@ function ResolutionRing({ percentage }) {
               {
                 left: x - 2,
                 top: y - 6,
-
                 transform: [
                   {
                     rotate: `${(index / segments) * 360}deg`,
                   },
                 ],
-
                 backgroundColor:
                   index < completedSegments
                     ? "#4ade80"
@@ -82,13 +72,10 @@ function ResolutionRing({ percentage }) {
               },
             ]}
           />
-
         );
-
       })}
 
       <View style={styles.ringCenter}>
-
         <Text style={styles.ringPercentage}>
           {percentage}%
         </Text>
@@ -96,13 +83,9 @@ function ResolutionRing({ percentage }) {
         <Text style={styles.ringLabel}>
           RESOLVED
         </Text>
-
       </View>
-
     </View>
-
   );
-
 }
 
 
@@ -111,16 +94,13 @@ function ResolutionRing({ percentage }) {
 // ==========================================
 
 function StatCard({ title, value, icon, color, tint }) {
-
   return (
-
     <View
       style={[
         styles.statCard,
         { borderColor: `${color}30` },
       ]}
     >
-
       <LinearGradient
         colors={[tint, "rgba(255,255,255,0.025)"]}
         style={StyleSheet.absoluteFillObject}
@@ -132,20 +112,15 @@ function StatCard({ title, value, icon, color, tint }) {
           { backgroundColor: tint },
         ]}
       >
-
         <Ionicons
           name={icon}
           size={21}
           color={color}
         />
-
       </View>
 
       <Text
-        style={[
-          styles.statValue,
-          { color },
-        ]}
+        style={[styles.statValue, { color }]}
         adjustsFontSizeToFit
         numberOfLines={1}
       >
@@ -155,11 +130,8 @@ function StatCard({ title, value, icon, color, tint }) {
       <Text style={styles.statLabel}>
         {title}
       </Text>
-
     </View>
-
   );
-
 }
 
 
@@ -169,24 +141,135 @@ function StatCard({ title, value, icon, color, tint }) {
 
 export default function HomeScreen({ navigation }) {
 
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
 
 
-  // ==========================================
+  // ========================================
+  // PROFILE PHOTO STATES
+  // ========================================
+
+  const [photoAuth, setPhotoAuth] = useState(null);
+
+  const [failedPhoto, setFailedPhoto] = useState(null);
+
+
+  // ========================================
   // TICKET STATES
-  // ==========================================
+  // ========================================
 
   const [tickets, setTickets] = useState([]);
+
   const [loading, setLoading] = useState(true);
+
   const [refreshing, setRefreshing] = useState(false);
+
   const [error, setError] = useState("");
+
   const [loggingOut, setLoggingOut] = useState(false);
+
   const [hasLoaded, setHasLoaded] = useState(false);
 
 
-  // ==========================================
+  // ========================================
+  // PROFILE PHOTO URL
+  // ========================================
+
+  const photoPath = user?.profilePhoto;
+
+  const baseURL = api.defaults.baseURL
+    ?.replace(/\/+$/, "")
+    .replace(/\/api$/, "");
+
+  const photoUrl =
+    baseURL &&
+    typeof photoPath === "string" &&
+    /^\/uploads\/profile-photos\/customer-\d+-[a-f0-9-]{36}\.webp$/.test(
+      photoPath
+    )
+      ? `${baseURL}${photoPath}`
+      : null;
+
+
+  // ========================================
+  // REFRESH CUSTOMER PROFILE
+  // ========================================
+
+  useFocusEffect(
+    useCallback(() => {
+
+      let active = true;
+
+      setFailedPhoto(null);
+
+      async function loadProfile() {
+
+        try {
+
+          const token =
+            await SecureStore.getItemAsync("token");
+
+          if (!active) return;
+
+          setPhotoAuth(
+            token
+              ? {
+                  userId: user?.id,
+                  token,
+                }
+              : null
+          );
+
+          if (token) {
+
+            await refreshUser();
+
+          }
+
+        } catch (err) {
+
+          console.error(
+            "Profile refresh failed:",
+            err.message
+          );
+
+        }
+
+      }
+
+      loadProfile();
+
+      return () => {
+
+        active = false;
+
+      };
+
+    }, [user?.id, refreshUser])
+  );
+
+
+  // ========================================
+  // AUTHENTICATED PROFILE PHOTO SOURCE
+  // ========================================
+
+  const photoSource =
+    photoUrl &&
+    photoAuth?.userId === user?.id &&
+    photoAuth?.token
+
+      ? {
+          uri: photoUrl,
+          headers: {
+            Authorization: `Bearer ${photoAuth.token}`,
+          },
+        }
+
+      : null;
+
+
+  // ========================================
   // FETCH USER TICKETS
-  // ==========================================
+  // ========================================
 
   const fetchTickets = useCallback(async (signal) => {
 
@@ -202,6 +285,7 @@ export default function HomeScreen({ navigation }) {
       if (!signal?.aborted) {
 
         setTickets(response.data.incidents || []);
+
         setHasLoaded(true);
 
       }
@@ -222,6 +306,7 @@ export default function HomeScreen({ navigation }) {
       if (!signal?.aborted) {
 
         setLoading(false);
+
         setRefreshing(false);
 
       }
@@ -231,12 +316,11 @@ export default function HomeScreen({ navigation }) {
   }, []);
 
 
-  // ==========================================
+  // ========================================
   // FETCH WHEN HOME SCREEN OPENS
-  // ==========================================
+  // ========================================
 
   useFocusEffect(
-
     useCallback(() => {
 
       const controller = new AbortController();
@@ -250,26 +334,30 @@ export default function HomeScreen({ navigation }) {
       };
 
     }, [fetchTickets])
-
   );
 
 
-  // ==========================================
+  // ========================================
   // PULL TO REFRESH
-  // ==========================================
+  // ========================================
 
   async function handleRefresh() {
 
     setRefreshing(true);
 
-    await fetchTickets();
+    setFailedPhoto(null);
+
+    await Promise.allSettled([
+      fetchTickets(),
+      refreshUser(),
+    ]);
 
   }
 
 
-  // ==========================================
+  // ========================================
   // CALCULATE TICKET COUNTS
-  // ==========================================
+  // ========================================
 
   const totalTickets = tickets.length;
 
@@ -289,11 +377,12 @@ export default function HomeScreen({ navigation }) {
       : 0;
 
 
-  // ==========================================
+  // ========================================
   // CUSTOMER INFORMATION
-  // ==========================================
+  // ========================================
 
-  const customerName = user?.name?.trim() || "User";
+  const customerName =
+    user?.name?.trim() || "User";
 
   const firstName = customerName.split(" ")[0];
 
@@ -311,27 +400,33 @@ export default function HomeScreen({ navigation }) {
         : "Good evening";
 
 
-  // ==========================================
+  // ========================================
+  // OPEN PROFILE
+  // ========================================
+
+  function handleOpenProfile() {
+
+    navigation.navigate("Profile");
+
+  }
+
+
+  // ========================================
   // LOGOUT FUNCTION
-  // ==========================================
+  // ========================================
 
   async function handleLogout() {
 
     if (loggingOut) return;
 
     Alert.alert(
-
       "Logout",
-
       "Are you sure you want to logout?",
-
       [
-
         {
           text: "Cancel",
           style: "cancel",
         },
-
         {
           text: "Logout",
           style: "destructive",
@@ -343,6 +438,8 @@ export default function HomeScreen({ navigation }) {
               setLoggingOut(true);
 
               await logout();
+
+              setPhotoAuth(null);
 
             } catch (err) {
 
@@ -358,19 +455,16 @@ export default function HomeScreen({ navigation }) {
             }
 
           },
-
         },
-
       ]
-
     );
 
   }
 
 
-  // ==========================================
+  // ========================================
   // HOME SCREEN UI
-  // ==========================================
+  // ========================================
 
   return (
 
@@ -382,9 +476,7 @@ export default function HomeScreen({ navigation }) {
       />
 
 
-      {/* =====================================
-          AURORA BACKGROUND
-      ===================================== */}
+      {/* AURORA BACKGROUND */}
 
       <LinearGradient
         colors={[
@@ -431,10 +523,7 @@ export default function HomeScreen({ navigation }) {
 
       <SafeAreaView style={styles.safeArea}>
 
-
-        {/* ===================================
-            FLOATING GLASS HEADER
-        =================================== */}
+        {/* FLOATING GLASS HEADER */}
 
         <View style={styles.headerWrapper}>
 
@@ -467,11 +556,18 @@ export default function HomeScreen({ navigation }) {
 
               <View style={styles.brandInfo}>
 
-                <Text style={styles.brandName}>
+                <Text
+                  style={styles.brandName}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
                   PulseBoard
                 </Text>
 
-                <Text style={styles.brandSubtitle}>
+                <Text
+                  style={styles.brandSubtitle}
+                  numberOfLines={1}
+                >
                   CUSTOMER SUPPORT
                 </Text>
 
@@ -480,37 +576,64 @@ export default function HomeScreen({ navigation }) {
             </View>
 
 
-            <Button
-              onPress={handleLogout}
-              disabled={loggingOut}
-              loading={loggingOut}
-              spinnerOnly
-              indicatorColor="#fda4af"
-              style={styles.headerLogout}
-              accessibilityLabel="Logout"
-              activeOpacity={0.7}
-            >
+            {/* HEADER ACTIONS */}
 
-              <Ionicons
-                name="log-out-outline"
-                size={23}
-                color="#fda4af"
-              />
+            <View style={styles.headerActions}>
 
-            </Button>
+              {/* PROFILE ICON */}
+
+              <TouchableOpacity
+                onPress={handleOpenProfile}
+                style={styles.headerProfile}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="My Profile"
+              >
+
+                <Ionicons
+                  name="person-circle-outline"
+                  size={25}
+                  color="#c4b5fd"
+                />
+
+              </TouchableOpacity>
+
+
+              {/* LOGOUT ICON */}
+
+              <Button
+                onPress={handleLogout}
+                disabled={loggingOut}
+                loading={loggingOut}
+                spinnerOnly
+                indicatorColor="#fda4af"
+                style={styles.headerLogout}
+                accessibilityLabel="Logout"
+                activeOpacity={0.7}
+              >
+
+                <Ionicons
+                  name="log-out-outline"
+                  size={23}
+                  color="#fda4af"
+                />
+
+              </Button>
+
+            </View>
 
           </BlurView>
 
         </View>
 
 
+        {/* MAIN SCROLL VIEW */}
+
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}
-
           refreshControl={
-
             <RefreshControl
               refreshing={refreshing}
               onRefresh={handleRefresh}
@@ -518,16 +641,12 @@ export default function HomeScreen({ navigation }) {
               tintColor="#c4b5fd"
               progressBackgroundColor="#172036"
             />
-
           }
         >
 
           <View style={styles.content}>
 
-
-            {/* =================================
-                PAGE HEADING
-            ================================= */}
+            {/* PAGE HEADING */}
 
             <View style={styles.pageHeading}>
 
@@ -553,9 +672,7 @@ export default function HomeScreen({ navigation }) {
             </View>
 
 
-            {/* =================================
-                CUSTOMER PROFILE CARD
-            ================================= */}
+            {/* CUSTOMER PROFILE CARD */}
 
             <View style={styles.profileCard}>
 
@@ -580,6 +697,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.profileRingTwo}
               />
 
+
               <View style={styles.profileTop}>
 
                 <View style={styles.profileGreeting}>
@@ -598,30 +716,72 @@ export default function HomeScreen({ navigation }) {
 
                 </View>
 
-                <View style={styles.avatarOuter}>
 
-                  <LinearGradient
-                    colors={[
-                      "#a78bfa",
-                      "#7c3aed",
-                      "#4f46e5",
-                    ]}
-                    style={styles.avatar}
-                  >
+                {/* ==================================
+                    CLICKABLE PROFILE PHOTO - NEW
+                    ================================== */}
 
-                    <Text style={styles.avatarText}>
-                      {avatarLetter}
-                    </Text>
+                <TouchableOpacity
+                  style={styles.avatarOuter}
+                  onPress={handleOpenProfile}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open My Profile"
+                >
 
-                  </LinearGradient>
+                  {photoSource && failedPhoto !== photoUrl ? (
 
-                </View>
+                    <Image
+                      key={photoUrl}
+                      source={photoSource}
+                      style={styles.profilePhoto}
+                      resizeMode="cover"
+                      onError={() =>
+                        setFailedPhoto(photoUrl)
+                      }
+                    />
+
+                  ) : (
+
+                    <LinearGradient
+                      colors={[
+                        "#a78bfa",
+                        "#7c3aed",
+                        "#4f46e5",
+                      ]}
+                      style={styles.avatar}
+                    >
+
+                      <Text style={styles.avatarText}>
+                        {avatarLetter}
+                      </Text>
+
+                    </LinearGradient>
+
+                  )}
+
+
+                  {/* PROFILE ICON BADGE */}
+
+                  <View style={styles.avatarProfileIcon}>
+
+                    <Ionicons
+                      name="person-outline"
+                      size={12}
+                      color="#ffffff"
+                    />
+
+                  </View>
+
+                </TouchableOpacity>
 
               </View>
 
 
               <View style={styles.profileDivider} />
 
+
+              {/* CUSTOMER NAME AND EMAIL */}
 
               <View style={styles.profileRow}>
 
@@ -653,6 +813,8 @@ export default function HomeScreen({ navigation }) {
               </View>
 
 
+              {/* ACCOUNT TYPE */}
+
               <View style={styles.accountRow}>
 
                 <Text style={styles.accountLabel}>
@@ -675,12 +837,39 @@ export default function HomeScreen({ navigation }) {
 
               </View>
 
+
+              {/* VIEW PROFILE BUTTON */}
+
+              <TouchableOpacity
+                style={styles.viewProfileButton}
+                onPress={handleOpenProfile}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="View Profile"
+              >
+
+                <Ionicons
+                  name="person-outline"
+                  size={19}
+                  color="#c4b5fd"
+                />
+
+                <Text style={styles.viewProfileText}>
+                  View Profile
+                </Text>
+
+                <Ionicons
+                  name="chevron-forward"
+                  size={19}
+                  color="#c4b5fd"
+                />
+
+              </TouchableOpacity>
+
             </View>
 
 
-            {/* =================================
-                TICKET OVERVIEW HEADER
-            ================================= */}
+            {/* TICKET OVERVIEW HEADER */}
 
             <View style={styles.sectionHeader}>
 
@@ -696,7 +885,6 @@ export default function HomeScreen({ navigation }) {
 
               </View>
 
-
               <Button
                 onPress={handleRefresh}
                 disabled={loading || refreshing}
@@ -705,7 +893,6 @@ export default function HomeScreen({ navigation }) {
                 indicatorColor="#c4b5fd"
                 style={[
                   styles.refreshButton,
-
                   (loading || refreshing) &&
                     styles.disabledButton,
                 ]}
@@ -727,9 +914,7 @@ export default function HomeScreen({ navigation }) {
             </View>
 
 
-            {/* =================================
-                ERROR MESSAGE
-            ================================= */}
+            {/* ERROR MESSAGE */}
 
             <ErrorMessage
               message={error}
@@ -744,9 +929,7 @@ export default function HomeScreen({ navigation }) {
             />
 
 
-            {/* =================================
-                TICKET STATISTICS
-            ================================= */}
+            {/* TICKET STATISTICS */}
 
             {loading ? (
 
@@ -791,9 +974,7 @@ export default function HomeScreen({ navigation }) {
                 </View>
 
 
-                {/* =============================
-                    RESOLUTION PROGRESS CARD
-                ============================= */}
+                {/* RESOLUTION PROGRESS CARD */}
 
                 {totalTickets > 0 && (
 
@@ -850,6 +1031,7 @@ export default function HomeScreen({ navigation }) {
                           Tickets resolved
                         </Text>
 
+
                         <View style={styles.resolutionLegend}>
 
                           <View
@@ -866,6 +1048,7 @@ export default function HomeScreen({ navigation }) {
                           </Text>
 
                         </View>
+
 
                         <View style={styles.resolutionLegend}>
 
@@ -889,7 +1072,7 @@ export default function HomeScreen({ navigation }) {
                     </View>
 
 
-                    {/* Linear Progress */}
+                    {/* LINEAR PROGRESS */}
 
                     <View style={styles.progressTrack}>
 
@@ -914,7 +1097,9 @@ export default function HomeScreen({ navigation }) {
                     <Text style={styles.progressDescription}>
 
                       {activeTickets === 0
+
                         ? "All your submitted tickets are resolved."
+
                         : `${activeTickets} ticket${activeTickets === 1 ? "" : "s"} awaiting resolution.`}
 
                     </Text>
@@ -924,9 +1109,7 @@ export default function HomeScreen({ navigation }) {
                 )}
 
 
-                {/* =============================
-                    EMPTY STATE
-                ============================= */}
+                {/* EMPTY STATE */}
 
                 {totalTickets === 0 && (
 
@@ -948,9 +1131,7 @@ export default function HomeScreen({ navigation }) {
             ) : null}
 
 
-            {/* =================================
-                QUICK ACTIONS
-            ================================= */}
+            {/* QUICK ACTIONS */}
 
             <View style={styles.actionsHeader}>
 
@@ -965,9 +1146,7 @@ export default function HomeScreen({ navigation }) {
             </View>
 
 
-            {/* =================================
-                GENERATE TICKET
-            ================================= */}
+            {/* GENERATE TICKET */}
 
             <View style={styles.primaryActionWrapper}>
 
@@ -1060,9 +1239,7 @@ export default function HomeScreen({ navigation }) {
             </View>
 
 
-            {/* =================================
-                MY TICKETS
-            ================================= */}
+            {/* MY TICKETS */}
 
             <Button
               style={styles.secondaryAction}
@@ -1120,9 +1297,7 @@ export default function HomeScreen({ navigation }) {
             </Button>
 
 
-            {/* =================================
-                SUPPORT PROCESS
-            ================================= */}
+            {/* SUPPORT PROCESS */}
 
             <View style={styles.supportPanel}>
 
@@ -1153,8 +1328,6 @@ export default function HomeScreen({ navigation }) {
               </View>
 
 
-              {/* Support Steps */}
-
               {[
                 {
                   number: "01",
@@ -1165,7 +1338,6 @@ export default function HomeScreen({ navigation }) {
                   color: "#c4b5fd",
                   background: "rgba(139,92,246,0.10)",
                 },
-
                 {
                   number: "02",
                   icon: "people-outline",
@@ -1175,7 +1347,6 @@ export default function HomeScreen({ navigation }) {
                   color: "#67e8f9",
                   background: "rgba(34,211,238,0.08)",
                 },
-
                 {
                   number: "03",
                   icon: "checkmark-done-outline",
@@ -1185,7 +1356,6 @@ export default function HomeScreen({ navigation }) {
                   color: "#4ade80",
                   background: "rgba(34,197,94,0.08)",
                 },
-
               ].map((step, index) => (
 
                 <View
@@ -1221,6 +1391,7 @@ export default function HomeScreen({ navigation }) {
 
                   </View>
 
+
                   <View style={styles.supportStepContent}>
 
                     <Text
@@ -1249,9 +1420,7 @@ export default function HomeScreen({ navigation }) {
             </View>
 
 
-            {/* =================================
-                LOGOUT BUTTON
-            ================================= */}
+            {/* LOGOUT BUTTON */}
 
             <Button
               title="Logout"
@@ -1263,7 +1432,6 @@ export default function HomeScreen({ navigation }) {
               activeOpacity={0.8}
               style={[
                 styles.logoutButton,
-
                 loggingOut &&
                   styles.disabledButton,
               ]}
@@ -1283,9 +1451,7 @@ export default function HomeScreen({ navigation }) {
             </Button>
 
 
-            {/* =================================
-                APP FOOTER
-            ================================= */}
+            {/* APP FOOTER */}
 
             <View style={styles.footerContainer}>
 
@@ -1327,7 +1493,7 @@ export default function HomeScreen({ navigation }) {
 
 
 // ==========================================
-// STYLES
+// COMPLETE STYLESHEET
 // ==========================================
 
 const styles = StyleSheet.create({
@@ -1401,14 +1567,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 8,
     borderRadius: 20,
-
     shadowColor: "#000000",
-
     shadowOffset: {
       width: 0,
       height: 8,
     },
-
     shadowOpacity: 0.25,
     shadowRadius: 15,
     elevation: 5,
@@ -1418,7 +1581,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-
     paddingHorizontal: 15,
     paddingVertical: 13,
 
@@ -1428,20 +1590,17 @@ const styles = StyleSheet.create({
         : "rgba(21,27,48,0.96)",
 
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.12)",
-
+    borderColor: "rgba(255,255,255,0.12)",
     borderRadius: 20,
     overflow: "hidden",
-    gap: 12,
+    gap: 10,
   },
 
   brand: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
   },
 
   brandInfo: {
@@ -1455,11 +1614,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     justifyContent: "center",
     alignItems: "center",
-
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.25)",
+    borderColor: "rgba(255,255,255,0.25)",
   },
 
   brandName: {
@@ -1477,19 +1633,36 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
+
+  // ========================================
+  // HEADER PROFILE ACTIONS
+  // ========================================
+
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 0,
+  },
+
+  headerProfile: {
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    backgroundColor: "rgba(139,92,246,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(167,139,250,0.25)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
   headerLogout: {
     width: 44,
     height: 44,
     borderRadius: 13,
-
-    backgroundColor:
-      "rgba(244,63,94,0.08)",
-
+    backgroundColor: "rgba(244,63,94,0.08)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(244,63,94,0.20)",
-
+    borderColor: "rgba(244,63,94,0.20)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1508,18 +1681,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     gap: 7,
-
     paddingHorizontal: 11,
     paddingVertical: 7,
-
-    backgroundColor:
-      "rgba(139,92,246,0.09)",
-
+    backgroundColor: "rgba(139,92,246,0.09)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.20)",
-
+    borderColor: "rgba(167,139,250,0.20)",
     borderRadius: 20,
     marginBottom: 13,
   },
@@ -1559,15 +1725,9 @@ const styles = StyleSheet.create({
 
   profileCard: {
     position: "relative",
-
-    backgroundColor:
-      "rgba(255,255,255,0.04)",
-
+    backgroundColor: "rgba(255,255,255,0.04)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.25)",
-
+    borderColor: "rgba(167,139,250,0.25)",
     borderRadius: 24,
     padding: 20,
     marginBottom: 28,
@@ -1582,9 +1742,7 @@ const styles = StyleSheet.create({
     height: 230,
     borderRadius: 115,
     borderWidth: 1,
-
-    borderColor:
-      "rgba(196,181,253,0.12)",
+    borderColor: "rgba(196,181,253,0.12)",
   },
 
   profileRingTwo: {
@@ -1595,9 +1753,7 @@ const styles = StyleSheet.create({
     height: 174,
     borderRadius: 87,
     borderWidth: 1,
-
-    borderColor:
-      "rgba(196,181,253,0.09)",
+    borderColor: "rgba(196,181,253,0.09)",
   },
 
   profileTop: {
@@ -1633,17 +1789,18 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
 
+
+  // ========================================
+  // PROFILE AVATAR
+  // ========================================
+
   avatarOuter: {
+    position: "relative",
     padding: 5,
     borderRadius: 25,
-
-    backgroundColor:
-      "rgba(139,92,246,0.12)",
-
+    backgroundColor: "rgba(139,92,246,0.12)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(196,181,253,0.25)",
+    borderColor: "rgba(196,181,253,0.25)",
   },
 
   avatar: {
@@ -1660,12 +1817,35 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
 
+
+  // ========================================
+  // PROFILE PHOTO - NEW
+  // ========================================
+
+  profilePhoto: {
+    width: 60,
+    height: 60,
+    borderRadius: 20,
+    backgroundColor: "#242044",
+  },
+
+  avatarProfileIcon: {
+    position: "absolute",
+    bottom: -3,
+    right: -3,
+    width: 23,
+    height: 23,
+    borderRadius: 12,
+    backgroundColor: "#7c3aed",
+    borderWidth: 2,
+    borderColor: "#18152e",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   profileDivider: {
     height: 1,
-
-    backgroundColor:
-      "rgba(255,255,255,0.10)",
-
+    backgroundColor: "rgba(255,255,255,0.10)",
     marginVertical: 20,
   },
 
@@ -1679,15 +1859,9 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 13,
-
-    backgroundColor:
-      "rgba(139,92,246,0.10)",
-
+    backgroundColor: "rgba(139,92,246,0.10)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.20)",
-
+    borderColor: "rgba(167,139,250,0.20)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1727,24 +1901,43 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-
     paddingHorizontal: 10,
     paddingVertical: 7,
-
-    backgroundColor:
-      "rgba(139,92,246,0.12)",
-
+    backgroundColor: "rgba(139,92,246,0.12)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.22)",
-
+    borderColor: "rgba(167,139,250,0.22)",
     borderRadius: 20,
   },
 
   roleText: {
     color: "#c4b5fd",
     fontSize: 10,
+    fontWeight: "700",
+  },
+
+
+  // ========================================
+  // VIEW PROFILE BUTTON
+  // ========================================
+
+  viewProfileButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 48,
+    marginTop: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 13,
+    backgroundColor: "rgba(139,92,246,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(167,139,250,0.25)",
+  },
+
+  viewProfileText: {
+    flex: 1,
+    color: "#c4b5fd",
+    fontSize: 13,
     fontWeight: "700",
   },
 
@@ -1785,18 +1978,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-
     minHeight: 44,
     paddingHorizontal: 12,
-
-    backgroundColor:
-      "rgba(139,92,246,0.08)",
-
+    backgroundColor: "rgba(139,92,246,0.08)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.20)",
-
+    borderColor: "rgba(167,139,250,0.20)",
     borderRadius: 12,
   },
 
@@ -1821,10 +2007,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: 138,
-
-    backgroundColor:
-      "rgba(255,255,255,0.035)",
-
+    backgroundColor: "rgba(255,255,255,0.035)",
     borderWidth: 1,
     borderRadius: 18,
     padding: 12,
@@ -1861,15 +2044,9 @@ const styles = StyleSheet.create({
 
   resolutionCard: {
     position: "relative",
-
-    backgroundColor:
-      "rgba(255,255,255,0.035)",
-
+    backgroundColor: "rgba(255,255,255,0.035)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(74,222,128,0.16)",
-
+    borderColor: "rgba(74,222,128,0.16)",
     borderRadius: 22,
     padding: 18,
     overflow: "hidden",
@@ -1885,15 +2062,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 13,
-
-    backgroundColor:
-      "rgba(34,197,94,0.09)",
-
+    backgroundColor: "rgba(34,197,94,0.09)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(74,222,128,0.20)",
-
+    borderColor: "rgba(74,222,128,0.20)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1948,10 +2119,7 @@ const styles = StyleSheet.create({
     width: 91,
     height: 91,
     borderRadius: 46,
-
-    backgroundColor:
-      "rgba(34,197,94,0.045)",
-
+    backgroundColor: "rgba(34,197,94,0.045)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2015,10 +2183,7 @@ const styles = StyleSheet.create({
 
   progressTrack: {
     height: 7,
-
-    backgroundColor:
-      "rgba(255,255,255,0.08)",
-
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderRadius: 10,
     overflow: "hidden",
   },
@@ -2053,14 +2218,11 @@ const styles = StyleSheet.create({
   primaryActionWrapper: {
     borderRadius: 23,
     marginBottom: 14,
-
     shadowColor: "#7c3aed",
-
     shadowOffset: {
       width: 0,
       height: 8,
     },
-
     shadowOpacity: 0.35,
     shadowRadius: 20,
     elevation: 6,
@@ -2069,11 +2231,8 @@ const styles = StyleSheet.create({
   primaryActionGradient: {
     borderRadius: 23,
     overflow: "hidden",
-
     borderWidth: 1,
-
-    borderColor:
-      "rgba(196,181,253,0.30)",
+    borderColor: "rgba(196,181,253,0.30)",
   },
 
   primaryAction: {
@@ -2088,9 +2247,7 @@ const styles = StyleSheet.create({
     height: 270,
     borderRadius: 135,
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.14)",
+    borderColor: "rgba(255,255,255,0.14)",
   },
 
   actionRingTwo: {
@@ -2101,9 +2258,7 @@ const styles = StyleSheet.create({
     height: 200,
     borderRadius: 100,
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.12)",
+    borderColor: "rgba(255,255,255,0.12)",
   },
 
   primaryActionTop: {
@@ -2117,15 +2272,9 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 17,
-
-    backgroundColor:
-      "rgba(255,255,255,0.14)",
-
+    backgroundColor: "rgba(255,255,255,0.14)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.25)",
-
+    borderColor: "rgba(255,255,255,0.25)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2134,15 +2283,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-
-    backgroundColor:
-      "rgba(255,255,255,0.10)",
-
+    backgroundColor: "rgba(255,255,255,0.10)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.18)",
-
+    borderColor: "rgba(255,255,255,0.18)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2180,11 +2323,8 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 20,
     paddingTop: 16,
-
     borderTopWidth: 1,
-
-    borderTopColor:
-      "rgba(255,255,255,0.17)",
+    borderTopColor: "rgba(255,255,255,0.17)",
   },
 
   primaryActionLink: {
@@ -2203,15 +2343,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 13,
     padding: 17,
-
-    backgroundColor:
-      "rgba(34,211,238,0.045)",
-
+    backgroundColor: "rgba(34,211,238,0.045)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(34,211,238,0.17)",
-
+    borderColor: "rgba(34,211,238,0.17)",
     borderRadius: 20,
   },
 
@@ -2219,15 +2353,9 @@ const styles = StyleSheet.create({
     width: 49,
     height: 49,
     borderRadius: 15,
-
-    backgroundColor:
-      "rgba(34,211,238,0.10)",
-
+    backgroundColor: "rgba(34,211,238,0.10)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(34,211,238,0.20)",
-
+    borderColor: "rgba(34,211,238,0.20)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2255,10 +2383,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     marginTop: 9,
-
-    backgroundColor:
-      "rgba(34,211,238,0.08)",
-
+    backgroundColor: "rgba(34,211,238,0.08)",
     borderRadius: 6,
   },
 
@@ -2272,10 +2397,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-
-    backgroundColor:
-      "rgba(34,211,238,0.06)",
-
+    backgroundColor: "rgba(34,211,238,0.06)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2288,15 +2410,9 @@ const styles = StyleSheet.create({
   supportPanel: {
     marginTop: 26,
     padding: 19,
-
-    backgroundColor:
-      "rgba(255,255,255,0.035)",
-
+    backgroundColor: "rgba(255,255,255,0.035)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.10)",
-
+    borderColor: "rgba(255,255,255,0.10)",
     borderRadius: 22,
   },
 
@@ -2311,15 +2427,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-
-    backgroundColor:
-      "rgba(139,92,246,0.10)",
-
+    backgroundColor: "rgba(139,92,246,0.10)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.20)",
-
+    borderColor: "rgba(167,139,250,0.20)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2365,71 +2475,35 @@ const styles = StyleSheet.create({
   timelineLine: {
     width: 1,
     flex: 1,
-    minHeight: 20,
-
-    backgroundColor:
-      "rgba(167,139,250,0.22)",
-
+    minHeight: 25,
+    backgroundColor: "rgba(167,139,250,0.20)",
     marginVertical: 5,
   },
 
   supportStepContent: {
     flex: 1,
+    minWidth: 0,
     paddingBottom: 24,
   },
 
   stepNumber: {
     fontSize: 9,
     fontWeight: "700",
-    letterSpacing: 1.3,
-    marginBottom: 6,
+    letterSpacing: 1.2,
+    marginBottom: 5,
   },
 
   stepTitle: {
-    color: "#e2e8f0",
+    color: "#f1f5f9",
     fontSize: 14,
     fontWeight: "700",
-    marginBottom: 6,
+    marginBottom: 5,
   },
 
   supportText: {
     color: "#94a3b8",
     fontSize: 12,
-    lineHeight: 20,
-  },
-
-
-  // ========================================
-  // LOGOUT
-  // ========================================
-
-  logoutButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    minHeight: 52,
-    marginTop: 25,
-
-    backgroundColor:
-      "rgba(244,63,94,0.06)",
-
-    borderWidth: 1,
-
-    borderColor:
-      "rgba(244,63,94,0.20)",
-
-    borderRadius: 15,
-  },
-
-  logoutText: {
-    color: "#fb7185",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-
-  disabledButton: {
-    opacity: 0.6,
+    lineHeight: 19,
   },
 
 
@@ -2438,68 +2512,54 @@ const styles = StyleSheet.create({
   // ========================================
 
   loadingBox: {
+    minHeight: 160,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 160,
-    padding: 30,
-
-    backgroundColor:
-      "rgba(255,255,255,0.035)",
-
+    backgroundColor: "rgba(255,255,255,0.035)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(255,255,255,0.10)",
-
+    borderColor: "rgba(167,139,250,0.12)",
     borderRadius: 20,
+    padding: 20,
   },
 
   loadingText: {
     color: "#94a3b8",
-    fontSize: 12,
-    marginTop: 13,
+    fontSize: 13,
+    marginTop: 12,
   },
 
 
   // ========================================
-  // ERROR MESSAGE
+  // ERROR STATE
   // ========================================
 
   errorBox: {
-    backgroundColor:
-      "rgba(244,63,94,0.08)",
-
+    backgroundColor: "rgba(244,63,94,0.08)",
     borderWidth: 1,
-
-    borderColor:
-      "rgba(244,63,94,0.23)",
-
-    borderLeftWidth: 3,
-    borderLeftColor: "#fb7185",
-
-    borderRadius: 13,
-    padding: 15,
+    borderColor: "rgba(244,63,94,0.20)",
+    borderRadius: 15,
+    padding: 16,
     marginBottom: 16,
   },
 
   errorHeading: {
     color: "#fda4af",
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
-    marginBottom: 7,
+    marginBottom: 6,
   },
 
   errorText: {
-    color: "#fecdd3",
+    color: "#fda4af",
     fontSize: 12,
     lineHeight: 20,
   },
 
   retryText: {
-    color: "#fb7185",
-    fontSize: 12,
+    color: "#c4b5fd",
+    fontSize: 13,
     fontWeight: "700",
-    marginTop: 12,
+    marginTop: 10,
   },
 
 
@@ -2509,40 +2569,32 @@ const styles = StyleSheet.create({
 
   emptyBox: {
     alignItems: "center",
+    justifyContent: "center",
     padding: 25,
-
-    backgroundColor:
-      "rgba(139,92,246,0.045)",
-
-    borderWidth: 1,
-
-    borderColor:
-      "rgba(167,139,250,0.16)",
-
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(167,139,250,0.15)",
+    backgroundColor: "rgba(255,255,255,0.035)",
   },
 
   emptyIcon: {
-    width: 49,
-    height: 49,
-    borderRadius: 15,
-
-    backgroundColor:
-      "rgba(139,92,246,0.10)",
-
-    justifyContent: "center",
+    width: 58,
+    height: 58,
+    borderRadius: 18,
     alignItems: "center",
-    marginBottom: 13,
+    justifyContent: "center",
+    backgroundColor: "rgba(139,92,246,0.12)",
+    marginBottom: 14,
   },
 
   emptyIconText: {
     color: "#c4b5fd",
-    fontSize: 26,
+    fontSize: 28,
   },
 
   emptyTitle: {
-    color: "#e2e8f0",
-    fontSize: 15,
+    color: "#f1f5f9",
+    fontSize: 16,
     fontWeight: "700",
     textAlign: "center",
   },
@@ -2557,44 +2609,69 @@ const styles = StyleSheet.create({
 
 
   // ========================================
-  // FOOTER
+  // LOGOUT BUTTON
+  // ========================================
+
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    minHeight: 54,
+    borderRadius: 15,
+    backgroundColor: "rgba(244,63,94,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(244,63,94,0.20)",
+    marginTop: 25,
+  },
+
+  logoutText: {
+    color: "#fb7185",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+
+  disabledButton: {
+    opacity: 0.45,
+  },
+
+
+  // ========================================
+  // APP FOOTER
   // ========================================
 
   footerContainer: {
-    marginTop: 28,
-    paddingTop: 23,
     alignItems: "center",
-
-    borderTopWidth: 1,
-
-    borderTopColor:
-      "rgba(255,255,255,0.08)",
+    justifyContent: "center",
+    marginTop: 32,
+    paddingBottom: 10,
   },
 
   footerBrand: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 7,
   },
 
   footerBrandText: {
     color: "#c4b5fd",
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
   },
 
   footer: {
     color: "#94a3b8",
     fontSize: 11,
-    textAlign: "center",
     marginTop: 8,
+    textAlign: "center",
   },
 
   copyright: {
-    color: "#78869e",
+    color: "#64748b",
     fontSize: 10,
-    textAlign: "center",
     marginTop: 8,
+    textAlign: "center",
   },
 
 });

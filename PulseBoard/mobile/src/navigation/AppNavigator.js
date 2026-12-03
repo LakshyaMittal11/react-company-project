@@ -26,7 +26,7 @@ import Loader from "../components/Loader";
 
 
 // ==========================================
-// IMPORT SCREENS
+// IMPORT EXISTING SCREENS
 // ==========================================
 
 import LoginScreen from "../screens/LoginScreen";
@@ -40,6 +40,17 @@ import CreateTicketScreen from "../screens/CreateTicketScreen";
 import MyTicketsScreen from "../screens/MyTicketsScreen";
 
 import TicketDetailsScreen from "../screens/TicketDetailsScreen";
+
+
+// ==========================================
+// IMPORT CUSTOMER PROFILE SCREENS (NEW)
+// ==========================================
+
+import ProfileScreen from "../screens/ProfileScreen";
+
+import EditProfileScreen from "../screens/EditProfileScreen";
+
+import ChangePasswordScreen from "../screens/ChangePasswordScreen";
 
 
 // ==========================================
@@ -396,6 +407,62 @@ export default function AppNavigator() {
               options={{
 
                 title: "Ticket Details",
+
+              }}
+
+            />
+
+
+            {/* ==================================
+                CUSTOMER PROFILE SCREENS (NEW)
+                ================================== */}
+
+
+            {/* My Profile Screen */}
+
+            <Stack.Screen
+
+              name="Profile"
+
+              component={ProfileScreen}
+
+              options={{
+
+                title: "My Profile",
+
+              }}
+
+            />
+
+
+            {/* Edit Profile Screen */}
+
+            <Stack.Screen
+
+              name="EditProfile"
+
+              component={EditProfileScreen}
+
+              options={{
+
+                title: "Edit Profile",
+
+              }}
+
+            />
+
+
+            {/* Change Password Screen */}
+
+            <Stack.Screen
+
+              name="ChangePassword"
+
+              component={ChangePasswordScreen}
+
+              options={{
+
+                title: "Change Password",
 
               }}
 

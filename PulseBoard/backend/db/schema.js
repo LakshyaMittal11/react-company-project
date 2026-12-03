@@ -10,7 +10,7 @@ const {
 } = require("drizzle-orm/pg-core");
 
 
-// User Role Enum (NEW)
+// User Role Enum
 const roleEnum = pgEnum("user_role", [
   "admin",
   "user",
@@ -57,7 +57,10 @@ const incidentStatusEnum = pgEnum("incident_status", [
 ]);
 
 
-// 1. Users Table
+// ==========================================
+// 1. USERS TABLE
+// ==========================================
+
 const users = pgTable("users", {
 
   id: serial("id").primaryKey(),
@@ -74,15 +77,28 @@ const users = pgTable("users", {
 
   password: text("password").notNull(),
 
-  // User Role (NEW)
   role: roleEnum("role")
     .default("user")
     .notNull(),
 
-  // User availability for automatic ticket assignment
   availability: availabilityEnum("availability")
     .default("available")
     .notNull(),
+
+
+  // Customer Phone Number (NEW)
+  phone: varchar("phone", {
+    length: 20,
+  }),
+
+
+  // Customer Address (NEW)
+  address: text("address"),
+
+
+  // Customer Profile Photo (NEW)
+  profilePhoto: text("profile_photo"),
+
 
   createdAt: timestamp("created_at", {
     withTimezone: true,
@@ -91,7 +107,10 @@ const users = pgTable("users", {
 });
 
 
-// 2. Services Table
+// ==========================================
+// 2. SERVICES TABLE
+// ==========================================
+
 const services = pgTable("services", {
 
   id: serial("id").primaryKey(),
@@ -127,7 +146,10 @@ const services = pgTable("services", {
 });
 
 
-// 3. Incidents Table
+// ==========================================
+// 3. INCIDENTS TABLE
+// ==========================================
+
 const incidents = pgTable("incidents", {
 
   id: serial("id").primaryKey(),
@@ -195,7 +217,10 @@ const incidents = pgTable("incidents", {
 });
 
 
-// 4. Incident Updates Table
+// ==========================================
+// 4. INCIDENT UPDATES TABLE
+// ==========================================
+
 const incidentUpdates = pgTable("incident_updates", {
 
   id: serial("id").primaryKey(),
@@ -217,7 +242,10 @@ const incidentUpdates = pgTable("incident_updates", {
 });
 
 
-// Export all tables and enums
+// ==========================================
+// EXPORT ALL TABLES AND ENUMS
+// ==========================================
+
 module.exports = {
   users,
   services,

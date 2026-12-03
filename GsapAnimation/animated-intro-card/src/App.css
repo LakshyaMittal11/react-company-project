@@ -146,3 +146,174 @@
     padding: 8px 12px;
   }
 }
+
+
+/* =========================
+   Cocktail Scroll Animation
+========================= */
+
+.cocktail-section {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at center,
+    #30492b 0%,
+    #17261a 45%,
+    #080e09 100%
+  );
+  color: white;
+}
+
+/* Starting content */
+
+.cocktail-content {
+  position: absolute;
+  top: 5%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  z-index: 1;
+}
+
+.cocktail-content span {
+  font-size: 13px;
+  letter-spacing: 5px;
+  color: #c9dcac;
+}
+
+.cocktail-content h1 {
+  font-size: clamp(65px, 15vw, 210px);
+  font-weight: 900;
+  letter-spacing: 5px;
+  line-height: 1;
+  margin: 15px 0;
+  color: #e7e8d3;
+}
+
+.cocktail-content p {
+  font-size: 18px;
+  color: #c3d1b7;
+}
+
+/* Glass remains fixed inside pinned section */
+
+.cocktail-glass {
+  position: absolute;
+  width: min(90%, 480px, 68svh);
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cocktail-glass svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Ending content */
+
+.cocktail-end-content {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  opacity: 0;
+  z-index: 1;
+}
+
+.cocktail-end-content h2 {
+  font-size: clamp(35px, 7vw, 100px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #c7e99c;
+  margin: 0;
+}
+
+.cocktail-end-content p {
+  color: #d6e4ca;
+  font-size: 18px;
+  margin-top: 15px;
+}
+
+.cocktail-scroll-text {
+  position: absolute;
+  bottom: 2%;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #c3d1b7;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 767px) {
+  .cocktail-content {
+    top: 8%;
+  }
+
+  .cocktail-content h1 {
+    font-size: clamp(45px, 16vw, 100px);
+    letter-spacing: 1px;
+  }
+
+  .cocktail-glass {
+    width: min(95%, 380px, 65svh);
+    bottom: 10%;
+  }
+
+  .cocktail-end-content h2 {
+    font-size: 40px;
+  }
+
+  .cocktail-scroll-text {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .cocktail-content {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .ice-cube {
+    transform: translateY(250px);
+  }
+
+  .water-splash,
+  .water-drop,
+  .cocktail-end-content,
+  .cocktail-scroll-text {
+    display: none;
+  }
+}
+
+/* Manual Reduced Motion Toggle */
+
+.cocktail-reduced .ice-cube {
+  transform: translateY(250px);
+}
+
+.cocktail-reduced .water-splash,
+.cocktail-reduced .water-drop,
+.cocktail-reduced .cocktail-end-content,
+.cocktail-reduced .cocktail-scroll-text {
+  display: none;
+}
+
+.cocktail-reduced .cocktail-content {
+  transform: none;
+  opacity: 1;
+}
